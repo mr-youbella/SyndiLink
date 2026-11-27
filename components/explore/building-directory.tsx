@@ -22,11 +22,14 @@ export function BuildingDirectory() {
 		if (city && building.city !== city)
 			return false;
 
-		const names = Object.values(building.name);
-		const cityNames = Object.values(cities[building.city]);
-		const districts = Object.values(building.district);
-
-		const text = [building.id, ...names, ...cityNames, ...districts].join(" ");
+		const text = [
+			building.id,
+			building.name,
+			...Object.values(cities[building.city]),
+			building.district,
+			building.streetAddress ?? "",
+			building.description ?? "",
+		].join(" ");
 		const searchable = searchText(text);
 
 		return terms.every((word) => searchable.includes(word));
