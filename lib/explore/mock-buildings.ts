@@ -28,7 +28,7 @@ export type MockBuilding = {
 export const mockBuildings: MockBuilding[] = [
 	{
 		id: "SL-KHO-001",
-		name: "Résidence Les Oliviers",
+		name: "مبنى سكني",
 		city: "khouribga",
 		district: "Hay Al Qods",
 		image: "/images/residential-hero.webp",
