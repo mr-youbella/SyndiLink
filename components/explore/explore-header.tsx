@@ -6,7 +6,7 @@ import { messages, type Lang } from "@/lib/langs/messages";
 
 const iconButton = "grid size-9 cursor-pointer place-items-center rounded-xl border border-[#dce5dd] text-[#183d35] hover:bg-[#eaf0e8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51] sm:size-10";
 
-export function ExploreHeader({ lang }: { lang: Lang }) {
+export function ExploreHeader({ lang, isDirectory = true }: { lang: Lang; isDirectory?: boolean }) {
 	const { explore: copy, menu } = messages[lang];
 
 	return (
@@ -23,7 +23,7 @@ export function ExploreHeader({ lang }: { lang: Lang }) {
 							</button>
 						</li>
 						<li>
-							<Link href={`/${lang}/explore-buildings`} aria-current="page" scroll={false} className="flex min-h-10 items-center justify-center gap-2 rounded-lg bg-[#e8efe7] px-2 py-2 text-center text-sm font-extrabold text-[#183d35] hover:bg-[#dce5dd] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51] sm:px-3">
+							<Link href={`/${lang}/explore-buildings`} aria-current={isDirectory ? "page" : undefined} scroll={!isDirectory} className="flex min-h-10 items-center justify-center gap-2 rounded-lg bg-[#e8efe7] px-2 py-2 text-center text-sm font-extrabold text-[#183d35] hover:bg-[#dce5dd] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51] sm:px-3">
 								<Compass aria-hidden="true" className="hidden size-4 shrink-0 sm:block" />
 								{copy.navigation}
 							</Link>

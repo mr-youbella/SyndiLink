@@ -35,7 +35,8 @@ export default async function RootLayout({ children, params }: { children: React
 		<html
 			lang={lang}
 			dir={lang === "ar" ? "rtl" : "ltr"}
-			className="scroll-pt-26 scroll-smooth motion-reduce:scroll-auto"
+			data-scroll-behavior="smooth"
+			className="scroll-pt-26 motion-reduce:scroll-auto"
 		>
 			<body className={`${manrope.variable} ${arabic.variable} bg-[#f7f8f4] font-[family-name:var(--font-manrope),var(--font-arabic),sans-serif] text-[#1f2925] selection:bg-[#dce5dd] selection:text-[#183d35]`}>
 				<LanguageProvider lang={lang}>{children}</LanguageProvider>

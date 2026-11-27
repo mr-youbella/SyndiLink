@@ -12,31 +12,49 @@ export type City = keyof typeof cities;
 
 export type MockBuilding = {
 	id: string;
-	name: LocalizedName;
+	name: string;
 	city: City;
-	district: LocalizedName;
+	district: string;
 	image?: string;
+	creatorRole: "owner" | "syndic";
+	currentManagement: "syndic" | "owner" | "unassigned";
+	streetAddress?: string;
+	buildingNumber?: string;
+	postalCode?: string;
+	description?: string;
+	totalApartments?: number;
 };
 
 export const mockBuildings: MockBuilding[] = [
 	{
 		id: "SL-KHO-001",
-		name: { en: "Les Oliviers Residence", fr: "Résidence Les Oliviers", ar: "إقامة الزيتون" },
+		name: "Résidence Les Oliviers",
 		city: "khouribga",
-		district: { en: "Hay Al Qods", fr: "Hay Al Qods", ar: "حي القدس" },
+		district: "Hay Al Qods",
 		image: "/images/residential-hero.webp",
+		creatorRole: "owner",
+		streetAddress: "Njma sidi moumen",
+		currentManagement: "syndic",
+		buildingNumber: "134",
+		totalApartments: 24,
+		postalCode: "22500",
+		description: "مبنى سكني يضم فناءً مشتركاً ومكاناً مغطى للدراجات.",
 	},
 	{
 		id: "SL-CAS-002",
-		name: { en: "Jardins d'Anfa Residence", fr: "Résidence Les Jardins d'Anfa", ar: "إقامة حدائق أنفا" },
+		name: "Résidence Les Jardins d'Anfa",
 		city: "casablanca",
-		district: { en: "Bourgogne", fr: "Bourgogne", ar: "بوركون" },
+		district: "Bourgogne",
+		creatorRole: "syndic",
+		currentManagement: "owner",
 	},
 	{
 		id: "SL-MAR-003",
-		name: { en: "Les Palmiers Residence", fr: "Résidence Les Palmiers", ar: "إقامة النخيل" },
+		name: "Résidence Les Palmiers",
 		city: "marrakech",
-		district: { en: "Guéliz", fr: "Guéliz", ar: "كيليز" },
+		district: "Guéliz",
+		creatorRole: "owner",
+		currentManagement: "unassigned",
 	},
 ];
 
