@@ -19,6 +19,7 @@ export const messages = {
 		featuresTag: "EVERYTHING IN ONE PLACE",
 		featuresTitle: "A little less admin. A lot more community.",
 		featuresIntro: "The everyday essentials for a building that works better, together.",
+		loading: "Loading...",
 		features: [
 			{
 				title: "Community & chat",
@@ -192,6 +193,7 @@ export const messages = {
 		featuresTag: "TOUT AU MÊME ENDROIT",
 		featuresTitle: "Moins de gestion. Plus de vie commune.",
 		featuresIntro: "Les essentiels du quotidien pour un immeuble qui fonctionne mieux, ensemble.",
+		loading: "Chargement...",
 		features: [
 			{
 				title: "Communauté et échanges",
@@ -365,6 +367,7 @@ export const messages = {
 		featuresTag: "كل ما تحتاجه في مكان واحد",
 		featuresTitle: "إدارة أبسط. مجتمع أقرب.",
 		featuresIntro: "أدوات يومية تساعد سكان البناية على التنظيم والتعاون.",
+		loading: "جاري التحميل...",
 		features: [
 			{
 				title: "المجتمع والمحادثات",

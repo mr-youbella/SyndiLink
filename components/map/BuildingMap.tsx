@@ -1,69 +1,55 @@
 "use client";
 
-import { MapContainer, TileLayer, Marker, Popup, } from "react-leaflet";
-import { divIcon, type LatLngExpression } from "leaflet";
-import { Lang } from "@/lib/langs/messages";
-import { messages } from "@/lib/langs/messages";
+import { useState } from "react";
+import { LoaderCircle } from "lucide-react";
 
 type BuildingMapProps = {
-	lang: Lang;
 	latitude?: number;
 	longitude?: number;
-	name: string;
+	mapUnavailable: string;
+	loadingMsg: string;
 };
 
-const markerIcon = divIcon({
-	className: "",
-	html: `
-   		<div style="
-			width: 22px;
-			height: 22px;
-			background: #183d35;
-			border: 3px solid white;
-			border-radius: 50%;
-			box-shadow: 2px #0005;
-    	"></div>
-  	`,
-	iconSize: [22, 22],
-	iconAnchor: [11, 11],
-});
-
-export default function BuildingMap({ latitude, longitude, name, lang }: BuildingMapProps) {
-	const { buildingDetails } = messages[lang];
+export default function BuildingMap({ latitude, longitude, mapUnavailable, loadingMsg }: BuildingMapProps) {
 	if (latitude === undefined || longitude === undefined) {
 		return (
-			<div className="mt-4 flex h-64 items-center justify-center rounded-xl border border-dashed border-[#7b8c81] bg-[#f7f8f4] sm:h-80">
-				<p className="text-sm text-[#5b6961]">
-					{buildingDetails.mapUnavailable}
+			<div className="flex h-64 mt-4 items-center justify-center rounded-xl border border-[#7b8c81] bg-[#f7f8f4] sm:h-80">
+				<p className="text-sm font-medium text-[#5b6961]">
+					{mapUnavailable}
 				</p>
 			</div>
 		);
 	}
-	const position: LatLngExpression = [
-		latitude,
-		longitude,
-	];
+	const [loading, setLoading] = useState(true);
+
+	const mapUrl = `https://www.google.com/maps?q=${latitude},${longitude}&z=18&t=k&output=embed`;
 
 	return (
-		<div className="mt-4 overflow-hidden rounded-xl border border-[#7b8c81]">
-			<MapContainer
-				key={`${latitude}-${longitude}`}
-				center={position}
-				zoom={15}
-				scrollWheelZoom={true}
-				className="h-64 w-full sm:h-80"
-			>
-				<TileLayer
-					url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-					attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-				/>
+		<div className="relative mt-4 h-64 overflow-hidden rounded-xl border border-[#dce5dd] bg-[#f7f8f4] sm:h-80">
+			{loading && (
+				<div
+					role="status"
+					className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[#f7f8f4]"
+				>
+					<LoaderCircle
+						aria-hidden="true"
+						className="size-7 animate-spin text-[#245f51]"
+					/>
+					<p className="text-sm font-medium text-[#5b6961]">
+						{loadingMsg}
+					</p>
+				</div>
+			)}
 
-				<Marker position={position} icon={markerIcon}>
-					<Popup>
-						<strong>{name}</strong>
-					</Popup>
-				</Marker>
-			</MapContainer>
+			<iframe
+				key={mapUrl}
+				title="Building location"
+				src={mapUrl}
+				loading="lazy"
+				onLoad={() => setLoading(false)}
+				className="h-full w-full border-0"
+				allowFullScreen
+			/>
 		</div>
 	);
 }

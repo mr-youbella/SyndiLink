@@ -41,8 +41,8 @@ export const mockBuildings: MockBuilding[] = [
 		totalApartments: 24,
 		postalCode: "22500",
 		description: "مبنى سكني يضم فناءً مشتركاً ومكاناً مغطى للدراجات.",
-		latitude: 32.8821,
-		longitude: -6.9053,
+		latitude: 32.880000,
+		longitude: -6.900000,
 	},
 	{
 		id: "SL-CAS-002",

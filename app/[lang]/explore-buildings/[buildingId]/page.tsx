@@ -1,4 +1,4 @@
-import { ArrowLeft, Building2, CirclePlus, ShieldCheck, UsersRound } from "lucide-react";
+import { ArrowLeft, Building2, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -6,7 +6,8 @@ import { notFound } from "next/navigation";
 import { ExploreHeader } from "@/components/explore/explore-header";
 import { cities, mockBuildings } from "@/lib/explore/mock-buildings";
 import { isLang, messages } from "@/lib/langs/messages";
-import BuildingMapClient from "@/components/map/BuildingMapClient";
+import RequestJoin from "@/components/explore/request-join";
+import BuildingMap from "@/components/map/BuildingMap";
 
 type PageProps = { params: Promise<{ lang: string; buildingId: string }> };
 
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function BuildingDetailsPage({ params }: PageProps) {
 	const { building, lang } = await getBuilding(params);
-	const { buildingDetails: copy, explore } = messages[lang];
+	const { buildingDetails: copy, explore, loading } = messages[lang];
 	const { name, district, description } = building;
 	const city = cities[building.city][lang];
 	const street = building.streetAddress;
@@ -87,6 +88,7 @@ export default async function BuildingDetailsPage({ params }: PageProps) {
 				</header>
 
 				<div className="mt-6 grid items-start gap-5 lg:grid-cols-3">
+					<RequestJoin join={copy.join} joinIntro={copy.joinIntro} request={explore.request} hidden={true} />
 					<div className="grid min-w-0 gap-5 lg:col-span-2">
 						<section className="rounded-2xl border border-[#dce5dd] bg-white p-5 sm:p-7">
 							<h2 className="text-xl font-extrabold text-[#183d35]">{copy.details}</h2>
@@ -124,26 +126,11 @@ export default async function BuildingDetailsPage({ params }: PageProps) {
 								<bdi>{district}</bdi>{separator}<bdi>{city}</bdi>
 								{building.postalCode && <>{separator}<bdi>{building.postalCode}</bdi></>}
 							</p>
-							<BuildingMapClient
-								lang={lang}
-								latitude={building.latitude}
-								longitude={building.longitude}
-								name={building.name}
-							/>
+							<BuildingMap latitude={building.latitude} longitude={building.longitude} mapUnavailable={copy.mapUnavailable} loadingMsg={loading} />
 						</section>
 					</div>
 
-					<section className="min-w-0 rounded-2xl border border-[#dce5dd] bg-white p-5 sm:p-7 lg:sticky lg:top-22">
-						<div className="grid size-11 place-items-center rounded-xl bg-[#dce5dd] text-[#245f51]">
-							<UsersRound aria-hidden="true" className="size-5" />
-						</div>
-						<h2 className="mt-4 text-xl font-extrabold text-[#183d35]">{copy.join}</h2>
-						<p className="mt-2 text-sm leading-relaxed text-[#5b6961]">{copy.joinIntro}</p>
-						<button className="flex w-full mt-5 min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl bg-[#183d35] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#245f51] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51] [&::-webkit-details-marker]:hidden">
-							{explore.request}
-							<CirclePlus aria-hidden="true" className="size-4 shrink-0" />
-						</button>
-					</section>
+					<RequestJoin join={copy.join} joinIntro={copy.joinIntro} request={explore.request} />
 				</div>
 			</main>
 		</>
