@@ -1,4 +1,4 @@
-import { ArrowLeft, Building2, CirclePlus, MapPin, ShieldCheck, UsersRound } from "lucide-react";
+import { ArrowLeft, Building2, CirclePlus, ShieldCheck, UsersRound } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { ExploreHeader } from "@/components/explore/explore-header";
 import { cities, mockBuildings } from "@/lib/explore/mock-buildings";
 import { isLang, messages } from "@/lib/langs/messages";
+import BuildingMapClient from "@/components/map/BuildingMapClient";
 
 type PageProps = { params: Promise<{ lang: string; buildingId: string }> };
 
@@ -123,10 +124,12 @@ export default async function BuildingDetailsPage({ params }: PageProps) {
 								<bdi>{district}</bdi>{separator}<bdi>{city}</bdi>
 								{building.postalCode && <>{separator}<bdi>{building.postalCode}</bdi></>}
 							</p>
-							<div className="mt-4 grid min-h-40 place-content-center justify-items-center gap-3 rounded-xl border border-dashed border-[#7b8c81] bg-[#f7f8f4] p-5 text-center sm:min-h-50">
-								<MapPin aria-hidden="true" className="size-7 text-[#245f51]" />
-								<p className="text-sm font-semibold text-[#5b6961]">{copy.mapPlaceholder}</p>
-							</div>
+							<BuildingMapClient
+								lang={lang}
+								latitude={building.latitude}
+								longitude={building.longitude}
+								name={building.name}
+							/>
 						</section>
 					</div>
 

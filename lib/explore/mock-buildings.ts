@@ -23,6 +23,8 @@ export type MockBuilding = {
 	postalCode?: string;
 	description?: string;
 	totalApartments?: number;
+	latitude?: number;
+	longitude?: number;
 };
 
 export const mockBuildings: MockBuilding[] = [
@@ -39,6 +41,8 @@ export const mockBuildings: MockBuilding[] = [
 		totalApartments: 24,
 		postalCode: "22500",
 		description: "مبنى سكني يضم فناءً مشتركاً ومكاناً مغطى للدراجات.",
+		latitude: 32.8821,
+		longitude: -6.9053,
 	},
 	{
 		id: "SL-CAS-002",
