@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Building2, CheckCircle2, House, Leaf, Play } from "lucide-react";
+import { ArrowRight, Building2, CheckCircle2, House, Leaf } from "lucide-react";
 import { useLanguage } from "@/lib/langs/language-provider";
 import { container } from "./styles"
 
