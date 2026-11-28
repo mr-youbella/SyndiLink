@@ -1,6 +1,6 @@
 export const messages = {
 	en: {
-		nav: ["Features", "How it works", "For your community", "FAQs"],
+		nav: ["Features", "How it works", "For your community", "FAQs", "Explore Buildings"],
 		language: "Language",
 		signIn: "Sign in",
 		createAccount: "Create account",
@@ -174,7 +174,7 @@ export const messages = {
 		},
 	},
 	fr: {
-		nav: ["Fonctionnalités", "Comment ça marche", "La communauté", "FAQ"],
+		nav: ["Fonctionnalités", "Comment ça marche", "La communauté", "FAQ", "Explorer les immeubles"],
 		language: "Langue",
 		signIn: "Connexion",
 		createAccount: "Créer un compte",
@@ -348,7 +348,7 @@ export const messages = {
 		},
 	},
 	ar: {
-		nav: ["المميزات", "كيف تعمل المنصة", "لمجتمع بنايتك", "أسئلة شائعة"],
+		nav: ["المميزات", "كيف تعمل المنصة", "لمجتمع بنايتك", "أسئلة شائعة", "استكشاف البنايات"],
 		language: "اللغة",
 		signIn: "تسجيل الدخول",
 		createAccount: "إنشاء حساب",

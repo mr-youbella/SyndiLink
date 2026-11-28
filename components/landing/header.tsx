@@ -6,7 +6,7 @@ import { container, sections } from "./styles";
 import LanguageSwitcher from "../ui/language-switcher";
 
 export function Header() {
-	const { t } = useLanguage();
+	const { lang, t } = useLanguage();
 	const [menuOpen, setMenuOpen] = useState(false);
 	const [activeSection, setActiveSection] = useState("");
 
@@ -21,7 +21,7 @@ export function Header() {
 					{sections.map((id, index) => (
 						<a
 							className={`rounded-full px-3 py-2 text-xs font-bold whitespace-nowrap transition-colors hover:bg-[#edf2e9] hover:text-[#183d35] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[#c47e65] ${activeSection === id ? "bg-[#dde5d5] text-[#183d35]" : ""}`}
-							href={`#${id}`}
+							href={`${id.startsWith("#") ? "" : `/${lang}/`}${id}`}
 							key={id}
 							aria-current={activeSection === id ? "location" : undefined}
 							onClick={() => setActiveSection(id)}

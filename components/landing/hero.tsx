@@ -1,10 +1,11 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowRight, Building2, CheckCircle2, House, Leaf, Play } from "lucide-react";
 import { useLanguage } from "@/lib/langs/language-provider";
-import { container } from "./styles";
+import { container } from "./styles"
 
 export function Hero() {
-	const { t } = useLanguage();
+	const { lang, t } = useLanguage();
 
 	return (
 		<section
@@ -48,19 +49,18 @@ export function Hero() {
 							aria-hidden="true"
 						/>
 					</button>
-					<a
+					<Link
 						className="flex min-h-12 items-center justify-center gap-3 rounded-xl border border-[#e3e7df] bg-white px-5 py-3 text-xs font-bold shadow-sm transition-colors hover:bg-[#edf2e9] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[#c47e65]"
-						href="#how-it-works"
+						href={`/${lang}/explore-buildings`}
 					>
 						<span className="grid size-6 place-items-center rounded-full border-2 border-current">
-							<Play
+							<Building2
 								className="size-3"
-								fill="currentColor"
 								aria-hidden="true"
 							/>
 						</span>
-						{t.watch}
-					</a>
+						{t.explore.navigation}
+					</Link>
 				</div>
 				<ul className="mt-6 flex flex-wrap gap-3 xl:gap-4">
 					{t.benefits.map((benefit) => (
