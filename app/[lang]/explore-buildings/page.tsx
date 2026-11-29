@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 	const copy = messages[lang].explore;
 
-	return { title: `${copy.navigation} | SyndiLink`, description: copy.intro, robots: { index: false } };
+	return { title: `${copy.navigation} | SyndiLink`, description: copy.intro, robots: { index: true } };
 }
 
 export default async function ExploreBuildingsPage({ params }: PageProps) {
