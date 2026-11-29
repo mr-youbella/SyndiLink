@@ -34,12 +34,12 @@ async function getBuilding(params: PageProps["params"]) {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
 	const { building } = await getBuilding(params);
 
-	return { title: `${building.name} | SyndiLink`, robots: { index: false } };
+	return { title: `${building.name} | SyndiLink`, description: building.description, robots: { index: true } };
 }
 
 export default async function BuildingDetailsPage({ params }: PageProps) {
 	const { building, lang } = await getBuilding(params);
-	const { buildingDetails: copy, explore, loading } = messages[lang];
+	const { buildingDetails, explore, loading} = messages[lang];
 	const { name, district, description } = building;
 	const city = cities[building.city][lang];
 	const street = building.streetAddress;
@@ -47,15 +47,15 @@ export default async function BuildingDetailsPage({ params }: PageProps) {
 	const separator = lang === "ar" ? "، " : ", ";
 	const apartments = building.totalApartments;
 	const fields = [
-		{ label: copy.creatorRole, value: copy[building.creatorRole] },
+		{ label: buildingDetails.creatorRole, value: buildingDetails[building.creatorRole] },
 		{ label: explore.city, value: city },
-		{ label: copy.district, value: district },
-		{ label: copy.streetAddress, value: street },
-		{ label: copy.buildingNumber, value: building.buildingNumber },
-		{ label: copy.postalCode, value: building.postalCode },
-		{ label: copy.totalApartments, value: apartments === undefined ? undefined : new Intl.NumberFormat(lang).format(apartments) },
+		{ label: buildingDetails.district, value: district },
+		{ label: buildingDetails.streetAddress, value: street },
+		{ label: buildingDetails.buildingNumber, value: building.buildingNumber },
+		{ label: buildingDetails.postalCode, value: building.postalCode },
+		{ label: buildingDetails.totalApartments, value: apartments === undefined ? undefined : new Intl.NumberFormat(lang).format(apartments) },
 	];
-	const management = { syndic: copy.managedBySyndic, owner: copy.ownerManaged, unassigned: copy.noSyndic };
+	const management = { syndic: buildingDetails.managedBySyndic, owner: buildingDetails.ownerManaged, unassigned: buildingDetails.noSyndic };
 
 	return (
 		<>
@@ -64,13 +64,13 @@ export default async function BuildingDetailsPage({ params }: PageProps) {
 			<main className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-8 sm:pt-8">
 				<Link href={`/${lang}/explore-buildings`} className={`mb-4 inline-flex ${lang === "ar" ? "flex-row-reverse" : ""} min-h-10 items-center gap-2 rounded-lg px-2 text-sm font-bold text-[#245f51] hover:bg-[#dce5dd] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]`}>
 					<ArrowLeft aria-hidden="true" className="size-4 shrink-0" />
-					{copy.back}
+					{buildingDetails.back}
 				</Link>
 
 				<header className="overflow-hidden rounded-3xl border border-[#dce5dd] bg-white">
 					<div className="relative grid h-48 place-items-center bg-[#dce5dd] sm:h-64">
 						{building.image ? (
-							<Image src={building.image} alt={copy.coverAlt.replace("{name}", name)} fill loading="eager" sizes="(min-width: 1280px) 1216px, 100vw" className="object-cover" />
+							<Image src={building.image} alt={buildingDetails.coverAlt.replace("{name}", name)} fill loading="eager" sizes="(min-width: 1280px) 1216px, 100vw" className="object-cover" />
 						) : (
 							<div aria-hidden="true" className="grid size-24 place-items-center rounded-3xl border border-white bg-white/50 text-[#245f51]">
 								<Building2 className="size-14" strokeWidth={1.25} />
@@ -88,10 +88,10 @@ export default async function BuildingDetailsPage({ params }: PageProps) {
 				</header>
 
 				<div className="mt-6 grid items-start gap-5 lg:grid-cols-3">
-					<RequestJoin join={copy.join} joinIntro={copy.joinIntro} request={explore.request} hidden={true} />
+					<RequestJoin join={buildingDetails.join} joinIntro={buildingDetails.joinIntro} request={explore.request} hidden={true} />
 					<div className="grid min-w-0 gap-5 lg:col-span-2">
 						<section className="rounded-2xl border border-[#dce5dd] bg-white p-5 sm:p-7">
-							<h2 className="text-xl font-extrabold text-[#183d35]">{copy.details}</h2>
+							<h2 className="text-xl font-extrabold text-[#183d35]">{buildingDetails.details}</h2>
 							<dl className="mt-4 grid gap-3 sm:grid-cols-2">
 								{fields.filter(({ value }) => value).map(({ label, value }) => (
 									<div key={label} className="min-w-0 rounded-xl bg-[#f7f8f4] px-4 py-3">
@@ -103,7 +103,7 @@ export default async function BuildingDetailsPage({ params }: PageProps) {
 
 							{description && (
 								<div className="mt-5 border-t border-[#dce5dd] pt-5">
-									<h3 className="font-extrabold text-[#183d35]">{copy.description}</h3>
+									<h3 className="font-extrabold text-[#183d35]">{buildingDetails.description}</h3>
 									<p className="mt-2 leading-relaxed text-[#5b6961]"><bdi>{description}</bdi></p>
 								</div>
 							)}
@@ -114,23 +114,23 @@ export default async function BuildingDetailsPage({ params }: PageProps) {
 								<ShieldCheck aria-hidden="true" className="size-5" />
 							</div>
 							<div>
-								<h2 className="font-extrabold text-[#183d35]">{copy.management}</h2>
+								<h2 className="font-extrabold text-[#183d35]">{buildingDetails.management}</h2>
 								<p className="mt-1 text-sm text-[#5b6961]">{management[building.currentManagement]}</p>
 							</div>
 						</section>
 
 						<section className="rounded-2xl border border-[#dce5dd] bg-white p-5 sm:p-7">
-							<h2 className="text-xl font-extrabold text-[#183d35]">{copy.location}</h2>
+							<h2 className="text-xl font-extrabold text-[#183d35]">{buildingDetails.location}</h2>
 							<p className="mt-2 text-sm text-[#5b6961]">
 								{address && <><bdi>{address}</bdi>{separator}</>}
 								<bdi>{district}</bdi>{separator}<bdi>{city}</bdi>
 								{building.postalCode && <>{separator}<bdi>{building.postalCode}</bdi></>}
 							</p>
-							<BuildingMap latitude={building.latitude} longitude={building.longitude} mapUnavailable={copy.mapUnavailable} loadingMsg={loading} />
+							<BuildingMap latitude={building.latitude} longitude={building.longitude} mapUnavailable={buildingDetails.mapUnavailable} loadingMsg={loading} showMapMsg={buildingDetails.showMap} mapLocationDisclaimer={buildingDetails.mapLocationDisclaimer} />
 						</section>
 					</div>
 
-					<RequestJoin join={copy.join} joinIntro={copy.joinIntro} request={explore.request} />
+					<RequestJoin join={buildingDetails.join} joinIntro={buildingDetails.joinIntro} request={explore.request} />
 				</div>
 			</main>
 		</>

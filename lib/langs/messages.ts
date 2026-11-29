@@ -171,6 +171,8 @@ export const messages = {
 			notFound: "Building not found",
 			notFoundHint: "Check the Building ID or find the building in the directory.",
 			mapUnavailable: "Building location is not available.",
+			mapLocationDisclaimer: "The map location is approximate and may not show the exact building location",
+			showMap: "Show Map",
 		},
 	},
 	fr: {
@@ -345,6 +347,8 @@ export const messages = {
 			notFound: "Immeuble introuvable",
 			notFoundHint: "Vérifiez l'identifiant ou recherchez l'immeuble dans l'annuaire.",
 			mapUnavailable: "L'emplacement de l'immeuble n'est pas disponible.",
+			mapLocationDisclaimer: "L'emplacement sur la carte est approximatif et peut ne pas correspondre à l'emplacement exact de l'immeuble",
+			showMap: "Afficher la carte",
 		},
 	},
 	ar: {
@@ -519,6 +523,8 @@ export const messages = {
 			notFound: "لم نجد البناية",
 			notFoundHint: "تحقق من معرّف البناية أو ابحث عنها في الدليل.",
 			mapUnavailable: "موقع البناية غير متوفر",
+			mapLocationDisclaimer: "الموقع على الخريطة تقريبي وقد لا يعكس الموقع الفعلي للبناية",
+			showMap: "عرض الخريطة",
 		},
 	},
 };
