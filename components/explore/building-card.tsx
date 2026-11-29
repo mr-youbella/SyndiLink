@@ -20,7 +20,7 @@ export function BuildingCard({ building, lang, t }: { building: MockBuilding; la
 		<article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#dce5dd] bg-white shadow-sm transition-shadow hover:shadow-md motion-reduce:transition-none">
 			<div aria-hidden="true" className={`relative grid h-36 place-items-center overflow-hidden bg-linear-to-br ${coverColors[building.city]}`}>
 				{building.image ? (
-					<Image src={building.image} alt="Building Image" fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+					<Image src={building.image} alt="Building Image" fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" loading="eager" />
 				) : (
 					<>
 						<div className="absolute size-56 rounded-full border border-current opacity-10" />
