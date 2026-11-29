@@ -1,4 +1,5 @@
 import { ArrowRight, Menu, X } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { useLanguage } from "@/lib/langs/language-provider";
 import { Brand } from "@/components/ui/brand";
@@ -32,14 +33,14 @@ export function Header() {
 				</nav>
 				<div className="flex items-center gap-2 md:gap-4 xl:gap-5">
 					<LanguageSwitcher />
-					<button
-						type="button"
+					<Link
+						href={`/${lang}/login`}
 						className="hidden cursor-pointer py-2 text-xs font-bold whitespace-nowrap hover:text-[#245f51] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[#c47e65] md:block"
 					>
 						{t.signIn}
-					</button>
-					<button
-						type="button"
+					</Link>
+					<Link
+						href={`/${lang}/register`}
 						className="hidden min-h-12 cursor-pointer items-center justify-center gap-3 rounded-xl border border-transparent bg-[#183d35] px-5 py-3 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#0f302a] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[#c47e65] motion-reduce:transition-none md:flex"
 					>
 						{t.createAccount}
@@ -47,7 +48,7 @@ export function Header() {
 							className="size-4 rtl:-scale-x-100"
 							aria-hidden="true"
 						/>
-					</button>
+					</Link>
 					<button
 						type="button"
 						className="grid size-10 cursor-pointer place-items-center rounded-lg border border-[#e3e7df] bg-white focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[#c47e65] xl:hidden"
@@ -82,18 +83,18 @@ export function Header() {
 						</a>
 					))}
 					<div className="flex gap-3 pt-4 md:hidden">
-						<button
-							type="button"
+						<Link
+							href={`/${lang}/login`}
 							className="flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-xl border border-[#e3e7df] bg-white px-5 py-3 text-xs font-bold text-[#1f2925] shadow-sm transition-colors hover:bg-[#edf2e9] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[#c47e65] motion-reduce:transition-none"
 						>
 							{t.signIn}
-						</button>
-						<button
-							type="button"
+						</Link>
+						<Link
+							href={`/${lang}/register`}
 							className="flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-xl border border-transparent bg-[#183d35] px-5 py-3 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#0f302a] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[#c47e65] motion-reduce:transition-none"
 						>
 							{t.createAccount}
-						</button>
+						</Link>
 					</div>
 				</nav>
 			)}
