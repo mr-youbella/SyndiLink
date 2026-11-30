@@ -28,38 +28,7 @@ export type MockBuilding = {
 };
 
 export const mockBuildings: MockBuilding[] = [
-	{
-		id: "SL-KHO-001",
-		name: "مبنى سكني",
-		city: "khouribga",
-		district: "Hay Al Qods",
-		image: "/images/residential-hero.webp",
-		creatorRole: "owner",
-		streetAddress: "Njma sidi moumen",
-		currentManagement: "syndic",
-		buildingNumber: "134",
-		totalApartments: 24,
-		postalCode: "22500",
-		description: "مبنى سكني يضم فناءً مشتركاً ومكاناً مغطى للدراجات.",
-		latitude: 32.880000,
-		longitude: -6.900000,
-	},
-	{
-		id: "SL-CAS-002",
-		name: "Résidence Les Jardins d'Anfa",
-		city: "casablanca",
-		district: "Bourgogne",
-		creatorRole: "syndic",
-		currentManagement: "owner",
-	},
-	{
-		id: "SL-MAR-003",
-		name: "Résidence Les Palmiers",
-		city: "marrakech",
-		district: "Guéliz",
-		creatorRole: "owner",
-		currentManagement: "unassigned",
-	},
+
 ];
 
 export const mockViewer = { canCreateBuilding: true };

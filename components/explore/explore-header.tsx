@@ -6,8 +6,8 @@ import { messages, type Lang } from "@/lib/langs/messages";
 
 const iconButton = "grid size-9 cursor-pointer place-items-center rounded-xl border border-[#dce5dd] text-[#183d35] hover:bg-[#eaf0e8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51] sm:size-10";
 
-export function ExploreHeader({ lang, isDirectory = true }: { lang: Lang; isDirectory?: boolean }) {
-	const { explore: copy, menu } = messages[lang];
+export function ExploreHeader({ lang, isDirectory = true, isWorkspace = false }: { lang: Lang; isDirectory?: boolean; isWorkspace?: boolean }) {
+	const { explore: exploreText, menu } = messages[lang];
 
 	return (
 		<header className="sticky top-0 z-30 border-b border-[#dce5dd] bg-white">
@@ -17,15 +17,15 @@ export function ExploreHeader({ lang, isDirectory = true }: { lang: Lang; isDire
 				<nav aria-label={menu} className="order-last w-full lg:order-0 lg:w-auto">
 					<ul className="grid grid-cols-2 gap-1 sm:flex sm:flex-wrap sm:items-center">
 						<li>
-							<button type="button" aria-label={copy.workspace} aria-haspopup="dialog" className="flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-2 py-2 text-sm font-bold text-[#5b6961] hover:bg-[#f7f8f4] hover:text-[#183d35] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51] sm:px-3">
+							<Link href={`/${lang}/my-workspace`} aria-current={isWorkspace ? "page" : undefined} className={`flex min-h-10 w-full items-center justify-center gap-2 rounded-lg px-2 py-2 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51] sm:px-3 ${isWorkspace ? "bg-[#e8efe7] font-extrabold text-[#183d35] hover:bg-[#dce5dd]" : "text-[#5b6961] hover:bg-[#f7f8f4] hover:text-[#183d35]"}`}>
 								<LayoutGrid aria-hidden="true" className="hidden size-4 shrink-0 sm:block" />
-								{copy.workspace}
-							</button>
+								{exploreText.workspace}
+							</Link>
 						</li>
 						<li>
-							<Link href={`/${lang}/explore-buildings`} aria-current={isDirectory ? "page" : undefined} scroll={!isDirectory} className="flex min-h-10 items-center justify-center gap-2 rounded-lg bg-[#e8efe7] px-2 py-2 text-center text-sm font-extrabold text-[#183d35] hover:bg-[#dce5dd] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51] sm:px-3">
+							<Link href={`/${lang}/explore-buildings`} aria-current={!isWorkspace && isDirectory ? "page" : undefined} scroll={isWorkspace || !isDirectory} className={`flex min-h-10 items-center justify-center gap-2 rounded-lg px-2 py-2 text-center text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51] sm:px-3 ${isWorkspace ? "text-[#5b6961] hover:bg-[#f7f8f4] hover:text-[#183d35]" : "bg-[#e8efe7] font-extrabold text-[#183d35] hover:bg-[#dce5dd]"}`}>
 								<Compass aria-hidden="true" className="hidden size-4 shrink-0 sm:block" />
-								{copy.navigation}
+								{exploreText.navigation}
 							</Link>
 						</li>
 					</ul>
@@ -33,10 +33,10 @@ export function ExploreHeader({ lang, isDirectory = true }: { lang: Lang; isDire
 
 				<div className="flex items-center gap-1 sm:gap-2">
 					<LanguageSwitcher />
-					<button type="button" aria-label={copy.notifications} className={iconButton}>
+					<button type="button" aria-label={exploreText.notifications} className={iconButton}>
 						<Bell aria-hidden="true" className="size-5" />
 					</button>
-					<button type="button" aria-label={copy.account} className={iconButton}>
+					<button type="button" aria-label={exploreText.account} className={iconButton}>
 						<UserRound aria-hidden="true" className="size-5" />
 					</button>
 				</div>
