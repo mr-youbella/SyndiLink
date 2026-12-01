@@ -7,8 +7,8 @@ import { useLanguage } from "@/lib/langs/language-provider";
 import { BuildingCard } from "./building-card";
 import { BuildingCitySelect } from "./building-city-select";
 
-function searchText(text: string) {
-	return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f]/g, "").replace(/[^a-z0-9\u0621-\u064a]/g, " ");
+export function searchText(text: string) {
+	return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f]/g, "").replace(/ى/g, "ي").replace(/[^a-z0-9\u0621-\u064a]/g, " ");
 }
 
 export function BuildingDirectory() {

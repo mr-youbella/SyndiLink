@@ -10,8 +10,8 @@ import { MembershipCard } from "./membership-card";
 
 const filters = ["all", "owner", "syndic", "resident"] as const;
 
-function searchText(value: string) {
-	return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي");
+export function searchText(text: string) {
+	return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f]/g, "").replace(/ى/g, "ي").replace(/[^a-z0-9\u0621-\u064a]/g, " ");
 }
 
 export function MyBuildings({ memberships, hasPendingRequests }: { memberships: BuildingMembership[]; hasPendingRequests: boolean }) {
