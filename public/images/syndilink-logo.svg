@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254" role="img" aria-labelledby="title">
+  <title id="title">SyndiLink</title>
+  <path fill="#023e35" d="M657 237 Q686 220 710 236 L876 336 Q913 358 913 399 V690 L552 535 Q527 524 561 508 Q596 489 634 504 V372 L464 475 Q426 500 426 540 Q426 584 469 605 L730 721 Q760 734 740 754 L635 819 V765 Q635 750 619 743 L388 633 Q343 612 343 574 V475 Q343 427 386 399 Z"/>
+  <path fill="#186856" d="M337 715 Q337 667 369 667 Q379 667 392 673 L592 754 Q617 764 617 793 V941 L811 825 Q858 797 858 750 V705 Q914 735 914 788 V864 Q914 899 877 920 L587 1059 Q567 1072 544 1060 L380 978 Q337 959 337 916 Z"/>
+  <g fill="#fefefe">
+    <rect x="703" y="377" width="47" height="49" rx="12"/>
+    <rect x="778" y="377" width="47" height="49" rx="12"/>
+    <rect x="703" y="453" width="47" height="49" rx="12"/>
+    <rect x="778" y="453" width="47" height="49" rx="12"/>
+    <rect x="428" y="790" width="47" height="49" rx="12"/>
+    <rect x="502" y="790" width="47" height="49" rx="12"/>
+    <rect x="428" y="867" width="47" height="49" rx="12"/>
+    <rect x="502" y="867" width="47" height="49" rx="12"/>
+  </g>
+</svg>
