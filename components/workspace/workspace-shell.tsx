@@ -3,7 +3,7 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { LayoutGrid, MapPin, Menu, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Brand } from "@/components/ui/brand";
 import LanguageSwitcher from "@/components/ui/language-switcher";
 import { cities } from "@/lib/explore/mock-buildings";
@@ -34,7 +34,6 @@ export function WorkspaceShell({ membership, memberships, children }: { membersh
 	const { building, role } = membership;
 	const contentId = `workspace-content-${lang}-${building.id}`;
 	const [navigationOpen, setNavigationOpen] = useState(false);
-	const closeButton = useRef<HTMLButtonElement>(null);
 
 	useEffect(() => {
 		const desktop = window.matchMedia("(min-width: 64rem)");
@@ -78,10 +77,10 @@ export function WorkspaceShell({ membership, memberships, children }: { membersh
 
 			<Dialog.Portal>
 				<Dialog.Backdrop className="fixed inset-0 z-50 bg-[#1f2925]/45" />
-				<Dialog.Popup initialFocus={closeButton} className="fixed inset-y-0 inset-s-0 z-50 flex h-dvh w-80 max-w-full flex-col overflow-y-auto border-e border-[#dce5dd] bg-white p-5 text-[#1f2925] shadow-xl">
+				<Dialog.Popup className="fixed inset-y-0 inset-s-0 z-50 flex h-dvh w-80 max-w-full flex-col overflow-y-auto border-e border-[#dce5dd] bg-white p-5 text-[#1f2925] shadow-xl">
 					<div className="mb-5 flex items-center justify-between gap-3">
 						<Dialog.Title className="text-sm font-extrabold text-[#183d35]">{workspace.navigationLabel}</Dialog.Title>
-						<Dialog.Close ref={closeButton} aria-label={workspace.closeNavigation} className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl border border-[#7b8c81] text-[#183d35] hover:bg-[#e8efe7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"><X aria-hidden="true" className="size-5" /></Dialog.Close>
+						<Dialog.Close aria-label={workspace.closeNavigation} className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl border border-[#7b8c81] text-[#183d35] hover:bg-[#e8efe7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"><X aria-hidden="true" className="size-5" /></Dialog.Close>
 					</div>
 					<Dialog.Description className="sr-only">{building.name} — {t.myBuildings.roles[role]}</Dialog.Description>
 					<SidebarContent membership={membership} memberships={memberships} onNavigate={() => setNavigationOpen(false)} />
