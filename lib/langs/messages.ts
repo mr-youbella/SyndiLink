@@ -6,6 +6,12 @@ export const messages = {
 		createAccount: "Create account",
 		menu: "Navigation menu",
 		close: "Close",
+		notFound: {
+			label: "Error 404",
+			title: "We couldn't find this page",
+			description: "The link may be out of date, or the address may be incorrect. You can return home or look for your building.",
+			home: "Back to home",
+		},
 		auth: {
 			back: "Back to home",
 			communityTitle: "Feel a little more at home.",
@@ -251,6 +257,12 @@ export const messages = {
 		createAccount: "Créer un compte",
 		menu: "Menu de navigation",
 		close: "Fermer",
+		notFound: {
+			label: "Erreur 404",
+			title: "Cette page est introuvable",
+			description: "Le lien n'est peut-être plus à jour, ou l'adresse est incorrecte. Revenez à l'accueil ou recherchez votre immeuble.",
+			home: "Retour à l'accueil",
+		},
 		auth: {
 			back: "Retour à l'accueil",
 			communityTitle: "Un peu plus chez vous.",
@@ -497,6 +509,12 @@ export const messages = {
 		createAccount: "إنشاء حساب",
 		menu: "قائمة التنقل",
 		close: "إغلاق",
+		notFound: {
+			label: "خطأ 404",
+			title: "لم نجد هذه الصفحة",
+			description: "قد يكون الرابط قديمًا أو العنوان غير صحيح. يمكنك العودة إلى الرئيسية أو البحث عن بنايتك.",
+			home: "العودة إلى الرئيسية",
+		},
 		auth: {
 			back: "العودة للرئيسية",
 			communityTitle: "مكان يجمعك بجيرانك.",

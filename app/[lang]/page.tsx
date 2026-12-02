@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { isLang, messages } from "@/lib/langs/messages";
 import { LandingPage } from "@/components/landing/landing-page";
 
+export const instant = false;
+
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
 	const { lang } = await params;
 
