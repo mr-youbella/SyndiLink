@@ -1,5 +1,6 @@
-import { House, KeyRound, LockKeyhole, MapPin, ShieldCheck } from "lucide-react";
+import { ArrowRight, House, KeyRound, MapPin, ShieldCheck } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { cities } from "@/lib/explore/mock-buildings";
 import type { Lang, Messages } from "@/lib/langs/messages";
 import type { BuildingMembership, BuildingRole } from "@/lib/workspace/mock-memberships";
@@ -37,10 +38,10 @@ export function MembershipCard({ membership, lang, t }: { membership: BuildingMe
 					{t.explore.buildingId}
 					<span dir="ltr" className="rounded-md bg-[#f7f8f4] px-2 py-1 font-mono font-semibold text-[#245f51]">{building.id}</span>
 				</p>
-				<p className="mt-auto flex min-h-12 items-center justify-center gap-2 rounded-xl border border-dashed border-[#c4d4c9] bg-[#f7f8f4] px-3 py-3 text-center text-xs font-semibold leading-relaxed text-[#5b6961]">
-					<LockKeyhole aria-hidden="true" className="size-4 shrink-0" />
-					{t.myBuildings.workspaceUnavailable}
-				</p>
+				<Link href={`/${lang}/buildings/${building.id}`} aria-label={`${t.workspace.openWorkspace} — ${building.name}`} className="mt-auto flex min-h-12 items-center justify-between gap-2 rounded-xl border border-[#c4d4c9] px-4 py-3 text-sm font-extrabold text-[#245f51] hover:border-[#245f51] hover:bg-[#f0f4ef] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]">
+					{t.workspace.openWorkspace}
+					<ArrowRight aria-hidden="true" className="size-4 shrink-0 rtl:rotate-180" />
+				</Link>
 			</div>
 		</article>
 	);
