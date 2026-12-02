@@ -1,4 +1,5 @@
-import { ArrowRight, Building2, MapPin } from "lucide-react";
+import { ArrowRight, MapPin } from "lucide-react";
+import { BuildingLogo } from "@/components/ui/building-logo";
 import Image from "next/image";
 import Link from "next/link";
 import { cities, type City, type MockBuilding } from "@/lib/explore/mock-buildings";
@@ -26,7 +27,7 @@ export function BuildingCard({ building, lang, t }: { building: MockBuilding; la
 						<div className="absolute size-56 rounded-full border border-current opacity-10" />
 						<div className="absolute size-40 rounded-full border border-current opacity-15" />
 						<div className="grid size-23 place-items-center rounded-3xl border border-white bg-white/45 shadow-sm">
-							<Building2 className="size-13" strokeWidth={1.25} />
+							<BuildingLogo className="size-17" />
 						</div>
 					</>
 				)}

@@ -1,6 +1,7 @@
 "use client";
 
-import { Building2, Compass, Plus, Search, SearchX } from "lucide-react";
+import { Compass, Plus, Search, SearchX } from "lucide-react";
+import { BuildingLogo } from "@/components/ui/building-logo";
 import Link from "next/link";
 import { useState } from "react";
 import { cities } from "@/lib/explore/mock-buildings";
@@ -73,7 +74,7 @@ export function MyBuildings({ memberships, hasPendingRequests }: { memberships: 
 			) : (
 				<div className="rounded-2xl border border-[#dce5dd] bg-white px-5 py-12 text-center sm:py-16">
 					<div className="mx-auto grid size-14 place-items-center rounded-2xl bg-[#e8efe7] text-[#245f51]">
-						{memberships.length === 0 ? <Building2 aria-hidden="true" className="size-6" /> : <SearchX aria-hidden="true" className="size-6" />}
+						{memberships.length === 0 ? <BuildingLogo aria-hidden="true" className="size-6" /> : <SearchX aria-hidden="true" className="size-6" />}
 					</div>
 					<h3 className="mt-5 text-xl font-extrabold text-[#183d35]">{memberships.length === 0 ? copy.empty : copy.noResults}</h3>
 					<p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#5b6961]">{memberships.length === 0 ? (hasPendingRequests ? copy.pendingOnlyHint : copy.emptyHint) : copy.noResultsHint}</p>

@@ -1,7 +1,8 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { Building2, Check, ChevronDown, LayoutGrid } from "lucide-react";
+import { Check, ChevronDown, LayoutGrid } from "lucide-react";
+import { BuildingLogo } from "@/components/ui/building-logo";
 import Link from "next/link";
 import { useState } from "react";
 import { useLanguage } from "@/lib/langs/language-provider";
@@ -20,7 +21,7 @@ export function BuildingSwitcher({ membership, memberships, onNavigate }: { memb
 	return (
 		<Popover.Root open={open} onOpenChange={setOpen}>
 			<Popover.Trigger aria-label={`${workspace.switchBuilding}: ${membership.building.name}`} className="flex min-h-20 w-full cursor-pointer items-center gap-3 rounded-xl border border-[#7b8c81] bg-[#f7f8f4] px-3 py-3 text-[#183d35] hover:bg-[#e8efe7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]">
-				<Building2 aria-hidden="true" className="size-5 shrink-0" />
+				<BuildingLogo aria-hidden="true" className="size-5 shrink-0" />
 				<span className="min-w-0 flex-1 text-start">
 					<span className="block text-sm font-extrabold leading-relaxed wrap-break-word"><bdi>{membership.building.name}</bdi></span>
 					<span className="mt-1 block text-xs text-[#5b6961]">{t.myBuildings.roles[membership.role]}</span>

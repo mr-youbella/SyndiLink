@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Building2, CheckCircle2, House, Leaf } from "lucide-react";
+import { ArrowRight, CheckCircle2, House, Leaf } from "lucide-react";
+import { BuildingLogo } from "@/components/ui/building-logo";
 import { useLanguage } from "@/lib/langs/language-provider";
 import { container } from "./styles"
 
@@ -18,7 +19,7 @@ export function Hero() {
 						className="size-1 rounded-full bg-[#245f51]"
 						aria-hidden="true"
 					/>
-					<Building2
+					<BuildingLogo
 						className="size-3"
 						aria-hidden="true"
 					/>
@@ -54,7 +55,7 @@ export function Hero() {
 						href={`/${lang}/explore-buildings`}
 					>
 						<span className="grid size-6 place-items-center rounded-full border-2 border-current">
-							<Building2
+							<BuildingLogo
 								className="size-3"
 								aria-hidden="true"
 							/>

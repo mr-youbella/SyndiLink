@@ -1,9 +1,10 @@
-import { ArrowRight, Building2, Check, HeartHandshake, House, MessageCircle, ShieldCheck, Users } from "lucide-react";
+import { ArrowRight, Check, HeartHandshake, House, MessageCircle, ShieldCheck, Users } from "lucide-react";
+import { BuildingLogo } from "@/components/ui/building-logo";
 import { useState, type KeyboardEvent } from "react";
 import { useLanguage } from "@/lib/langs/language-provider";
 import { container, eyebrow, heading } from "./styles";
 
-const roleIcons = [Building2, House, Users];
+const roleIcons = [BuildingLogo, House, Users];
 
 export function Community() {
 	const { t, lang } = useLanguage();
@@ -55,10 +56,7 @@ export function Community() {
 						aria-hidden="true"
 					>
 						<div className="grid size-32 place-items-center rounded-full border border-[#dce5dd] bg-[#edf2e9] text-[#245f51] outline-1 outline-offset-24 outline-[#dce5dd] outline-dashed">
-							<Building2
-								className="size-16"
-								strokeWidth={1}
-							/>
+							<BuildingLogo className="size-16" />
 						</div>
 						<span className="absolute inset-s-8 top-5 grid size-11 place-items-center rounded-full border border-[#e3e7df] bg-white text-[#245f51] shadow-sm">
 							<Users className="size-5" />

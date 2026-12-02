@@ -1,4 +1,5 @@
-import { ArrowRight, Building2, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
+import { BuildingLogo } from "@/components/ui/building-logo";
 import { useLanguage } from "@/lib/langs/language-provider";
 import { container, eyebrow, heading } from "./styles";
 
@@ -38,9 +39,8 @@ export function ClosingCta() {
 						aria-hidden="true"
 					/>
 				</button>
-				<Building2
-					className="pointer-events-none absolute -inset-e-5 -bottom-12 size-48 -rotate-9 text-[#dce5dd] md:inset-e-36 xl:inset-e-52"
-					strokeWidth={0.6}
+				<BuildingLogo
+					className="pointer-events-none absolute -inset-e-5 -bottom-12 size-48 -rotate-9 opacity-10 md:inset-e-36 xl:inset-e-52"
 					aria-hidden="true"
 				/>
 			</div>

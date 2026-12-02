@@ -1,4 +1,5 @@
-import { ArrowLeft, Building2, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { BuildingLogo } from "@/components/ui/building-logo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -73,7 +74,7 @@ export default async function BuildingDetailsPage({ params }: PageProps) {
 							<Image src={building.image} alt={buildingDetails.coverAlt.replace("{name}", name)} fill loading="eager" sizes="(min-width: 1280px) 1216px, 100vw" className="object-cover" />
 						) : (
 							<div aria-hidden="true" className="grid size-24 place-items-center rounded-3xl border border-white bg-white/50 text-[#245f51]">
-								<Building2 className="size-14" strokeWidth={1.25} />
+								<BuildingLogo className="size-14" />
 							</div>
 						)}
 					</div>
