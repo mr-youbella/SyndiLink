@@ -50,7 +50,7 @@ export function WorkspaceShell({ membership, memberships, children }: { membersh
 	return (
 		<Dialog.Root open={navigationOpen} onOpenChange={setNavigationOpen}>
 			<div className="min-h-svh lg:ps-72">
-				<a href={`#${contentId}`} className="fixed inset-s-4 -top-24 z-70 rounded-xl bg-[#183d35] px-5 py-3 font-bold text-white focus:top-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c47e65]">{workspace.skipToContent}</a>
+				<a href={`#${contentId}`} className="fixed inset-s-0 -top-24 z-70 rounded-xl bg-[#183d35] px-5 py-3 font-bold text-white focus:top-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c47e65]">{workspace.skipToContent}</a>
 
 				<div className="fixed inset-y-0 inset-s-0 z-40 hidden w-72 flex-col overflow-y-auto border-e border-[#dce5dd] bg-white p-5 lg:flex">
 					<SidebarContent membership={membership} memberships={memberships} />
