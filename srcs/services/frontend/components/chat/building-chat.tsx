@@ -24,6 +24,7 @@ export function BuildingChat({ building, data }: { building: MockBuilding; data:
 	const [drafts, setDrafts] = useState<Record<string, ChatDraft>>({});
 	const [dialog, setDialog] = useState<ChatDialog | null>(null);
 	const [fileError, setFileError] = useState("");
+	const [lastAddedMessageId, setLastAddedMessageId] = useState("");
 	const fileReader = useRef<FileReader | null>(null);
 	const [readingFile, setReadingFile] = useState(false);
 	const nextMessageId = useRef(1);
@@ -35,7 +36,6 @@ export function BuildingChat({ building, data }: { building: MockBuilding; data:
 	const terms = searchText(query).trim().split(/\s+/).filter(Boolean);
 	const time = new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Casablanca" });
 	const number = new Intl.NumberFormat(lang);
-	const localMessages = activeConversation.messages.filter((message) => message.id.startsWith("local-")).length;
 	const visibleConversations = conversations.filter((conversation) => {
 		const member = data.members.find((item) => item.id === conversation.memberId);
 		const searchable = searchText(member ? `${member.name} ${member.apartment ?? ""}` : `${chat.buildingGroup} ${building.name}`);
@@ -132,6 +132,7 @@ export function BuildingChat({ building, data }: { building: MockBuilding; data:
 		);
 		setDrafts((current) => ({ ...current, [activeId]: emptyDraft }));
 		setFileError("");
+		setLastAddedMessageId(message.id);
 	}
 
 	function lastMessagePreview(conversation: ChatConversation) {
@@ -313,8 +314,8 @@ export function BuildingChat({ building, data }: { building: MockBuilding; data:
 						onRemove={removeAttachment}
 						onSend={sendMessage}
 					/>
-					<p role="status" className="sr-only">
-						{localMessages > 0 ? chat.localMessageCount.replace("{count}", number.format(localMessages)) : ""}
+					<p role="status" aria-atomic="true" className="">
+						<span key={lastAddedMessageId}>{lastAddedMessageId ? chat.messageAddedToPreview : ""}</span>
 					</p>
 				</div>
 			</div>
