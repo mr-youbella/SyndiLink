@@ -37,11 +37,13 @@ export function BuildingCalendar({ membership, initialEvents, today, asOf, }: { 
 	const copy = t.calendar;
 	const canManage = membership.role === "owner" || membership.role === "syndic";
 	const [events, setEvents] = useState(initialEvents);
-	const [eventId, setEventId] = useState<string | null>();
+	const [isDialogOpen, setIsDialogOpen] = useState(false);
+	const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
 	const [announcement, setAnnouncement] = useState({ id: 0, text: "" });
 	const [eventsService] = useState(() => createEventsServicePlugin());
-	const selectedEvent = events.find((event) => event.id === eventId) ?? null;
-	const upcomingEvents = events.filter((event) => Temporal.ZonedDateTime.compare(event.end, asOf) > 0).sort((first, second) => Temporal.ZonedDateTime.compare(first.start, second.start));
+	const selectedEvent = events.find((event) => event.id === selectedEventId) ?? null;
+	const upcomingEvents = events.filter((event) => Temporal.ZonedDateTime.compare(event.end, asOf) > 0);
+	upcomingEvents.sort((first, second) => Temporal.ZonedDateTime.compare(first.start, second.start));
 	const locales = { en: "en-US", fr: "fr-FR", ar: "ar-EG" };
 
 	const calendar = useNextCalendarApp({
@@ -74,30 +76,50 @@ export function BuildingCalendar({ membership, initialEvents, today, asOf, }: { 
 		},
 		events: initialEvents.map((event) => toCalendarEvent(event, copy.types[event.type])),
 		plugins: [eventsService],
-		callbacks: { onEventClick: (event) => setEventId(String(event.id)) },
+		callbacks: { onEventClick: (event) => openEventDialog(String(event.id)) },
 	});
 
 	useEffect(() => {
-		if (calendar)
-			eventsService.set(events.map((event) => toCalendarEvent(event, copy.types[event.type])));
+		if (!calendar)
+			return;
+
+		eventsService.set(events.map((event) => toCalendarEvent(event, copy.types[event.type])));
 	}, [events, eventsService, calendar, copy.types]);
 
+	function openEventDialog(id: string | null) {
+		setSelectedEventId(id);
+		setIsDialogOpen(true);
+	}
+
 	function saveEvent(event: BuildingEvent) {
-		if (!canManage) return;
-		const editing = events.some((item) => item.id === event.id);
-		if (editing) {
-			setEvents((current) => current.map((item) => item.id === event.id ? event : item));
+		if (!canManage)
+			return;
+
+		const isExistingEvent = events.some((item) => item.id === event.id);
+		let statusMessage = copy.eventAdded;
+
+		if (isExistingEvent) {
+			setEvents((current) => current.map((item) => {
+				if (item.id === event.id)
+					return event;
+
+				return item;
+			}));
+			statusMessage = copy.eventUpdated;
 		} else {
 			setEvents((current) => [...current, event]);
 		}
-		setEventId(undefined);
-		setAnnouncement((current) => ({ id: current.id + 1, text: editing ? copy.eventUpdated : copy.eventAdded }));
+
+		setIsDialogOpen(false);
+		setAnnouncement((current) => ({ id: current.id + 1, text: statusMessage }));
 	}
 
 	function deleteEvent(id: string) {
-		if (!canManage) return;
+		if (!canManage)
+			return;
+
 		setEvents((current) => current.filter((event) => event.id !== id));
-		setEventId(undefined);
+		setIsDialogOpen(false);
 		setAnnouncement((current) => ({ id: current.id + 1, text: copy.eventDeleted }));
 	}
 
@@ -122,7 +144,7 @@ export function BuildingCalendar({ membership, initialEvents, today, asOf, }: { 
 					<button
 						id="calendar-add-event"
 						type="button"
-						onClick={() => setEventId(null)}
+						onClick={() => openEventDialog(null)}
 						className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#183d35] px-4 py-3 text-sm font-bold text-white hover:bg-[#245f51] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#245f51]"
 					>
 						<Plus aria-hidden="true" className="size-4" />
@@ -177,7 +199,7 @@ export function BuildingCalendar({ membership, initialEvents, today, asOf, }: { 
 								<li key={event.id} className="min-w-0">
 									<button
 										type="button"
-										onClick={() => setEventId(event.id)}
+										onClick={() => openEventDialog(event.id)}
 										className="flex h-full w-full cursor-pointer items-start gap-3 rounded-2xl border border-[#dce5dd] bg-white p-4 text-start hover:border-[#7b8c81] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"
 									>
 										<span
@@ -222,13 +244,13 @@ export function BuildingCalendar({ membership, initialEvents, today, asOf, }: { 
 				)}
 			</section>
 
-			{eventId !== undefined && (
+			{isDialogOpen && (
 				<EventDialog
-					key={eventId ?? "new"}
+					key={selectedEventId ?? "new"}
 					event={selectedEvent}
 					canManage={canManage}
 					today={today}
-					onClose={() => setEventId(undefined)}
+					onClose={() => setIsDialogOpen(false)}
 					onSave={saveEvent}
 					onDelete={deleteEvent}
 				/>

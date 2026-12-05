@@ -9,65 +9,102 @@ export function EventDialog({ event, canManage, today, onClose, onSave, onDelete
 	const modal = useRef<HTMLDialogElement>(null);
 	const start = event ? Temporal.ZonedDateTime.from(event.start).withTimeZone(calendarTimeZone) : null;
 	const end = event ? Temporal.ZonedDateTime.from(event.end).withTimeZone(calendarTimeZone) : null;
-	const [editing, setEditing] = useState(!event);
-	const [confirmDelete, setConfirmDelete] = useState(false);
+	const [mode, setMode] = useState<"details" | "edit" | "delete">(event ? "details" : "edit");
 	const [errors, setErrors] = useState<{ title?: string; date?: string; time?: string }>({});
 	const inputClass = "mt-2 min-h-11 w-full rounded-xl border border-[#7b8c81] bg-white px-3 py-2 text-base text-[#1f2925] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51] sm:text-sm";
+	let dialogTitle = copy.eventDetails;
+
+	if (mode === "delete")
+		dialogTitle = copy.deleteTitle;
+	else if (mode === "edit")
+		dialogTitle = event ? copy.editEvent : copy.addEvent;
 
 	useEffect(() => {
-		const element = modal.current;
-		const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-		if (!element) return;
-		element.showModal();
+		const dialog = modal.current;
+		if (!dialog)
+			return;
+
+		const previousFocus = document.activeElement;
 		const previousOverflow = document.body.style.overflow;
+		dialog.showModal();
 		document.body.style.overflow = "hidden";
+
 		return () => {
-			element.close();
+			const eventChanged = dialog.returnValue === "changed";
+			dialog.close();
 			document.body.style.overflow = previousOverflow;
+
 			requestAnimationFrame(() => {
-				if (trigger?.isConnected) trigger.focus();
-				else (document.getElementById("calendar-add-event") ?? document.getElementById("calendar-title"))?.focus();
+				if (!eventChanged && previousFocus instanceof HTMLElement && previousFocus.isConnected) {
+					previousFocus.focus();
+					return;
+				}
+
+				const addEventButton = document.getElementById("calendar-add-event");
+				if (addEventButton) {
+					addEventButton.focus();
+					return;
+				}
+
+				document.getElementById("calendar-title")?.focus();
 			});
 		};
 	}, []);
 
+	function showValidationError(form: HTMLFormElement, field: "title" | "date" | "time", message: string) {
+		setErrors({ [field]: message });
+
+		const inputName = field === "time" ? "endTime" : field;
+		const input = form.elements.namedItem(inputName);
+		if (input instanceof HTMLElement)
+			input.focus();
+	}
+
 	function submitEvent(submission: FormEvent<HTMLFormElement>) {
 		submission.preventDefault();
-		if (!canManage) return;
-		const data = new FormData(submission.currentTarget);
-		const title = String(data.get("title") ?? "").trim();
-		const description = String(data.get("description") ?? "").trim();
-		const type = data.get("type");
-		const date = String(data.get("date") ?? "");
-		const startTime = String(data.get("startTime") ?? "");
-		const endTime = String(data.get("endTime") ?? "");
-		if (type !== "meeting" && type !== "maintenance" && type !== "announcement") return;
-		const nextErrors: typeof errors = {};
-		if (!title) nextErrors.title = copy.titleRequired;
+		if (!canManage)
+			return;
+
+		const form = submission.currentTarget;
+		const formData = new FormData(form);
+		const title = String(formData.get("title") ?? "").trim();
+		const description = String(formData.get("description") ?? "").trim();
+		const type = formData.get("type");
+		const date = String(formData.get("date") ?? "");
+		const startTime = String(formData.get("startTime") ?? "");
+		const endTime = String(formData.get("endTime") ?? "");
+
+		if (type !== "meeting" && type !== "maintenance" && type !== "announcement")
+			return;
+
+		if (!title) {
+			showValidationError(form, "title", copy.titleRequired);
+			return;
+		}
+
 		try {
 			Temporal.PlainDate.from(date);
 		} catch {
-			nextErrors.date = copy.dateInvalid;
-		}
-		let eventStart: Temporal.ZonedDateTime | undefined;
-		let eventEnd: Temporal.ZonedDateTime | undefined;
-		if (!nextErrors.date) {
-			try {
-				eventStart = Temporal.PlainDateTime.from(`${date}T${startTime}`).toZonedDateTime(calendarTimeZone, { disambiguation: "reject" });
-				eventEnd = Temporal.PlainDateTime.from(`${date}T${endTime}`).toZonedDateTime(calendarTimeZone, { disambiguation: "reject" });
-				if (Temporal.ZonedDateTime.compare(eventEnd, eventStart) <= 0) nextErrors.time = copy.endAfterStart;
-			} catch {
-				nextErrors.time = copy.timeInvalid;
-			}
-		}
-		setErrors(nextErrors);
-		if (Object.keys(nextErrors).length > 0) {
-			const field = nextErrors.title ? "title" : nextErrors.date ? "date" : "endTime";
-			const input = submission.currentTarget.elements.namedItem(field);
-			if (input instanceof HTMLElement) input.focus();
+			showValidationError(form, "date", copy.dateInvalid);
 			return;
 		}
-		if (!eventStart || !eventEnd) return;
+
+		let eventStart: Temporal.ZonedDateTime;
+		let eventEnd: Temporal.ZonedDateTime;
+		try {
+			eventStart = Temporal.PlainDateTime.from(`${date}T${startTime}`).toZonedDateTime(calendarTimeZone, { disambiguation: "reject" });
+			eventEnd = Temporal.PlainDateTime.from(`${date}T${endTime}`).toZonedDateTime(calendarTimeZone, { disambiguation: "reject" });
+		} catch {
+			showValidationError(form, "time", copy.timeInvalid);
+			return;
+		}
+
+		if (Temporal.ZonedDateTime.compare(eventEnd, eventStart) <= 0) {
+			showValidationError(form, "time", copy.endAfterStart);
+			return;
+		}
+
+		modal.current?.close("changed");
 		onSave({
 			id: event?.id ?? crypto.randomUUID(),
 			title,
@@ -76,6 +113,20 @@ export function EventDialog({ event, canManage, today, onClose, onSave, onDelete
 			start: eventStart.toString(),
 			end: eventEnd.toString(),
 		});
+	}
+
+	function cancelDelete() {
+		setMode("details");
+		const closeButton = modal.current?.querySelector("button");
+		closeButton?.focus();
+	}
+
+	function deleteEvent() {
+		if (!canManage || !event)
+			return;
+
+		modal.current?.close("changed");
+		onDelete(event.id);
 	}
 
 	return (
@@ -87,14 +138,15 @@ export function EventDialog({ event, canManage, today, onClose, onSave, onDelete
 				onClose();
 			}}
 			onClick={(event) => {
-				if (event.target === event.currentTarget) onClose();
+				if (event.target === event.currentTarget)
+					onClose();
 			}}
 			className="m-auto max-h-[85dvh] w-11/12 max-w-lg overflow-y-auto rounded-2xl border border-[#dce5dd] bg-white p-0 text-[#1f2925] shadow-xl backdrop:bg-[#1f2925]/45"
 		>
 			<div className="p-5 sm:p-6">
 				<div className="mb-5 flex items-center justify-between gap-3">
 					<h2 id="calendar-dialog-title" className="text-lg font-extrabold text-[#183d35]">
-						{confirmDelete ? copy.deleteTitle : editing ? (event ? copy.editEvent : copy.addEvent) : copy.eventDetails}
+						{dialogTitle}
 					</h2>
 					<button
 						type="button"
@@ -106,7 +158,7 @@ export function EventDialog({ event, canManage, today, onClose, onSave, onDelete
 					</button>
 				</div>
 
-				{confirmDelete && event ? (
+				{mode === "delete" && event ? (
 					<div>
 						<p className="text-sm leading-relaxed text-[#5b6961]">{copy.deleteHint}</p>
 						<p dir="auto" className="mt-3 font-bold wrap-anywhere">
@@ -116,21 +168,21 @@ export function EventDialog({ event, canManage, today, onClose, onSave, onDelete
 							<button
 								autoFocus
 								type="button"
-								onClick={() => setConfirmDelete(false)}
+								onClick={cancelDelete}
 								className="min-h-11 cursor-pointer rounded-xl border border-[#7b8c81] px-4 py-2 text-sm font-bold text-[#183d35] hover:bg-[#f7f8f4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"
 							>
 								{copy.cancel}
 							</button>
 							<button
 								type="button"
-								onClick={() => onDelete(event.id)}
+								onClick={deleteEvent}
 								className="min-h-11 cursor-pointer rounded-xl bg-[#873d2d] px-4 py-2 text-sm font-bold text-white hover:bg-[#703325] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#873d2d]"
 							>
 								{copy.deleteEvent}
 							</button>
 						</div>
 					</div>
-				) : editing && canManage ? (
+				) : mode === "edit" && canManage ? (
 					<form onSubmit={submitEvent} noValidate className="space-y-4">
 						<div>
 							<label htmlFor="event-title" className="text-sm font-bold text-[#183d35]">
@@ -294,7 +346,7 @@ export function EventDialog({ event, canManage, today, onClose, onSave, onDelete
 							<div className="mt-6 flex flex-wrap justify-end gap-3 border-t border-[#dce5dd] pt-4">
 								<button
 									type="button"
-									onClick={() => setConfirmDelete(true)}
+									onClick={() => setMode("delete")}
 									className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-[#d9bdb3] px-4 py-2 text-sm font-bold text-[#873d2d] hover:bg-[#f7eee8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#873d2d]"
 								>
 									<Trash2 aria-hidden="true" className="size-4" />
@@ -302,7 +354,7 @@ export function EventDialog({ event, canManage, today, onClose, onSave, onDelete
 								</button>
 								<button
 									type="button"
-									onClick={() => setEditing(true)}
+									onClick={() => setMode("edit")}
 									className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-[#183d35] px-4 py-2 text-sm font-bold text-white hover:bg-[#245f51] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"
 								>
 									<Pencil aria-hidden="true" className="size-4" />
