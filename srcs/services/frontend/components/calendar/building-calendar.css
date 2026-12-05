@@ -1,0 +1,39 @@
+.syndilink-calendar {
+	--sx-color-primary: #183d35;
+	--sx-color-on-primary: #fff;
+	--sx-color-primary-container: #dce5dd;
+	--sx-color-on-primary-container: #183d35;
+	--sx-color-secondary: #245f51;
+	--sx-color-surface: #f7f8f4;
+	--sx-color-surface-container: #f7f8f4;
+	--sx-color-surface-container-low: #f7f8f4;
+	--sx-color-surface-container-high: #dce5dd;
+	--sx-color-on-surface: #1f2925;
+	--sx-color-on-background: #1f2925;
+	--sx-color-outline: #5b6961;
+	--sx-color-outline-variant: #dce5dd;
+	--sx-internal-color-text: #1f2925;
+	--sx-internal-color-light-gray: #f7f8f4;
+	--sx-internal-color-gray-ripple-background: #dce5dd;
+	--sx-rounding-small: 16px;
+	--sx-rounding-extra-small: 8px;
+}
+
+.syndilink-calendar .sx-react-calendar-wrapper {
+	height: 100%;
+	min-width: 0;
+}
+
+.syndilink-calendar .sx__calendar-header button {
+	min-height: 44px;
+	min-width: 44px;
+}
+
+.syndilink-calendar .sx__calendar-wrapper :is(button, input, [role="button"]):focus-visible {
+	outline: 2px solid #245f51;
+	outline-offset: 2px;
+}
+
+.syndilink-calendar .sx__month-grid-event {
+	min-height: 30px;
+}
