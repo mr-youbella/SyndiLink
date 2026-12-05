@@ -14,10 +14,6 @@ type PageProps = { params: Promise<{ lang: string; buildingId: string }> };
 
 export const instant = false;
 
-export function generateStaticParams() {
-	return mockBuildings.map(({ id }) => ({ buildingId: id }));
-}
-
 async function getBuilding(params: PageProps["params"]) {
 	const { lang, buildingId } = await params;
 

@@ -9,10 +9,6 @@ type WorkspaceParams = { lang: string; buildingId: string };
 
 export const instant = false;
 
-export function generateStaticParams() {
-	return mockMemberships.map(({ building }) => ({ buildingId: building.id }));
-}
-
 export async function generateMetadata({ params }: { params: Promise<WorkspaceParams> }): Promise<Metadata> {
 	const { lang, buildingId } = await params;
 	const membership = mockMemberships.find(({ building }) => building.id === buildingId);
