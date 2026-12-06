@@ -49,8 +49,10 @@ export function BuildingChat({ building, data }: { building: MockBuilding; data:
 	}, []);
 
 	useEffect(() => {
-		if (focusTarget.current === "conversation") conversationHeading.current?.focus();
-		if (focusTarget.current === "list") document.getElementById(`chat-${building.id}-${activeId}`)?.focus();
+		if (focusTarget.current === "conversation")
+			conversationHeading.current?.focus();
+		if (focusTarget.current === "list")
+			document.getElementById(`chat-${building.id}-${activeId}`)?.focus();
 		focusTarget.current = null;
 	}, [activeId, mobileOpen, building.id]);
 
@@ -65,7 +67,8 @@ export function BuildingChat({ building, data }: { building: MockBuilding; data:
 	function startConversation(memberId: string) {
 		const existing = conversations.find((conversation) => conversation.memberId === memberId);
 		const id = existing?.id ?? `private-${memberId}`;
-		if (!existing) setConversations((current) => [...current, { id, memberId, unread: 0, messages: [] }]);
+		if (!existing)
+			setConversations((current) => [...current, { id, memberId, unread: 0, messages: [] }]);
 		setDialog(null);
 		openConversation(id);
 	}
@@ -95,7 +98,8 @@ export function BuildingChat({ building, data }: { building: MockBuilding; data:
 		fileReader.current = reader;
 		setReadingFile(true);
 		reader.onload = () => {
-			if (typeof reader.result !== "string") return;
+			if (typeof reader.result !== "string")
+				return;
 			const attachment: ChatAttachment = {
 				type: file.type === "application/pdf" ? "pdf" : "image",
 				name: file.name,
@@ -117,7 +121,8 @@ export function BuildingChat({ building, data }: { building: MockBuilding; data:
 
 	function sendMessage() {
 		const text = draft.text.trim();
-		if (readingFile || (!text && !draft.attachment)) return;
+		if (readingFile || (!text && !draft.attachment))
+			return;
 		const message = {
 			id: `local-${nextMessageId.current++}`,
 			senderId: data.currentUserId,

@@ -13,7 +13,8 @@ export function ChatMessages({ conversation, members, currentUserId, mobileOpen,
 	const number = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
 
 	useEffect(() => {
-		if (history.current) history.current.scrollTop = history.current.scrollHeight;
+		if (history.current)
+			history.current.scrollTop = history.current.scrollHeight;
 	}, [conversation.id, conversation.messages.length, mobileOpen]);
 
 	return (

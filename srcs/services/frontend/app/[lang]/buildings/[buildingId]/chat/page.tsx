@@ -13,7 +13,8 @@ export async function generateMetadata({ params }: ChatPageProps): Promise<Metad
 	const { lang, buildingId } = await params;
 	const membership = mockMemberships.find(({ building }) => building.id === buildingId);
 
-	if (!isLang(lang) || !membership) notFound();
+	if (!isLang(lang) || !membership)
+		notFound();
 
 	return { title: `${messages[lang].chat.title} | ${membership.building.name} | SyndiLink`, robots: { index: false } };
 }
@@ -22,7 +23,8 @@ export default async function BuildingChatPage({ params }: ChatPageProps) {
 	const { lang, buildingId } = await params;
 	const membership = mockMemberships.find(({ building }) => building.id === buildingId);
 
-	if (!isLang(lang) || !membership) notFound();
+	if (!isLang(lang) || !membership)
+		notFound();
 
 	return <BuildingChat key={buildingId} building={membership.building} data={getMockBuildingChat(membership, lang)} />;
 }

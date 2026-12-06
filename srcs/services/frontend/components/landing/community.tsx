@@ -12,14 +12,17 @@ export function Community() {
 
 	function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
 		const keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
-		if (!keys.includes(event.key)) return;
+		if (!keys.includes(event.key))
+			return;
 
 		event.preventDefault();
 		const lastIndex = t.roles.length - 1;
 		let nextIndex = activeRole;
 
-		if (event.key === "Home") nextIndex = 0;
-		else if (event.key === "End") nextIndex = lastIndex;
+		if (event.key === "Home")
+			nextIndex = 0;
+		else if (event.key === "End")
+			nextIndex = lastIndex;
 		else {
 			const moveForward = event.key === (lang === "ar" ? "ArrowLeft" : "ArrowRight");
 			nextIndex = (activeRole + (moveForward ? 1 : lastIndex)) % t.roles.length;
