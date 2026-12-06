@@ -314,7 +314,7 @@ export function BuildingChat({ building, data }: { building: MockBuilding; data:
 						onRemove={removeAttachment}
 						onSend={sendMessage}
 					/>
-					<p role="status" aria-atomic="true" className="">
+					<p role="status" aria-atomic="true" className="sr-only">
 						<span key={lastAddedMessageId}>{lastAddedMessageId ? chat.messageAddedToPreview : ""}</span>
 					</p>
 				</div>
