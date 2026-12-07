@@ -75,7 +75,7 @@ export function ChatMessages({ conversation, members, currentUserId, mobileOpen,
 											width={320}
 											height={220}
 											unoptimized
-											className="h-auto max-h-52 max-w-full rounded-xl object-cover"
+											className="h-auto w-auto max-h-52 max-w-full rounded-xl object-cover"
 										/>
 									</button>
 								)}
