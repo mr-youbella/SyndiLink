@@ -43,7 +43,7 @@ export function ChatDialogs({ dialog, members, currentUserId, buildingId, onClos
 				if (event.target === event.currentTarget)
 					onClose();
 			}}
-			className={`m-auto max-h-[85dvh] w-full overflow-y-auto rounded-2xl border border-[#dce5dd] bg-white p-0 text-[#1f2925] shadow-xl backdrop:bg-[#1f2925]/45 ${dialog?.type === "attachment" ? "max-w-3xl" : "max-w-lg"}`}
+			className={`m-auto max-h-[85dvh] mx-auto w-11/12 lg:w-full overflow-y-auto rounded-2xl border border-[#dce5dd] bg-white p-0 text-[#1f2925] shadow-xl backdrop:bg-[#1f2925]/45 ${dialog?.type === "attachment" ? "max-w-3xl" : "max-w-lg"}`}
 		>
 			{dialog && (
 				<div className="p-5 sm:p-6">
