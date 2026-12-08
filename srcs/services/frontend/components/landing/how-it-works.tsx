@@ -54,7 +54,7 @@ export function HowItWorks() {
 								<div className="absolute inset-s-0 top-5 flex flex-col items-center gap-2 text-[#dce5dd] md:static md:mb-6 md:flex-row md:justify-between">
 									<span className="text-xs tracking-wide">0{index + 1}</span>
 									<Icon
-										className={index === 1 ? "size-7 rounded-md bg-[#dce5dd]" : "size-7"}
+										className={index === 1 ? "size-7 rounded-md bg-[#dce5dd96]" : "size-7"}
 										strokeWidth={1.4}
 										aria-hidden="true"
 									/>

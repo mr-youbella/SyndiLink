@@ -56,7 +56,7 @@ export function Hero() {
 					>
 						<span className="grid size-6 place-items-center rounded-full border-2 border-current">
 							<BuildingLogo
-								className="size-3"
+								className="size-5"
 								aria-hidden="true"
 							/>
 						</span>
