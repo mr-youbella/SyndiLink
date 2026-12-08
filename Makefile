@@ -9,6 +9,9 @@ down:
 logs:
 	$(COMPOSE) logs -f
 
+ps:
+	$(COMPOSE) ps
+
 re: down all
 
-.PHONY: all down logs re
+.PHONY: all down logs ps re

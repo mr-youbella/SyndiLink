@@ -2,6 +2,8 @@ services:
   frontend:
     build: ./services/frontend
     container_name: syndilink-frontend
+    networks:
+      - syndilink-network
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/en').then(response => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 5s
@@ -15,6 +17,13 @@ services:
     ports:
       - "8080:80"
       - "8443:443"
+    networks:
+      - syndilink-network
     depends_on:
       frontend:
         condition: service_healthy
+
+networks:
+  syndilink-network:
+    name: syndilink-network
+    driver: bridge
