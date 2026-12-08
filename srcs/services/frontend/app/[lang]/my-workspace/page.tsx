@@ -6,6 +6,7 @@ import { MyBuildings } from "@/components/workspace/my-buildings";
 import { cities } from "@/lib/explore/mock-buildings";
 import { isLang, messages } from "@/lib/langs/messages";
 import { mockMemberships, mockPendingRequests } from "@/lib/workspace/mock-memberships";
+import Link from 'next/link';
 
 type PageProps = { params: Promise<{ lang: string }> };
 
@@ -39,8 +40,20 @@ export default async function MyWorkspacePage({ params }: PageProps) {
 						<h1 id="my-buildings-title" className="text-3xl font-extrabold tracking-tight text-[#183d35] sm:text-4xl">{copy.title}</h1>
 						<p className="mt-3 max-w-xl text-base leading-relaxed text-[#5b6961]">{copy.intro}</p>
 					</div>
-					<div className="flex flex-col gap-2 sm:items-end">
+					{/* <div className="flex flex-col gap-2 sm:items-end">
 						<button type="button" disabled className="flex min-h-12 cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-[#dce5dd] bg-[#e8efe7] px-5 py-3 text-sm font-bold text-[#5b6961]"><Plus aria-hidden="true" className="size-5" />{t.explore.create}</button>
+					</div> */}
+					<div className="flex flex-col gap-2 sm:items-end">
+						<Link
+							href={`/${lang}/buildings/create`}
+							className="inline-flex min-h-12 items-center justify-center gap-2
+									rounded-xl bg-[#183d35] px-5 py-3 text-sm font-bold
+									text-white hover:bg-[#245f51] focus-visible:outline-2
+									focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"
+						>
+							<Plus aria-hidden="true" className="size-5" />
+							{t.explore.create}
+						</Link>
 					</div>
 				</section>
 
