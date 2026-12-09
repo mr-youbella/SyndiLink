@@ -443,7 +443,6 @@ export const messages = {
     		alreadyHaveAccount: "Already have an account?",
     		signIn: "Sign in",
 
-			emailError: "Please enter a valid email address.",
     		passwordError: "Please enter a valid Password.",
     		confirmPasswordError: "Your passwords don't match. Please try again.",
 		},
@@ -893,7 +892,6 @@ export const messages = {
     		alreadyHaveAccount: "Vous avez déjà un compte ?",
     		signIn: "Connexion",
 
-    		emailError: "Veuillez saisir une adresse e-mail valide.",
     		passwordError: "Veuillez saisir un mot de passe valide.",
     		confirmPasswordError: "Les mots de passe ne correspondent pas. Réessayez.",
 		},
@@ -1342,7 +1340,6 @@ export const messages = {
     		alreadyHaveAccount: "لديك حساب بالفعل؟",
     		signIn: "تسجيل الدخول",
 
-    		emailError: "يرجى إدخال عنوان بريد إلكتروني صالح.",
     		passwordError: "يرجى إدخال كلمة مرور صالحة.",
     		confirmPasswordError: "كلمتا المرور غير متطابقتين. حاول مرة أخرى.",
 		},

@@ -14,15 +14,10 @@ export default function Login()
 	const [confirmPassword, setConfirmPassword] = useState("");
 	const [confirmPasswordError, setConfirmPasswordError] = useState("");
 	const [email, setEmail] = useState("");
-	const [emailError, setEmailError] = useState("");
 	function validEmail()
 	{
 		if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-		{
-        	setEmailError(loginText.emailError);
         	return false;
-    	}
-    	setEmailError("");
     	return true;
 	};
 	function validPassword()
@@ -117,17 +112,11 @@ export default function Login()
 							<div className="ms-8 mt-5">
 								<p className="text-[#173C32] text-[10px] font-semibold">{loginText.emailAddress}</p>
 								<input 
-							
-							placeholder={loginText.emailPlaceholder} type="email" 
+									placeholder={loginText.emailPlaceholder} type="email" 
 									className="mt-2 w-[90%] h-8  border-[#8d948f] border-[0.8px] rounded-lg text-[10px] ps-3 pe-3 focus:outline-none focus:ring-[#1c4c3f] focus:ring-1 cursor-text"
     								value={email}
     								onChange={(e) => setEmail(e.target.value)}
 								/>
-								{emailError && (
-    									<p className="text-[9px] text-[#B36B6B] mt-1">
-    									    {emailError}
-    									</p>
-								)}
 							</div>
 							<div className="ms-8 mt-5">
 								<p className="text-[#173C32] text-[10px] font-semibold">{loginText.password}</p>
