@@ -93,10 +93,12 @@ export default function ForgotPasswordForm( {type}: {type: PageType})
 					</section>
 					<section className="flex flex-col sm:justify-center lg:justify-start py-9 sm:py-7 lg:py-12 px-6 sm:px-10 lg:px-12">
 						<div className="w-full sm:max-w-lg sm:mx-auto lg:max-w-none">
-							<div className="w-full flex flex-col items-center text-center">
-								<Mail size={20} strokeWidth={1.5} className="text-[#206956] bg-[#a1bbb0] mb-5 w-18.75 h-18.75 rounded-xl p-2" />
-								<h1 className="font-bold text-3xl">{forgotPass.forgotPasswordTitle}</h1>
-								<span className="text-xs sm:text-sm lg:text-xs text-[#6B756D] font-normal">{forgotPass.forgotPasswordDescription}</span>
+							<div className="w-full flex flex-col items-center">
+								<Mail size={20} strokeWidth={1.5} className="text-[#206956] bg-[#a0b8ae68] mb-5 w-18.75 h-18.75 rounded-xl p-2" />
+								<div className="w-fit text-left">
+									<h1 className="font-bold text-3xl">{forgotPass.forgotPasswordTitle}</h1>
+									<span className="block text-xs sm:text-sm lg:text-xs text-[#6B756D] font-normal mt-0.75">{forgotPass.forgotPasswordDescription}</span>
+								</div>
 							</div>
 							<form onSubmit={handleSubmit}>
 								{type === "forgot_password" && 
