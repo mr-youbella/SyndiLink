@@ -2,7 +2,7 @@
 
 import Header from "@/components/register/header";
 import { useLanguage } from "@/lib/langs/language-provider";
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { House, Eye, ArrowLeft, ArrowRight, EyeOff } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -56,7 +56,7 @@ export default function AuthPage( {type}: {type: PageType})
 			return (isValidEmail && isValidPassword);
 		return false;
 	}
-	function handleSubmit(e: FormEvent<HTMLFormElement>)
+	function handleSubmit(e: SubmitEvent<HTMLFormElement>)
 	{
 		e.preventDefault();
 		const isValid = validForm();
