@@ -6,7 +6,6 @@ import { useState, type FormEvent } from "react";
 import { House, Eye, ArrowLeft, ArrowRight, EyeOff } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { sign } from "crypto";
 
 type PageType = "register" | "signin";
 
