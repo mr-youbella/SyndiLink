@@ -1,8 +1,8 @@
-import Login from "@/components/auth/register-form";
+import AuthPage from "@/components/auth/auth-form";
 
 export default async function RegisterPage() {
 
 	return (
-		<Login />
+		<AuthPage type="register" />
 	);
 }
