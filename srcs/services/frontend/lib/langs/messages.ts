@@ -452,6 +452,12 @@ export const messages = {
 			passwordError: "Please enter a valid Password.",
 			confirmPasswordError: "Your passwords don't match. Please try again.",
 		},
+		forgotPassword: {
+			forgotPasswordTitle: "Forgot your password?",
+			forgotPasswordDescription: "Enter your email address and we'll send you a reset link.",
+			sendResetLink: "Send reset link",
+			backToSignIn: "Back to sign in",
+		},
 	},
 	fr: {
 		apartments: {
@@ -907,6 +913,13 @@ export const messages = {
     		passwordError: "Veuillez saisir un mot de passe valide.",
     		confirmPasswordError: "Les mots de passe ne correspondent pas. Réessayez.",
 		},
+		forgotPassword: {
+    		forgotPasswordTitle: "Mot de passe oublié ?",
+    		forgotPasswordDescription: "Entrez votre adresse e-mail et nous vous enverrons un lien de réinitialisation.",
+    		sendResetLink: "Envoyer le lien de réinitialisation",
+    		backToSignIn: "Retour à la connexion",
+		},
+
 	},
 	ar: {
 		apartments: {
@@ -1360,6 +1373,12 @@ export const messages = {
 
     		passwordError: "يرجى إدخال كلمة مرور صالحة.",
     		confirmPasswordError: "كلمتا المرور غير متطابقتين. حاول مرة أخرى.",
+		},
+		forgotPassword: {
+    		forgotPasswordTitle: "هل نسيت كلمة المرور؟",
+    		forgotPasswordDescription: "أدخل عنوان بريدك الإلكتروني وسنرسل إليك رابطًا لإعادة تعيين كلمة المرور.",
+    		sendResetLink: "إرسال رابط إعادة التعيين",
+    		backToSignIn: "العودة إلى تسجيل الدخول",
 		},
 	},
 };

@@ -1,6 +1,6 @@
 "use client";
 
-import Header from "@/components/register/header";
+import Header from "@/components/header/header";
 import { useLanguage } from "@/lib/langs/language-provider";
 import { useState, type SubmitEvent } from "react";
 import { House, Eye, ArrowLeft, ArrowRight, EyeOff } from "lucide-react";
@@ -130,9 +130,9 @@ export default function AuthPage( {type}: {type: PageType})
 									<div className="flex justify-between items-center">
 										<p className="text-[#173C32] text-sm sm:text-base lg:text-sm font-semibold">{loginText.password}</p>
 										{type === "signin" && 
-											<button className="text-[#205246] text-sm sm:text-base lg:text-sm font-semibold hover:underline cursor-pointer" type="button">
+											<Link className="text-[#205246] text-sm sm:text-base lg:text-sm font-semibold hover:underline cursor-pointer"  href={`/${lang}/${"forgot_password"}`}>
 											{loginText.forgotPassword}
-											</button>
+											</Link>
 										}
 									</div>
 									<div className="relative w-full">
