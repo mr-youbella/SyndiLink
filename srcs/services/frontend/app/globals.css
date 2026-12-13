@@ -26,3 +26,7 @@
 	--input: #DCE5DD;
 	--ring: #C47E65;
 }
+
+input::-ms-reveal {
+	display: none;
+}
