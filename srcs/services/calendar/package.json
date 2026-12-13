@@ -1,0 +1,27 @@
+{
+	"name": "syndilink-calendar",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"generate": "prisma generate",
+		"build": "tsc",
+		"start": "node dist/server.js",
+		"migrate": "prisma migrate deploy",
+		"typecheck": "tsc --noEmit"
+	},
+	"dependencies": {
+		"@prisma/adapter-pg": "7.10.1",
+		"@prisma/client": "7.10.1",
+		"fastify": "5.12.8",
+		"pg": "8.23.1"
+	},
+	"devDependencies": {
+		"@types/node": "22.19.3",
+		"prisma": "7.10.1",
+		"typescript": "5.9.3"
+	},
+	"overrides": {
+		"effect": "3.22.6"
+	}
+}

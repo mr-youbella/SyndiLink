@@ -1,0 +1,30 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum EventType {
+  meeting
+  maintenance
+  announcement
+}
+
+model Event {
+  id          String    @id @default(uuid()) @db.Uuid
+  building_id String    @db.Uuid
+  created_by  String    @db.Uuid
+  title       String    @db.VarChar(150)
+  description String?
+  type        EventType
+  start_at    DateTime  @db.Timestamptz(3)
+  end_at      DateTime  @db.Timestamptz(3)
+  created_at  DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at  DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@index([building_id, start_at])
+  @@map("events")
+}

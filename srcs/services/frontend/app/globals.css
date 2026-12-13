@@ -27,19 +27,10 @@
 	--ring: #C47E65;
 }
 
-.phone-input {
-    display: flex;
-    align-items: center;
-    height: 100%;
-}
-
 .phone-input .PhoneInputCountry {
     height: 100%;
-    padding-left: 10px;
-    padding-right: 12px;
+    padding-inline: 10px 12px;
     border-right: 1px solid #8d948f;
-    display: flex;
-    align-items: center;
     gap: 8px;
 }
 
@@ -48,10 +39,12 @@
 }
 
 .phone-input .PhoneInputInput {
-    min-width: 0;
-    flex: 1;
     height: 100%;
     padding-inline: 12px;
     background: transparent;
     outline: none;
+}
+
+input::-ms-reveal {
+    display: none;
 }

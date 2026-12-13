@@ -22,8 +22,51 @@ services:
     depends_on:
       frontend:
         condition: service_healthy
+      calendar:
+        condition: service_healthy
+
+  calendar:
+    build: ./services/calendar
+    container_name: syndilink-calendar
+    environment:
+      DATABASE_URL: ${CALENDAR_DATABASE_URL:?Set CALENDAR_DATABASE_URL in srcs/.env}
+      NODE_ENV: ${CALENDAR_NODE_ENV:-production}
+      CALENDAR_DEV_AUTH: ${CALENDAR_DEV_AUTH:-false}
+    networks:
+      - syndilink-network
+    depends_on:
+      calendar-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/health').then(response => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  calendar-db:
+    image: postgres:17-bookworm
+    container_name: syndilink-calendar-db
+    environment:
+      POSTGRES_DB: calendar_db
+      POSTGRES_USER: ${CALENDAR_DB_USER:?Set CALENDAR_DB_USER in srcs/.env}
+      POSTGRES_PASSWORD: ${CALENDAR_DB_PASSWORD:?Set CALENDAR_DB_PASSWORD in srcs/.env}
+    networks:
+      - syndilink-network
+    volumes:
+      - calendar-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
 
 networks:
   syndilink-network:
     name: syndilink-network
     driver: bridge
+
+volumes:
+  calendar-data:
+    name: calendar-data
