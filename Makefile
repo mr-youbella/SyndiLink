@@ -6,6 +6,9 @@ all:
 down:
 	$(COMPOSE) down
 
+fclean:
+	$(COMPOSE) down --volumes
+
 logs:
 	$(COMPOSE) logs -f
 
@@ -14,4 +17,4 @@ ps:
 
 re: down all
 
-.PHONY: all down logs ps re
+.PHONY: all down fclean logs ps re
