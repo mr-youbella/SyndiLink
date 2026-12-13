@@ -1,4 +1,4 @@
-import ForgotPasswordForm from "@/components/forgot_password/forgot_password-form";
+import ForgotPasswordForm from "@/components/forgot-password/forgot-password-form";
 
 export default function LoginPage() {
 	return (

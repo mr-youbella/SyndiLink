@@ -3,9 +3,10 @@
 import Header from "@/components/header/header";
 import { useLanguage } from "@/lib/langs/language-provider";
 import { useState, type SubmitEvent } from "react";
-import { House, Eye, EyeOff, ArrowLeft, ArrowRight, Mail } from "lucide-react";
+import { House, Eye, EyeOff, ArrowLeft, ArrowRight, Mail, KeyRound } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 type PageType = "forgot_password" | "new_password";
 
@@ -17,10 +18,17 @@ export default function ForgotPasswordForm( {type}: {type: PageType})
 	const [confirmPassword, setConfirmPassword] = useState("");
 	const [confirmPasswordError, setConfirmPasswordError] = useState("");
 	const [email, setEmail] = useState("");
+	const [emailError, setEmailError] = useState("");
+	const router = useRouter();
+
 	function validEmail()
 	{
 		if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+		{
+			setEmailError(forgotPass.emailError);
 			return false;
+		}
+		setEmailError("");
 		return true;
 	};
 	function validPassword()
@@ -60,10 +68,12 @@ export default function ForgotPasswordForm( {type}: {type: PageType})
 	}
 	function handleSubmit(e: SubmitEvent<HTMLFormElement>)
 	{
-		e.preventDefault();
-		const isValid = validForm();
-		if (!isValid)
-			return;
+    	e.preventDefault();
+   		const isValid = validForm();
+    	if (!isValid)
+        	return;
+    	if (type === "forgot_password")
+        	router.push(`/${lang}/verify-email`);
 	}
 	const { lang, t } = useLanguage();
 	const loginText = t.auth;
@@ -93,12 +103,21 @@ export default function ForgotPasswordForm( {type}: {type: PageType})
 					</section>
 					<section className="flex flex-col sm:justify-center lg:justify-start py-9 sm:py-7 lg:py-12 px-6 sm:px-10 lg:px-12">
 						<div className="w-full sm:max-w-lg sm:mx-auto lg:max-w-none">
-							<div className="w-full flex flex-col items-center text-center">
-								<Mail size={20} strokeWidth={1.5} className="text-[#206956] bg-[#a0b8ae68] mb-5 w-18.75 h-18.75 rounded-xl p-2" />
-								<h1 className="font-bold text-3xl">{forgotPass.forgotPasswordTitle}</h1>
-								<span className="text-xs sm:text-sm lg:text-xs text-[#6B756D] font-normal mt-1.5">{forgotPass.forgotPasswordDescription}</span>
-							</div>
-							<form onSubmit={handleSubmit}>
+							{type === "forgot_password" &&
+								<div className="w-full flex flex-col items-center text-center">
+									<Mail size={20} strokeWidth={1.5} className="text-[#206956] bg-[#a0b8ae68] mb-5 w-18.75 h-18.75 rounded-xl p-2" />
+									<h1 className="font-bold text-3xl">{forgotPass.forgotPasswordTitle}</h1>
+									<span className="text-xs sm:text-sm lg:text-xs text-[#6B756D] font-normal mt-1.5">{forgotPass.forgotPasswordDescription}</span>
+								</div>
+							}
+							{type === "new_password" &&
+								<div className="w-full">
+									<KeyRound size={20} strokeWidth={1.5} className="text-[#206956] bg-[#a0b8ae68] mb-5 w-18.75 h-18.75 rounded-xl p-2" />
+									<h1 className="font-bold text-3xl">{forgotPass.title}</h1>
+									<span className="text-xs sm:text-sm lg:text-xs text-[#6B756D] font-normal mt-1.5">{forgotPass.description}</span>
+								</div>
+							}
+							<form onSubmit={handleSubmit} noValidate>
 								{type === "forgot_password" && 
 									<div className="mt-6 sm:mt-8 lg:mt-6">
 										<p className="text-[#173C32] text-sm sm:text-base lg:text-sm font-semibold">{loginText.emailAddress}</p>
@@ -108,17 +127,23 @@ export default function ForgotPasswordForm( {type}: {type: PageType})
 											value={email}
 											onChange={(e) => setEmail(e.target.value)}
 										/>
+										{emailError && (
+												<p className="text-xs sm:text-sm lg:text-xs text-[#B36B6B] mt-1.5">
+												{emailError}
+												</p>
+										)}
 									</div>
 								}
 								{type === "new_password" &&
 									<div className="mt-5 sm:mt-7 lg:mt-5">
 										<div className="flex justify-between items-center">
-											<p className="text-[#173C32] text-sm sm:text-base lg:text-sm font-semibold">{loginText.password}</p>
+											<p className="text-[#173C32] text-sm sm:text-base lg:text-sm font-semibold">{forgotPass.newPassword}</p>
 										</div>
 										<div className="relative w-full">
 											<input
 												type={showPassword ? "text" : "password"}
 												value={password}
+												placeholder={forgotPass.newPasswordPlaceholder}
 												className="mt-2.5 w-full h-12 sm:h-13.5 lg:h-11 border-[#8d948f] border-[0.8px] rounded-lg text-sm sm:text-base lg:text-sm ps-4 pe-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51] cursor-text"
 												onChange={(e) => setPassword(e.target.value)}
 											/>
@@ -137,12 +162,13 @@ export default function ForgotPasswordForm( {type}: {type: PageType})
 											<p className="font-light text-xs sm:text-sm lg:text-xs text-[#6B756D] mt-1.5">{loginText.passwordHint}</p>
 									</div>
 								}					
-								{type === "new_password" && (
+								{type === "new_password" &&
 									<div className="mt-5 sm:mt-7 lg:mt-5">
-										<p className="text-[#173C32] text-sm sm:text-base lg:text-sm font-semibold">{loginText.confirmPassword}</p>
+										<p className="text-[#173C32] text-sm sm:text-base lg:text-sm font-semibold">{forgotPass.confirmPassword}</p>
 										<div className="relative w-full">
 											<input 
 												type={showPassword ? "text" : "password"}
+												placeholder={forgotPass.confirmPasswordPlaceholder}
 												className="mt-2.5 w-full h-12 sm:h-13.5 lg:h-11 border-[#8d948f] border-[0.8px] rounded-lg text-sm sm:text-base lg:text-sm ps-4 pe-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51] cursor-text"
 												value={confirmPassword}
 												onChange={(e) => setConfirmPassword(e.target.value)}
@@ -154,14 +180,23 @@ export default function ForgotPasswordForm( {type}: {type: PageType})
 												</p>
 										)}
 									</div>
-								)}
-								<div className="mt-7 sm:mt-9 lg:mt-7">
-									<button 
-										type="submit"
-										className="w-full h-12 sm:h-13.5 lg:h-11 text-sm sm:text-base lg:text-sm font-semibold border border-[#D9DCD5] rounded-[10px] flex items-center justify-center gap-2 bg-[#173C32] hover:bg-green-900 text-white cursor-pointer focus-visible:outline-offset-3 focus-visible:outline-[#245f51]">
-										{forgotPass.sendResetLink}
-									</button>
-								</div>
+								}
+								{type === "forgot_password" &&
+									<div className="mt-7 sm:mt-9 lg:mt-7">
+										<button type="submit" className="w-full h-12 sm:h-13.5 lg:h-11 text-sm sm:text-base lg:text-sm font-semibold border border-[#D9DCD5] rounded-[10px] flex items-center justify-center gap-2 bg-[#173C32] hover:bg-green-900 text-white cursor-pointer focus-visible:outline-offset-3 focus-visible:outline-[#245f51]">
+   											{forgotPass.sendResetLink}
+										</button>
+									</div>
+								}
+								{type === "new_password" &&
+									<div className="mt-7 sm:mt-9 lg:mt-7">
+										<button 
+											type="submit"
+											className="w-full h-12 sm:h-13.5 lg:h-11 text-sm sm:text-base lg:text-sm font-semibold border border-[#D9DCD5] rounded-[10px] flex items-center justify-center gap-2 bg-[#173C32] hover:bg-green-900 text-white cursor-pointer focus-visible:outline-offset-3 focus-visible:outline-[#245f51]">
+											{forgotPass.resetPassword}
+										</button>
+									</div>
+								}
 							</form>
 							<div className={`mt-6 sm:mt-8 lg:mt-6 w-full flex justify-center items-center ${lang === "ar" ? "gap-2" : "gap-0"}`}>
 								<Link className="flex gap-2 text-sm sm:text-base lg:text-sm text-[#194b3f] font-bold items-center hover:underline cursor-pointer" href={`/${lang}/${"login"}`}>	

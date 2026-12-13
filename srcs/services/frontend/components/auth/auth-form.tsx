@@ -130,8 +130,8 @@ export default function AuthPage( {type}: {type: PageType})
 									<div className="flex justify-between items-center">
 										<p className="text-[#173C32] text-sm sm:text-base lg:text-sm font-semibold">{loginText.password}</p>
 										{type === "signin" && 
-											<Link className="text-[#205246] text-sm sm:text-base lg:text-sm font-semibold hover:underline cursor-pointer"  href={`/${lang}/${"forgot_password"}`}>
-											{loginText.forgotPassword}
+											<Link className="text-[#205246] text-sm sm:text-base lg:text-sm font-semibold hover:underline cursor-pointer"  href={`/${lang}/${"forgot-password"}`}>
+												{loginText.forgotPassword}
 											</Link>
 										}
 									</div>
