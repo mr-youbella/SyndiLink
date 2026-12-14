@@ -6,7 +6,7 @@ import { House, UserRound } from "lucide-react";
 import Image from "next/image";
 import PhoneInput from "react-phone-number-input";
 import "react-phone-number-input/style.css";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { E164Number } from "libphonenumber-js/core";
 
 
@@ -24,7 +24,7 @@ export default function Profile()
     	lastName: "",
 	});
 	const [phoneNumber, setPhoneNumber] = useState<E164Number | undefined>();
-	function handleSubmit(e: React.FormEvent<HTMLFormElement>)
+	function handleSubmit(e: React.SubmitEvent<HTMLFormElement>)
 	{
     	e.preventDefault();
     	const newErrors = {
@@ -37,6 +37,35 @@ export default function Profile()
         	return;
     	}
 	}
+	const [profilePhoto, setProfilePhoto] = useState<string | null>(null);
+	const [photoError, setPhotoError] = useState("");
+	const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    	const file = e.target.files?.[0];
+   		if (file)
+		{
+			if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+     			setPhotoError("Choose a JPEG, PNG, or WebP image up to 5 MB.");
+    			e.target.value = "";
+    			return;
+    		}
+			setPhotoError("");
+        	const reader = new FileReader();
+        	reader.onloadend = () => {
+            	const photo = reader.result as string;
+            	setProfilePhoto(photo);
+            	localStorage.setItem("profilePhoto", photo);
+        	};
+        	reader.readAsDataURL(file);
+    	}
+	};
+	useEffect(() => {
+    	const frame = requestAnimationFrame(() => {
+        	const savedPhoto = localStorage.getItem("profilePhoto");
+        	if (savedPhoto)
+            	setProfilePhoto(savedPhoto);
+   		});
+		return () => cancelAnimationFrame(frame);
+	}, []);
 	return (
 		<div className="min-h-screen flex flex-col">
 			<Header lang={lang} />
@@ -66,13 +95,14 @@ export default function Profile()
 								<h1 className="text-[#173C32] font-bold text-3xl sm:text-4xl lg:text-3xl tracking-tight">{profile.title}</h1>
 								<p className="font-light text-sm sm:text-base lg:text-sm text-[#6B756D] mt-1.5">{profile.description}</p>
 							</div>
-							<div className="mt-7 flex flex-3 gap-4 items-center">
-								<UserRound size={10} strokeWidth={1} className="text-[#206956] bg-[#a0b8ae68] mb-5 w-18.75 h-18.75 rounded-[37px] p-2" />
+							<div dir="ltr" className="mt-7 flex flex-3 gap-4 items-center">
+								{profilePhoto ? (<Image src={profilePhoto} alt="Profile photo" width={75} height={75} unoptimized className="mb-5 w-18.75 h-18.75 rounded-[37px] object-cover"/>) : (<UserRound size={10} strokeWidth={1} className="text-[#206956] bg-[#a0b8ae68] mb-5 w-18.75 h-18.75 rounded-[37px] p-2"/>)}
 								<h2 className="font-extrabold -mt-12.5">{profile.profilePicture}</h2>
 								<p className="font-light text-sm sm:text-base lg:text-sm text-[#6B756D] -ms-32.5">{profile.optional}</p>
-								<input type="file" accept="image/*" id="profilePhoto" className="hidden"/>
-								<label htmlFor="profilePhoto" className="cursor-pointer rounded-lg border border-[#245f51] px-4 py-2 text-sm font-semibold text-[#245f51] hover:bg-[#F7F8F3] ml-22.5 mb-6.25">{profile.uploadPhoto}</label>
+								<input type="file" accept="image/*" id="profilePhoto" className="hidden" onChange={handlePhotoChange}/>
+								<label htmlFor="profilePhoto" className="cursor-pointer rounded-lg border border-[#245f51] px-4 py-2 text-sm font-semibold text-[#245f51] hover:bg-[#F7F8F3] ml-auto">{profile.uploadPhoto}</label>
 							</div>
+							{photoError && (<p className="text-red-600 text-xs mt-1">{photoError}</p>)}
 							<div className="w-full">
 								<p className="font-light text-sm sm:text-base lg:text-sm text-[#6B756D]">{profile.requiredFields}</p>
 							</div>
@@ -108,7 +138,7 @@ export default function Profile()
 								</div>
 								<div className="w-full mt-2">
 									<p className="text-[#173C32] text-sm sm:text-base lg:text-sm font-bold">{profile.phoneNumber}<span className="font-light text-sm sm:text-base lg:text-sm text-[#6B756D]"> {profile.optional}</span></p>
-									<div className="mt-2.5 w-full h-12 sm:h-13.5 lg:h-11 border border-[#8d948f] rounded-lg focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#245f51]">
+									<div dir="ltr" className="mt-2.5 w-full h-12 sm:h-13.5 lg:h-11 border border-[#8d948f] rounded-lg focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#245f51]">
     									<PhoneInput
         									international
         									withCountryCallingCode
