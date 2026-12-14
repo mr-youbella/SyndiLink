@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { BuildingCalendar } from "@/components/calendar/building-calendar";
-import { calendarTimeZone, getMockBuildingEvents } from "@/lib/calendar/building-calendar.mock";
+import { calendarTimeZone } from "@/lib/calendar/building-calendar";
 import { isLang, messages } from "@/lib/langs/messages";
 import { mockMemberships } from "@/lib/workspace/mock-memberships";
 
@@ -35,9 +35,8 @@ export default async function BuildingCalendarPage({ params }: CalendarPageProps
 		<BuildingCalendar
 			key={`${lang}-${buildingId}`}
 			membership={membership}
-			initialEvents={getMockBuildingEvents(today)}
 			today={today}
-			asOf={asOf.toString({ offset: "never" })}
+			asOf={asOf.toString()}
 		/>
 	);
 }
