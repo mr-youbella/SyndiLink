@@ -49,8 +49,8 @@ export const mockBuildings: MockBuilding[] = [
 		name: "Résidence Les Jardins d'Anfa",
 		city: "casablanca",
 		district: "Bourgogne",
-		creatorRole: "syndic",
-		currentManagement: "owner",
+		creatorRole: "owner",
+		currentManagement: "syndic",
 	},
 	{
 		id: "SL-MAR-003",
