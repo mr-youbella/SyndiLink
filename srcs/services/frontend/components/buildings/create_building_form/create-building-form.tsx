@@ -9,6 +9,8 @@ import CreateBuildingHeader from './create-building-header';
 import CreateBuildingControls from './create-building-controls';
 import useCreateBuildingForm from './use-create-building-form';
 import { muted } from './create-building-shared';
+import { Brand } from '@/components/ui/brand';
+import LanguageSwitcher from '@/components/ui/language-switcher';
 
 export default function CreateBuildingForm() {
 	const form = useCreateBuildingForm();
@@ -59,6 +61,19 @@ export default function CreateBuildingForm() {
 			dir={direction}
 			className="text-start [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-[#245f51]"
 		>
+
+			<header className="sticky top-0 z-30 border-b border-[#dce5dd] bg-white">
+				<div className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
+					<div
+						className="flex items-center gap-1 text-2xl font-extrabold tracking-tighter text-[#183d35]"
+					>
+						<Brand />
+					</div>
+
+					<LanguageSwitcher />
+				</div>
+			</header>
+
 			<main
 				id="main-content"
 				tabIndex={-1}
@@ -72,7 +87,6 @@ export default function CreateBuildingForm() {
 				/>
 
 				<div
-					dir="ltr"
 					className="mt-7 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_350px]"
 				>
 					<form

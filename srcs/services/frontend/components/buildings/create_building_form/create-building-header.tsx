@@ -1,5 +1,4 @@
 import { Building2, ChevronRight, House } from 'lucide-react';
-import LanguageSwitcher from '../../ui/language-switcher';
 import { muted, sections, type CreateBuildingTranslations, type SectionId } from './create-building-shared';
 
 type CreateBuildingHeaderProps = {
@@ -23,43 +22,6 @@ export default function CreateBuildingHeader({
 			>
 				{t.skipLink}
 			</a>
-
-			<header className="border-b border-[#dce5dd] bg-white">
-				<div className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
-					<div
-						dir="ltr"
-						className="flex items-center gap-1 text-2xl font-extrabold tracking-tighter text-[#183d35]"
-					>
-						<span className="relative grid size-[42px] place-items-center">
-							<Building2
-								size={26}
-								aria-hidden="true"
-							/>
-
-							<img
-								src="/images/syndilink-logo.svg"
-								width={42}
-								height={42}
-								alt=""
-								className="absolute inset-0 bg-white"
-								onError={(event) => {
-									event.currentTarget.hidden =
-										true;
-								}}
-							/>
-						</span>
-
-						<span>
-							Syndi
-							<span className="text-[#245f51]">
-								Link
-							</span>
-						</span>
-					</div>
-
-					<LanguageSwitcher />
-				</div>
-			</header>
 
 			<div>
 				<p
