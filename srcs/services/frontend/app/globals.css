@@ -26,3 +26,25 @@
 	--input: #DCE5DD;
 	--ring: #C47E65;
 }
+
+.phone-input .PhoneInputCountry {
+	height: 100%;
+	padding-inline: 10px 12px;
+	border-right: 1px solid #8d948f;
+	gap: 8px;
+}
+
+.phone-input .PhoneInputCountryCallingCode {
+	padding-right: 10px;
+}
+
+.phone-input .PhoneInputInput {
+	height: 100%;
+	padding-inline: 12px;
+	background: transparent;
+	outline: none;
+}
+
+input::-ms-reveal {
+	display: none;
+}

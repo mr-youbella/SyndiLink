@@ -24,7 +24,7 @@ export function getMockBuildingChat({ role }: BuildingMembership, lang: Lang): C
 			{ id: "me", name: "Younes Oubellal", apartment: "A-09", role, initials: "YO" },
 			{ id: "wissal", name: "Wissal Kannoufi", apartment: "A-12", role: "resident", initials: "WK" },
 			{ id: "amine", name: "Amine Alaoui", apartment: "A-08", role: "resident", initials: "AA" },
-			{ id: "lina", name: "Lina Idrissi", apartment: null, role: "syndic", initials: "LI" },
+			{ id: "yasmine", name: "Yasmine Ettalib", apartment: null, role: "syndic", initials: "YE" },
 			{ id: "omar", name: "Omar El Fassi", apartment: "A-03", role: "resident", initials: "OE" },
 		],
 		conversations: [
@@ -35,7 +35,7 @@ export function getMockBuildingChat({ role }: BuildingMembership, lang: Lang): C
 				messages: [
 					{
 						id: "group-1",
-						senderId: "lina",
+						senderId: "yasmine",
 						text: "Bonjour tout le monde ! Juste pour vous rappeler qu'on a une réunion demain à 18h.",
 						createdAt: "2026-12-04T08:30:00Z",
 						attachment: { type: "pdf", name: "building-meeting-agenda.pdf", url: "/documents/building-meeting-agenda.pdf", size: 2092 },
@@ -73,7 +73,7 @@ export function getMockBuildingChat({ role }: BuildingMembership, lang: Lang): C
 					},
 					{
 						id: "group-7",
-						senderId: "lina",
+						senderId: "yasmine",
 						text: "Le technicien va passer demain matin normalement.",
 						createdAt: "2026-12-04T09:05:00Z",
 					},
@@ -91,7 +91,7 @@ export function getMockBuildingChat({ role }: BuildingMembership, lang: Lang): C
 					},
 					{
 						id: "group-10",
-						senderId: "lina",
+						senderId: "yasmine",
 						text: "Oui bien sûr, on va discuter de tout ça demain.",
 						createdAt: "2026-12-04T09:12:00Z",
 					},
@@ -142,14 +142,14 @@ export function getMockBuildingChat({ role }: BuildingMembership, lang: Lang): C
 				],
 			},
 			{
-				id: "private-lina",
-				memberId: "lina",
+				id: "private-yasmine",
+				memberId: "yasmine",
 				unread: 0,
 				messages: [
-					{ id: "lina-1", senderId: "lina", text: "Bonjour Younes, vous avez reçu le document pour la réunion ?", createdAt: "2026-12-03T16:10:00Z" },
-					{ id: "lina-2", senderId: "me", text: "Bonjour, oui je l'ai reçu. Merci beaucoup !", createdAt: "2026-12-03T16:15:00Z" },
-					{ id: "lina-3", senderId: "lina", text: "Parfait, à demain alors.", createdAt: "2026-12-03T16:17:00Z" },
-					{ id: "lina-4", senderId: "me", text: "À demain, bonne soirée !", createdAt: "2026-12-03T16:20:00Z" },
+					{ id: "yasmine-1", senderId: "yasmine", text: "Bonjour Younes, vous avez reçu le document pour la réunion ?", createdAt: "2026-12-03T16:10:00Z" },
+					{ id: "yasmine-2", senderId: "me", text: "Bonjour yettalib, oui je l'ai reçu. Merci beaucoup !", createdAt: "2026-12-03T16:15:00Z" },
+					{ id: "yasmine-3", senderId: "yasmine", text: "Parfait, à demain alors.", createdAt: "2026-12-03T16:17:00Z" },
+					{ id: "yasmine-4", senderId: "me", text: "À demain, bonne soirée !", createdAt: "2026-12-03T16:20:00Z" },
 				],
 			},
 		],
