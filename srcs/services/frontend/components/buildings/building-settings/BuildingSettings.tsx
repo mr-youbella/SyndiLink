@@ -1,0 +1,138 @@
+"use client";
+
+import { useId, useState } from "react";
+import { messages } from "@/lib/langs/messages";
+import { mockMemberships } from "@/lib/workspace/mock-memberships";
+import GeneralSettings from "./GeneralSettings";
+import PersonalSettings from "./PersonalSettings";
+import ResidentSettings from "./ResidentSettings";
+import BuildingActions from "./BuildingActions";
+import {
+	muted, outline, page, primary, resolveLocale,
+	type BuildingDetails,
+} from "./shared";
+
+export type { BuildingDetails } from "./shared";
+
+type BuildingSettingsProps = {
+	initialDetails: BuildingDetails;
+	buildingCode: string;
+	lang: string;
+	viewer: {
+		id: string;
+		creatorBuilding: "syndic" | "owner" | "unassigned";
+	};
+	building: { createdByUserId: string };
+};
+
+const views = [
+	["general", "General information"],
+	["personal", "Membership & notifications"],
+] as const;
+
+export default function BuildingSettings({
+	initialDetails, buildingCode, lang, viewer,
+}: BuildingSettingsProps) {
+	const locale = resolveLocale(lang);
+	const text = messages[locale].settings;
+	const found = mockMemberships.find((item) => item.building.id === buildingCode);
+	const role = found?.role;
+	const editable = role === "owner" || role === "syndic";
+	const canDelete = viewer.creatorBuilding === "syndic" || role === "owner";
+	const canLeave = Boolean(found) && role !== "resident";
+
+	const id = useId();
+	const [saved, setSaved] = useState(initialDetails);
+	const [status, setStatus] = useState("");
+	const [view, setView] = useState<(typeof views)[number][0]>("general");
+
+	if (role === "resident") {
+		return (
+			<ResidentSettings
+				details={initialDetails}
+				locale={locale}
+				buildingCode={buildingCode}
+				membership={{ memberSince: found?.membership?.memberSince }}
+			/>
+		);
+	}
+
+	return (
+		<section
+			lang={locale}
+			dir={locale === "ar" ? "rtl" : "ltr"}
+			aria-labelledby={`${id}-title`}
+			className={page}
+		>
+			<div className="mx-auto max-w-5xl space-y-5">
+				<header>
+					<h1 id={`${id}-title`} className="text-2xl leading-snug font-extrabold sm:text-3xl">
+						{text.title}
+					</h1>
+					<p className={`mt-2 ${muted}`}>{text.intro}</p>
+				</header>
+
+				{editable && (
+					<nav aria-label="Building settings sections" className="flex flex-wrap gap-2">
+						{views.map(([key, label]) => (
+							<button
+								key={key}
+								type="button"
+								aria-pressed={view === key}
+								aria-controls={`${id}-${key}`}
+								onClick={() => {
+									setView(key);
+									setStatus("");
+								}}
+								className={view === key ? primary : outline}
+							>
+								{label}
+							</button>
+						))}
+					</nav>
+				)}
+
+				{/* Les deux vues restent montées : le brouillon et les préférences sont conservés. */}
+				<div id={`${id}-general`} hidden={editable && view !== "general"} className="space-y-5">
+					<GeneralSettings
+						saved={saved}
+						buildingCode={buildingCode}
+						editable={editable}
+						text={text}
+						onSave={setSaved}
+						onStatus={setStatus}
+					/>
+					{(canDelete || canLeave) && (
+						<BuildingActions
+							buildingName={saved.name}
+							canDelete={canDelete}
+							canLeave={canLeave}
+							text={text}
+							onStatus={setStatus}
+						/>
+					)}
+				</div>
+
+				{editable && (
+					<div id={`${id}-personal`} hidden={view !== "personal"}>
+						<PersonalSettings
+							text={text}
+							locale={locale}
+							role={role}
+							memberSince={found?.membership?.memberSince}
+						/>
+					</div>
+				)}
+
+				<div
+					role="status"
+					className={status
+						? "pointer-events-none fixed inset-x-4 bottom-4 z-30 rounded-xl border border-[#dce5dd] bg-white p-4 text-sm font-semibold shadow-lg sm:inset-s-auto sm:max-w-sm"
+						: "sr-only"}
+				>
+					{status}
+				</div>
+			</div>
+		</section>
+	);
+}
