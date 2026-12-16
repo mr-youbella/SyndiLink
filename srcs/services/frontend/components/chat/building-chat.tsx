@@ -1,9 +1,10 @@
 "use client";
 
-import { ArrowLeft, Info, MessageSquarePlus, Pin, Search, Users } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, Info, Megaphone, MessageSquarePlus, Pin, Search, Users } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BuildingLogo } from "@/components/ui/building-logo";
 import { searchText } from "@/components/workspace/my-buildings";
+import { canDeleteMessage, canSendMessages, deleteMessage, getUnreadCount, markMessagesRead } from "@/lib/chat/chat-state";
 import type { ChatAttachment, ChatConversation, ChatData, ChatDialog, ChatDraft } from "@/lib/chat/mock-chat";
 import type { MockBuilding } from "@/lib/explore/mock-buildings";
 import { useLanguage } from "@/lib/langs/language-provider";
@@ -24,13 +25,16 @@ export function BuildingChat({ building, data }: { building: MockBuilding; data:
 	const [drafts, setDrafts] = useState<Record<string, ChatDraft>>({});
 	const [dialog, setDialog] = useState<ChatDialog | null>(null);
 	const [fileError, setFileError] = useState("");
-	const [lastAddedMessageId, setLastAddedMessageId] = useState("");
+	const [status, setStatus] = useState<{ id: string; message: string } | null>(null);
 	const fileReader = useRef<FileReader | null>(null);
 	const [readingFile, setReadingFile] = useState(false);
 	const nextMessageId = useRef(1);
 	const focusTarget = useRef<"list" | "conversation" | null>(null);
 	const conversationHeading = useRef<HTMLHeadingElement>(null);
 	const activeConversation = conversations.find((conversation) => conversation.id === activeId) ?? conversations[0];
+	const currentUser = data.members.find((member) => member.id === data.currentUserId);
+	const canPost = canSendMessages(activeConversation, currentUser);
+	const isAnnouncements = activeConversation.type === "announcements";
 	const activeMember = data.members.find((member) => member.id === activeConversation.memberId);
 	const draft = drafts[activeId] ?? emptyDraft;
 	const terms = searchText(query).trim().split(/\s+/).filter(Boolean);
@@ -38,9 +42,27 @@ export function BuildingChat({ building, data }: { building: MockBuilding; data:
 	const number = new Intl.NumberFormat(lang);
 	const visibleConversations = conversations.filter((conversation) => {
 		const member = data.members.find((item) => item.id === conversation.memberId);
-		const searchable = searchText(member ? `${member.name} ${member.apartment ?? ""}` : `${chat.buildingGroup} ${building.name}`);
+		const channelName = conversation.type === "announcements" ? chat.announcements : chat.buildingGroup;
+		const searchable = searchText(member ? `${member.name} ${member.apartment ?? ""}` : `${channelName} ${building.name}`);
 		return terms.every((term) => searchable.includes(term));
 	});
+
+	const markConversationRead = useCallback(
+		(conversationId: string, messageIds: string[]) => {
+			setConversations((current) => {
+				const conversation = current.find((item) => item.id === conversationId);
+				if (!conversation)
+					return current;
+
+				const updated = markMessagesRead(conversation, messageIds, data.currentUserId);
+				if (updated === conversation)
+					return current;
+
+				return current.map((item) => (item.id === conversationId ? updated : item));
+			});
+		},
+		[data.currentUserId],
+	);
 
 	useEffect(() => {
 		return () => {
@@ -61,14 +83,13 @@ export function BuildingChat({ building, data }: { building: MockBuilding; data:
 		setActiveId(id);
 		setMobileOpen(true);
 		setFileError("");
-		setConversations((current) => current.map((conversation) => (conversation.id === id ? { ...conversation, unread: 0 } : conversation)));
 	}
 
 	function startConversation(memberId: string) {
 		const existing = conversations.find((conversation) => conversation.memberId === memberId);
 		const id = existing?.id ?? `private-${memberId}`;
 		if (!existing)
-			setConversations((current) => [...current, { id, memberId, unread: 0, messages: [] }]);
+			setConversations((current) => [...current, { id, type: "private", memberId, messages: [] }]);
 		setDialog(null);
 		openConversation(id);
 	}
@@ -121,13 +142,14 @@ export function BuildingChat({ building, data }: { building: MockBuilding; data:
 
 	function sendMessage() {
 		const text = draft.text.trim();
-		if (readingFile || (!text && !draft.attachment))
+		if (!canPost || readingFile || (!text && !draft.attachment))
 			return;
 		const message = {
 			id: `local-${nextMessageId.current++}`,
 			senderId: data.currentUserId,
 			text,
 			createdAt: new Date().toISOString(),
+			read: true,
 			...(draft.attachment ? { attachment: draft.attachment } : {}),
 		};
 		setConversations((current) =>
@@ -137,13 +159,31 @@ export function BuildingChat({ building, data }: { building: MockBuilding; data:
 		);
 		setDrafts((current) => ({ ...current, [activeId]: emptyDraft }));
 		setFileError("");
-		setLastAddedMessageId(message.id);
+		setStatus({ id: message.id, message: chat.messageAddedToPreview });
+	}
+
+	function confirmDeleteMessage() {
+		if (dialog?.type !== "delete")
+			return;
+
+		const conversation = conversations.find((item) => item.id === dialog.conversationId);
+		const message = conversation?.messages.find((item) => item.id === dialog.messageId);
+		if (!conversation || !message || !canDeleteMessage(conversation, message, currentUser))
+			return;
+
+		setConversations((current) =>
+			current.map((item) => (item.id === dialog.conversationId ? deleteMessage(item, dialog.messageId, currentUser) : item)),
+		);
+		setDialog(null);
+		setStatus({ id: `deleted-${message.id}`, message: chat.messageDeletedFromPreview });
 	}
 
 	function lastMessagePreview(conversation: ChatConversation) {
 		const message = conversation.messages.at(-1);
 		if (!message)
 			return chat.noMessages;
+		if (message.deleted)
+			return chat.messageDeleted;
 		return message.text || (message.attachment?.type === "image" ? chat.image : (message.attachment?.name ?? ""));
 	}
 
@@ -192,6 +232,7 @@ export function BuildingChat({ building, data }: { building: MockBuilding; data:
 							const member = data.members.find((item) => item.id === conversation.memberId);
 							const lastMessage = conversation.messages.at(-1);
 							const selected = conversation.id === activeId;
+							const unread = getUnreadCount(conversation, data.currentUserId);
 							return (
 								<li key={conversation.id}>
 									<button
@@ -205,12 +246,18 @@ export function BuildingChat({ building, data }: { building: MockBuilding; data:
 											aria-hidden="true"
 											className="grid size-11 shrink-0 place-items-center rounded-full border border-[#dce5dd] bg-white text-xs font-extrabold text-[#245f51]"
 										>
-											{member ? member.initials : <BuildingLogo className="size-9" />}
+											{member ? (
+												member.initials
+											) : conversation.type === "announcements" ? (
+												<Megaphone className="size-5" />
+											) : (
+												<BuildingLogo className="size-9" />
+											)}
 										</span>
 										<span className="min-w-0 flex-1">
 											<span className="flex items-start justify-between gap-2">
 												<span className="min-w-0 truncate text-sm font-extrabold text-[#183d35]">
-													<bdi>{member?.name ?? chat.buildingGroup}</bdi>
+													<bdi>{member?.name ?? (conversation.type === "announcements" ? chat.announcements : chat.buildingGroup)}</bdi>
 												</span>
 												{lastMessage && (
 													<time dateTime={lastMessage.createdAt} className="shrink-0 text-xs text-[#5b6961]">
@@ -222,12 +269,10 @@ export function BuildingChat({ building, data }: { building: MockBuilding; data:
 												<span className="truncate">
 													<bdi>{lastMessagePreview(conversation)}</bdi>
 												</span>
-												{conversation.unread > 0 && (
-													<span
-														aria-label={chat.unread.replace("{count}", number.format(conversation.unread))}
-														className="grid min-w-5 shrink-0 place-items-center rounded-full bg-[#183d35] px-1 py-0.5 text-xs font-bold text-white"
-													>
-														{number.format(conversation.unread)}
+												{unread > 0 && (
+													<span className="grid min-w-5 shrink-0 place-items-center rounded-full bg-[#183d35] px-1 py-0.5 text-xs font-bold text-white">
+														<span aria-hidden="true">{number.format(unread)}</span>
+														<span className="sr-only">{chat.unread.replace("{count}", number.format(unread))}</span>
 													</span>
 												)}
 											</span>
@@ -270,7 +315,7 @@ export function BuildingChat({ building, data }: { building: MockBuilding; data:
 							aria-hidden="true"
 							className="grid size-10 shrink-0 place-items-center rounded-full bg-[#e8efe7] text-xs font-extrabold text-[#245f51]"
 						>
-							{activeMember ? activeMember.initials : <Users className="size-5" />}
+							{activeMember ? activeMember.initials : isAnnouncements ? <Megaphone className="size-5" /> : <Users className="size-5" />}
 						</span>
 						<div className="min-w-0 flex-1">
 							<h3
@@ -278,7 +323,7 @@ export function BuildingChat({ building, data }: { building: MockBuilding; data:
 								tabIndex={-1}
 								className="rounded text-sm font-extrabold text-[#183d35] wrap-break-word focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"
 							>
-								<bdi>{activeMember?.name ?? building.name}</bdi>
+								<bdi>{activeMember?.name ?? (isAnnouncements ? chat.announcements : building.name)}</bdi>
 							</h3>
 							<p className="mt-1 text-xs text-[#5b6961]">
 								{activeMember
@@ -302,25 +347,35 @@ export function BuildingChat({ building, data }: { building: MockBuilding; data:
 						)}
 					</header>
 					<ChatMessages
+						key={`${activeId}-${mobileOpen}`}
 						conversation={activeConversation}
 						members={data.members}
 						currentUserId={data.currentUserId}
 						mobileOpen={mobileOpen}
+						canRead={dialog === null}
+						onRead={markConversationRead}
+						onDelete={(messageId) => setDialog({ type: "delete", conversationId: activeId, messageId })}
 						onPreview={(attachment) => setDialog({ type: "attachment", attachment })}
 					/>
-					<ChatComposer
-						key={activeId}
-						draft={draft}
-						error={fileError}
-						readingFile={readingFile}
-						onPreview={(attachment) => setDialog({ type: "attachment", attachment })}
-						onTextChange={updateText}
-						onAttach={selectAttachment}
-						onRemove={removeAttachment}
-						onSend={sendMessage}
-					/>
+					{canPost ? (
+						<ChatComposer
+							key={activeId}
+							draft={draft}
+							error={fileError}
+							readingFile={readingFile}
+							onPreview={(attachment) => setDialog({ type: "attachment", attachment })}
+							onTextChange={updateText}
+							onAttach={selectAttachment}
+							onRemove={removeAttachment}
+							onSend={sendMessage}
+						/>
+					) : (
+						<p className="shrink-0 border-t border-[#dce5dd] bg-white p-4 text-sm leading-relaxed text-[#5b6961]">
+							{chat.announcementsReadOnly}
+						</p>
+					)}
 					<p role="status" aria-atomic="true" className="sr-only">
-						<span key={lastAddedMessageId}>{lastAddedMessageId ? chat.messageAddedToPreview : ""}</span>
+						{status && <span key={status.id}>{status.message}</span>}
 					</p>
 				</div>
 			</div>
@@ -331,6 +386,7 @@ export function BuildingChat({ building, data }: { building: MockBuilding; data:
 				buildingId={building.id}
 				onClose={() => setDialog(null)}
 				onStart={startConversation}
+				onDelete={confirmDeleteMessage}
 			/>
 		</section>
 	);
