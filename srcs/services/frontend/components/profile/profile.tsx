@@ -402,7 +402,7 @@ export default function Profile( {type}: {type: AccountTypes})
 													<div className="relative w-full">
 														<input
 															type={showPassword ? "text" : "password"}
-															value={newEmail}
+															value={newPassword}
 															className="mt-2.5 w-full h-12 sm:h-13.5 lg:h-11 border-[#8d948f] border-[0.8px] rounded-lg text-sm sm:text-base lg:text-sm ps-4 pe-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51] cursor-text"
 															onChange={(e) => setPassword(e.target.value)}
 														/>
