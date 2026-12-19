@@ -48,3 +48,31 @@
 input::-ms-reveal {
 	display: none;
 }
+
+* {
+	scrollbar-width: thin;
+	scrollbar-color: #86a493 #e8efe7;
+}
+
+::-webkit-scrollbar {
+	width: 7px;
+	height: 7px;
+}
+
+::-webkit-scrollbar-track {
+	background: #e8efe7;
+	border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb {
+	background: #86a493;
+	border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: #286344;
+}
+
+::-webkit-scrollbar-corner {
+	background: transparent;
+}
