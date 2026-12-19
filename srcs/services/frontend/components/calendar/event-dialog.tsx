@@ -1,9 +1,9 @@
 import { CalendarDays, Clock3, Pencil, Trash2, X } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { calendarTimeZone, type BuildingEvent } from "@/lib/calendar/building-calendar.mock";
+import { useEffect, useRef, useState, type SubmitEvent } from "react";
+import { calendarTimeZone, type BuildingEvent, type BuildingEventDraft } from "@/lib/calendar/building-calendar";
 import { useLanguage } from "@/lib/langs/language-provider";
 
-export function EventDialog({ event, canManage, today, onClose, onSave, onDelete, }: { event: BuildingEvent | null; canManage: boolean; today: string; onClose: () => void; onSave: (event: BuildingEvent) => void; onDelete: (id: string) => void; }) {
+export function EventDialog({ event, canManage, isPending, requestError, today, onClose, onSave, onDelete }: { event: BuildingEvent | null; canManage: boolean; isPending: boolean; requestError: string; today: string; onClose: () => void; onSave: (event: BuildingEventDraft) => void; onDelete: (id: string) => void }) {
 	const { lang, t } = useLanguage();
 	const copy = t.calendar;
 	const modal = useRef<HTMLDialogElement>(null);
@@ -30,24 +30,21 @@ export function EventDialog({ event, canManage, today, onClose, onSave, onDelete
 		document.body.style.overflow = "hidden";
 
 		return () => {
-			const eventChanged = dialog.returnValue === "changed";
 			dialog.close();
 			document.body.style.overflow = previousOverflow;
 
-			requestAnimationFrame(() => {
-				if (!eventChanged && previousFocus instanceof HTMLElement && previousFocus.isConnected) {
-					previousFocus.focus();
-					return;
-				}
+			if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
+				previousFocus.focus();
+				return;
+			}
 
-				const addEventButton = document.getElementById("calendar-add-event");
-				if (addEventButton) {
-					addEventButton.focus();
-					return;
-				}
+			const addEventButton = document.getElementById("calendar-add-event");
+			if (addEventButton) {
+				addEventButton.focus();
+				return;
+			}
 
-				document.getElementById("calendar-title")?.focus();
-			});
+			document.getElementById("calendar-title")?.focus();
 		};
 	}, []);
 
@@ -60,9 +57,9 @@ export function EventDialog({ event, canManage, today, onClose, onSave, onDelete
 			input.focus();
 	}
 
-	function submitEvent(submission: FormEvent<HTMLFormElement>) {
+	function submitEvent(submission: SubmitEvent<HTMLFormElement>) {
 		submission.preventDefault();
-		if (!canManage)
+		if (!canManage || isPending)
 			return;
 
 		const form = submission.currentTarget;
@@ -104,9 +101,7 @@ export function EventDialog({ event, canManage, today, onClose, onSave, onDelete
 			return;
 		}
 
-		modal.current?.close("changed");
 		onSave({
-			id: event?.id ?? crypto.randomUUID(),
 			title,
 			description,
 			type,
@@ -122,10 +117,9 @@ export function EventDialog({ event, canManage, today, onClose, onSave, onDelete
 	}
 
 	function deleteEvent() {
-		if (!canManage || !event)
+		if (!canManage || !event || isPending)
 			return;
 
-		modal.current?.close("changed");
 		onDelete(event.id);
 	}
 
@@ -133,12 +127,14 @@ export function EventDialog({ event, canManage, today, onClose, onSave, onDelete
 		<dialog
 			ref={modal}
 			aria-labelledby="calendar-dialog-title"
+			aria-busy={isPending}
 			onCancel={(event) => {
 				event.preventDefault();
-				onClose();
+				if (!isPending)
+					onClose();
 			}}
 			onClick={(event) => {
-				if (event.target === event.currentTarget)
+				if (event.target === event.currentTarget && !isPending)
 					onClose();
 			}}
 			className="m-auto max-h-[85dvh] w-11/12 max-w-lg overflow-y-auto rounded-2xl border border-[#dce5dd] bg-white p-0 text-[#1f2925] shadow-xl backdrop:bg-[#1f2925]/45"
@@ -150,6 +146,7 @@ export function EventDialog({ event, canManage, today, onClose, onSave, onDelete
 					</h2>
 					<button
 						type="button"
+						disabled={isPending}
 						onClick={onClose}
 						aria-label={t.close}
 						className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl text-[#183d35] hover:bg-[#f7f8f4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"
@@ -157,6 +154,7 @@ export function EventDialog({ event, canManage, today, onClose, onSave, onDelete
 						<X aria-hidden="true" className="size-5" />
 					</button>
 				</div>
+				<p role="alert" className={requestError ? "mb-4 text-sm font-semibold text-[#873d2d]" : "sr-only"}>{requestError}</p>
 
 				{mode === "delete" && event ? (
 					<div>
@@ -169,6 +167,7 @@ export function EventDialog({ event, canManage, today, onClose, onSave, onDelete
 								autoFocus
 								type="button"
 								onClick={cancelDelete}
+								disabled={isPending}
 								className="min-h-11 cursor-pointer rounded-xl border border-[#7b8c81] px-4 py-2 text-sm font-bold text-[#183d35] hover:bg-[#f7f8f4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"
 							>
 								{copy.cancel}
@@ -176,139 +175,142 @@ export function EventDialog({ event, canManage, today, onClose, onSave, onDelete
 							<button
 								type="button"
 								onClick={deleteEvent}
+								disabled={isPending}
 								className="min-h-11 cursor-pointer rounded-xl bg-[#873d2d] px-4 py-2 text-sm font-bold text-white hover:bg-[#703325] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#873d2d]"
 							>
-								{copy.deleteEvent}
+								{isPending ? copy.deleting : copy.deleteEvent}
 							</button>
 						</div>
 					</div>
 				) : mode === "edit" && canManage ? (
 					<form onSubmit={submitEvent} noValidate className="space-y-4">
-						<div>
-							<label htmlFor="event-title" className="text-sm font-bold text-[#183d35]">
-								{copy.eventTitle}
-							</label>
-							<input
-								autoFocus
-								id="event-title"
-								name="title"
-								defaultValue={event?.title ?? ""}
-								maxLength={120}
-								required
-								aria-invalid={errors.title ? true : undefined}
-								aria-describedby={errors.title ? "event-title-error" : undefined}
-								className={inputClass}
-							/>
-							{errors.title && (
-								<p id="event-title-error" role="alert" className="mt-2 text-xs font-semibold text-[#873d2d]">
-									{errors.title}
-								</p>
-							)}
-						</div>
-						<div>
-							<label htmlFor="event-description" className="text-sm font-bold text-[#183d35]">
-								{copy.description}
-							</label>
-							<textarea
-								id="event-description"
-								name="description"
-								rows={3}
-								defaultValue={event?.description ?? ""}
-								maxLength={2000}
-								className={`${inputClass} resize-y`}
-							/>
-						</div>
-						<div>
-							<label htmlFor="event-type" className="text-sm font-bold text-[#183d35]">
-								{copy.eventType}
-							</label>
-							<select
-								id="event-type"
-								name="type"
-								defaultValue={event?.type ?? "meeting"}
-								className={inputClass}
-							>
-								<option value="meeting">{copy.types.meeting}</option>
-								<option value="maintenance">{copy.types.maintenance}</option>
-								<option value="announcement">{copy.types.announcement}</option>
-							</select>
-						</div>
-						<div>
-							<label htmlFor="event-date" className="text-sm font-bold text-[#183d35]">
-								{copy.date}
-							</label>
-							<input
-								id="event-date"
-								name="date"
-								type="date"
-								defaultValue={start?.toPlainDate().toString() ?? today}
-								required
-								aria-invalid={errors.date ? true : undefined}
-								aria-describedby={errors.date ? "event-date-error" : undefined}
-								className={`${inputClass} min-w-0`}
-							/>
-							{errors.date && (
-								<p id="event-date-error" role="alert" className="mt-2 text-xs font-semibold text-[#873d2d]">
-									{errors.date}
-								</p>
-							)}
-						</div>
-						<div className="grid grid-cols-2 gap-3">
+						<fieldset disabled={isPending} className="min-w-0 space-y-4">
 							<div>
-								<label htmlFor="event-start" className="text-sm font-bold text-[#183d35]">
-									{copy.startTime}
+								<label htmlFor="event-title" className="text-sm font-bold text-[#183d35]">
+									{copy.eventTitle}
 								</label>
 								<input
-									id="event-start"
-									name="startTime"
-									type="time"
-									defaultValue={start?.toPlainTime().toString({ smallestUnit: "minute" }) ?? "09:00"}
+									autoFocus
+									id="event-title"
+									name="title"
+									defaultValue={event?.title ?? ""}
+									maxLength={150}
 									required
-									aria-invalid={errors.time ? true : undefined}
-									aria-describedby={errors.time ? "event-time-error" : undefined}
-									className={`${inputClass} min-w-0`}
+									aria-invalid={errors.title ? true : undefined}
+									aria-describedby={errors.title ? "event-title-error" : undefined}
+									className={inputClass}
+								/>
+								{errors.title && (
+									<p id="event-title-error" role="alert" className="mt-2 text-xs font-semibold text-[#873d2d]">
+										{errors.title}
+									</p>
+								)}
+							</div>
+							<div>
+								<label htmlFor="event-description" className="text-sm font-bold text-[#183d35]">
+									{copy.description}
+								</label>
+								<textarea
+									id="event-description"
+									name="description"
+									rows={3}
+									defaultValue={event?.description ?? ""}
+									maxLength={2000}
+									className={`${inputClass} resize-y`}
 								/>
 							</div>
 							<div>
-								<label htmlFor="event-end" className="text-sm font-bold text-[#183d35]">
-									{copy.endTime}
+								<label htmlFor="event-type" className="text-sm font-bold text-[#183d35]">
+									{copy.eventType}
+								</label>
+								<select
+									id="event-type"
+									name="type"
+									defaultValue={event?.type ?? "meeting"}
+									className={inputClass}
+								>
+									<option value="meeting">{copy.types.meeting}</option>
+									<option value="maintenance">{copy.types.maintenance}</option>
+									<option value="announcement">{copy.types.announcement}</option>
+								</select>
+							</div>
+							<div>
+								<label htmlFor="event-date" className="text-sm font-bold text-[#183d35]">
+									{copy.date}
 								</label>
 								<input
-									id="event-end"
-									name="endTime"
-									type="time"
-									defaultValue={end?.toPlainTime().toString({ smallestUnit: "minute" }) ?? "10:00"}
+									id="event-date"
+									name="date"
+									type="date"
+									defaultValue={start?.toPlainDate().toString() ?? today}
 									required
-									aria-invalid={errors.time ? true : undefined}
-									aria-describedby={errors.time ? "event-time-error" : undefined}
+									aria-invalid={errors.date ? true : undefined}
+									aria-describedby={errors.date ? "event-date-error" : undefined}
 									className={`${inputClass} min-w-0`}
 								/>
+								{errors.date && (
+									<p id="event-date-error" role="alert" className="mt-2 text-xs font-semibold text-[#873d2d]">
+										{errors.date}
+									</p>
+								)}
 							</div>
-						</div>
-						{errors.time && (
-							<p id="event-time-error" role="alert" className="text-xs font-semibold text-[#873d2d]">
-								{errors.time}
+							<div className="grid grid-cols-2 gap-3">
+								<div>
+									<label htmlFor="event-start" className="text-sm font-bold text-[#183d35]">
+										{copy.startTime}
+									</label>
+									<input
+										id="event-start"
+										name="startTime"
+										type="time"
+										defaultValue={start?.toPlainTime().toString({ smallestUnit: "minute" }) ?? "09:00"}
+										required
+										aria-invalid={errors.time ? true : undefined}
+										aria-describedby={errors.time ? "event-time-error" : undefined}
+										className={`${inputClass} min-w-0`}
+									/>
+								</div>
+								<div>
+									<label htmlFor="event-end" className="text-sm font-bold text-[#183d35]">
+										{copy.endTime}
+									</label>
+									<input
+										id="event-end"
+										name="endTime"
+										type="time"
+										defaultValue={end?.toPlainTime().toString({ smallestUnit: "minute" }) ?? "10:00"}
+										required
+										aria-invalid={errors.time ? true : undefined}
+										aria-describedby={errors.time ? "event-time-error" : undefined}
+										className={`${inputClass} min-w-0`}
+									/>
+								</div>
+							</div>
+							{errors.time && (
+								<p id="event-time-error" role="alert" className="text-xs font-semibold text-[#873d2d]">
+									{errors.time}
+								</p>
+							)}
+							<p className="flex items-center gap-1.5 text-xs text-[#5b6961]">
+								<Clock3 aria-hidden="true" className="size-3.5" />
+								{copy.timeZone}
 							</p>
-						)}
-						<p className="flex items-center gap-1.5 text-xs text-[#5b6961]">
-							<Clock3 aria-hidden="true" className="size-3.5" />
-							{copy.timeZone}
-						</p>
-						<div className="flex flex-wrap justify-end gap-3 border-t border-[#dce5dd] pt-4">
-							<button
-								type="button"
-								onClick={onClose}
-								className="min-h-11 cursor-pointer rounded-xl border border-[#7b8c81] px-4 py-2 text-sm font-bold text-[#183d35] hover:bg-[#f7f8f4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"
-							>
-								{copy.cancel}
-							</button>
-							<button
-								type="submit"
-								className="min-h-11 cursor-pointer rounded-xl bg-[#183d35] px-4 py-2 text-sm font-bold text-white hover:bg-[#245f51] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"
-							>
-								{copy.saveEvent}
-							</button>
-						</div>
+							<div className="flex flex-wrap justify-end gap-3 border-t border-[#dce5dd] pt-4">
+								<button
+									type="button"
+									onClick={onClose}
+									className="min-h-11 cursor-pointer rounded-xl border border-[#7b8c81] px-4 py-2 text-sm font-bold text-[#183d35] hover:bg-[#f7f8f4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"
+								>
+									{copy.cancel}
+								</button>
+								<button
+									type="submit"
+									className="min-h-11 cursor-pointer rounded-xl bg-[#183d35] px-4 py-2 text-sm font-bold text-white hover:bg-[#245f51] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"
+								>
+									{isPending ? copy.saving : copy.saveEvent}
+								</button>
+							</div>
+						</fieldset>
 					</form>
 				) : event && start && end ? (
 					<div>
