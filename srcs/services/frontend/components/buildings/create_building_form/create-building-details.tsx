@@ -45,7 +45,6 @@ export default function CreateBuildingDetails({
 					label={t.name}
 					optionalLabel={t.optional}
 					required
-					dir="auto"
 					maxLength={120}
 					autoComplete="organization"
 					placeholder={t.namePlaceholder}
