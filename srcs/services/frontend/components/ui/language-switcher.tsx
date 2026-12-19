@@ -28,7 +28,7 @@ export default function LanguageSwitcher() {
 
 				<SelectValue placeholder="EN" />
 			</SelectTrigger>
-
+			
 			<SelectContent
 				positionMethod="fixed"
 				align="end"

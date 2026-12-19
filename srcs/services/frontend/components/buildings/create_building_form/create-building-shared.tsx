@@ -1,6 +1,7 @@
 import type { ChangeEventHandler, InputHTMLAttributes, ReactNode } from 'react';
 import { Building2, Layers, MapPin, Wallet } from 'lucide-react';
 import { messages } from '@/lib/langs/messages';
+import { useLanguage } from '@/lib/langs/language-provider';
 
 export const card =
 	'rounded-2xl border border-[#dce5dd] bg-white p-5 sm:p-7';
@@ -123,6 +124,8 @@ export function Field({
 	optionalLabel: string;
 	suffix?: string;
 }) {
+
+	const {lang} = useLanguage();
 	return (
 		<label className="block min-w-0 text-sm font-bold">
 			{label}{' '}
@@ -150,7 +153,7 @@ export function Field({
 				/>
 
 				{suffix && (
-					<bdi className="pointer-events-none absolute end-4 top-6 text-[#5b6961]">
+					<bdi className={`pointer-events-none absolute ${lang === "ar" ? "inset-s-4" : "inset-e-4"} top-6 text-[#5b6961]`}>
 						{suffix}
 					</bdi>
 				)}

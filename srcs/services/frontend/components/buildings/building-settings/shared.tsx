@@ -29,7 +29,7 @@ export const danger = "text-[#873d2d]";
 export const action = "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2 text-center text-sm font-bold disabled:cursor-not-allowed disabled:bg-[#f7f8f4] disabled:text-[#5b6961]";
 export const outline = `${action} border border-[#7b8c81] text-[#183d35] hover:bg-[#f7f8f4]`;
 export const primary = `${action} bg-[#183d35] text-white hover:bg-[#245f51]`;
-export const page = "min-w-0 bg-[#f7f8f4] px-4 py-6 text-start text-[#183d35] [font-family:Manrope,'Noto_Sans_Arabic',sans-serif] sm:px-6 sm:py-8 [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-[#245f51]";
+export const page = "min-w-0 bg-[#f7f8f4] text-start text-[#183d35] [font-family:Manrope,'Noto_Sans_Arabic',sans-serif] [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-[#245f51]";
 
 export function Heading({ title, description, id }: {
 	title: string;
