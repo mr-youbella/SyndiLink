@@ -239,7 +239,6 @@ function Tabs({
 function MemberDetails({
 	member,
 	onClose,
-	onTransfer,
 	lang,
 }: {
 	member: Member;
