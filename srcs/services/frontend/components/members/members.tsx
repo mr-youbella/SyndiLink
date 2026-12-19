@@ -797,7 +797,7 @@ export default function Members() {
 							</label>
 						</div>
 
-						<div className="w-full overflow-visible">
+						<div className="w-full overflow-x-auto xl:overflow-visible">
 							<table
 								className={`w-full min-w-207.5 ${lang === "ar" ? "text-right" : "text-left"} text-sm`}
 							>
