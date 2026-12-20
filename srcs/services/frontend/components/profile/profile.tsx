@@ -9,14 +9,15 @@ import type { E164Number } from "libphonenumber-js/core";
 import "react-phone-number-input/style.css";
 import PhoneInput from "react-phone-number-input";
 import { initialProfile, createdAt, initialSecurity, membershipScenarios } from "./mock-data";
-import Link from "next/link";
 
 type AccountTypes = "profile" | "security" | "notifications" | "account";
 
-export default function Profile( {type}: {type: AccountTypes})
+export default function Profile()
 {
 	const { lang, t, setLang } = useLanguage();
 	const account = t.account;
+
+	const [activeTab, setActiveTab] = useState<AccountTypes>("profile");
 	
 	const [profilePhoto, setProfilePhoto] = useState<string | null>(
 		initialProfile.photo || null
@@ -213,31 +214,31 @@ export default function Profile( {type}: {type: AccountTypes})
             			<p className="text-[#6B756D] text-[13px] mt-1">{account.description}</p>
         			</div>
 					<div className="flex w-full border-b border-[#E5E7E5] mb-5">
-						<Link className={`flex-1 flex items-center justify-center gap-2 py-3 border-b-2 ${type === "profile" ? "border-[#173C32] text-[#173C32]": "border-transparent text-[#6B756D] hover:text-[#173C32]"}`}
-							href={`/${lang}/profile`}>
+						<button className={`flex-1 flex items-center justify-center gap-2 py-3 border-b-2 cursor-pointer ${activeTab === "profile" ? "border-[#173C32] text-[#173C32]" : "border-transparent text-[#6B756D] hover:text-[#173C32]"}`}
+							type="button" onClick={() => setActiveTab("profile")}>
     						<UserRound size={18} strokeWidth={1.5} />
     						<span className="text-sm font-medium">{account.tabs.profile}</span>
-						</Link>
-						<Link className={`flex-1 flex items-center justify-center gap-2 py-3 border-b-2 ${type === "security" ? "border-[#173C32] text-[#173C32]": "border-transparent text-[#6B756D] hover:text-[#173C32]"}`}
-							href={`/${lang}/security`}>
+						</button>
+						<button type="button" onClick={() => setActiveTab("security")}
+   							className={`flex-1 flex items-center justify-center gap-2 py-3 border-b-2 cursor-pointer ${activeTab === "security" ? "border-[#173C32] text-[#173C32]": "border-transparent text-[#6B756D] hover:text-[#173C32]"}`}>
     						<LockKeyhole size={18} strokeWidth={1.5} />
     						<span className="text-sm font-medium">{account.tabs.security}</span>
-						</Link>
-						<Link className={`flex-1 flex items-center justify-center gap-2 py-3 border-b-2 ${type === "notifications" ? "border-[#173C32] text-[#173C32]": "border-transparent text-[#6B756D] hover:text-[#173C32]"}`}
-							href={`/${lang}/notifications`}>
+						</button>
+						<button className={`flex-1 flex items-center justify-center gap-2 py-3 border-b-2 cursor-pointer ${activeTab === "notifications" ? "border-[#173C32] text-[#173C32]" : "border-transparent text-[#6B756D] hover:text-[#173C32]"}`}
+							type="button" onClick={() => setActiveTab("notifications")}>
     						<Bell size={18} strokeWidth={1.5} />
     						<span className="text-sm font-medium">{account.tabs.notifications}</span>
-						</Link>
-						<Link className={`flex-1 flex items-center justify-center gap-2 py-3 border-b-2 ${type === "account" ? "border-[#173C32] text-[#173C32]": "border-transparent text-[#6B756D] hover:text-[#173C32]"}`}
-							href={`/${lang}/account`}>
+						</button>
+						<button className={`flex-1 flex items-center justify-center gap-2 py-3 border-b-2 cursor-pointer ${activeTab === "account" ? "border-[#173C32] text-[#173C32]" : "border-transparent text-[#6B756D] hover:text-[#173C32]"}`}
+							type="button" onClick={() => setActiveTab("account")}>
     						<Settings2 size={18} strokeWidth={1.5} />
     						<span className="text-sm font-medium">{account.tabs.account}</span>
-						</Link>
+						</button>
 					</div>
-					<div className={`w-full max-w-lg sm:max-w-3xl lg:max-w-250 ${type === "account" ? "h-fit" : "h-fit sm:min-h-180 lg:min-h-0 overflow-hidden rounded-2xl border border-[#D9DCD5] bg-white shadow-md"}`}>
-    					<section className={`flex flex-col ${type === "account" ? "p-0" : "sm:justify-center lg:justify-start py-9 sm:py-7 lg:py-12 px-6 sm:px-10 lg:px-12"}`}>
+					<div className={`w-full max-w-lg sm:max-w-3xl lg:max-w-250 ${activeTab ===  "account" ? "h-fit" : "h-fit sm:min-h-180 lg:min-h-0 overflow-hidden rounded-2xl border border-[#D9DCD5] bg-white shadow-md"}`}>
+    					<section className={`flex flex-col ${activeTab ===  "account" ? "p-0" : "sm:justify-center lg:justify-start py-9 sm:py-7 lg:py-12 px-6 sm:px-10 lg:px-12"}`}>
         					<div className="w-full sm:max-w-lg sm:mx-auto lg:max-w-none">
-								{type === "profile" && (
+								{activeTab === "profile" && (
 									<>
 										<div className="mt-5 sm:mt-7 lg:mt-5">
 											<h1 className="font-semibold -mt-10">{account.profile.title}</h1>
@@ -323,7 +324,7 @@ export default function Profile( {type}: {type: AccountTypes})
 										</div>
 									</>
 								)}
-								{type === "security" &&(
+								{activeTab === "security" &&(
 									<>
 										<div className="mt-5 sm:mt-7 lg:mt-5">
 											<div className="flex gap-2">
@@ -397,7 +398,7 @@ export default function Profile( {type}: {type: AccountTypes})
 										</div>
 									</>
 								)}
-								{type === "security" && isChangeEmailOpen && (
+								{activeTab === "security" && isChangeEmailOpen && (
 									 <div className="fixed inset-0 z-50 flex items-center justify-center bg-green-950/20">
         								<div className="w-full max-w-xl rounded-2xl bg-white sm:p-10 shadow-xl">
 											<form onSubmit={handleChangeEmailSubmit}>
@@ -425,7 +426,7 @@ export default function Profile( {type}: {type: AccountTypes})
 										</div>
 									</div>
 								)}
-								{type === "security" && (isAddPasswordOpen || isChangePasswordOpen) && (
+								{activeTab === "security" && (isAddPasswordOpen || isChangePasswordOpen) && (
 									 <div className="fixed inset-0 z-50 flex items-center justify-center bg-green-900/20">
         								<div className="w-full max-w-xl rounded-2xl bg-white sm:p-10 shadow-xl">
 											<form onSubmit={handleChangePasswordSubmit}>
@@ -505,7 +506,7 @@ export default function Profile( {type}: {type: AccountTypes})
 										</div>
 									</div>
 								)}
-								{type === "security" && (isDisconnectGoogleOpen || isConnectGoogleOpen) &&(
+								{activeTab === "security" && (isDisconnectGoogleOpen || isConnectGoogleOpen) &&(
 									<div className="fixed inset-0 z-50 flex items-center justify-center bg-green-900/20">
         								<div className="w-full max-w-xl rounded-2xl bg-white sm:p-10 shadow-xl">
 											<div>
@@ -524,7 +525,7 @@ export default function Profile( {type}: {type: AccountTypes})
 										</div>
 									</div>
 								)}
-								{type === "notifications" && (
+								{activeTab === "notifications" && (
 									<>
 										<div className="mt-5">
 											<h1 className="font-semibold -mt-10">{account.notifications.notificationsTitle}</h1>
@@ -590,7 +591,7 @@ export default function Profile( {type}: {type: AccountTypes})
 										</div>
 									</>
 								)}
-								{type === "account" && (
+								{activeTab === "account" && (
 									<>
 										<div className="border border-[#D9DCD5] rounded-2xl p-6 sm:p-10 bg-white">
             								<div>
