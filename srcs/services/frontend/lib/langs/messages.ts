@@ -658,7 +658,16 @@ export const messages = {
 				languageAppliedHint: "Applies to this preview immediately. Refreshing restores English.",
 				deleteAccount: "Delete account",
 				deleteAccountDescription: "Permanently remove your account and leave your buildings. This action cannot be undone in a real account.",
-				residentDeletionNotice: "You are a resident. You can continue to the account deletion preview."
+				residentDeletionNotice: "You are a resident. You can continue to the account deletion preview.",
+
+				deletionBlockedTitle: "Transfer your responsibilities first",
+				deletionBlockedDescription: "You are the only manager of the buildings below. Transfer your role or delete these buildings before deleting your account.",
+				onlyManager: "Only manager",
+				deleteConfirmationTitle: "Delete account?",
+				deleteConfirmationDescription: "Your profile will be removed and you will lose access to your buildings. Confirm your identity to continue with the simulation.",
+				confirmWithPassword: "Confirm with your preview password",
+				deletionPreviewNotice: "Changes stay in this preview and reset when you refresh. No emails are sent and no real account is changed.",
+				incorrectDeletePassword: "Incorrect password. Please try again.",
 			},
 			accountDetailsNote: "Your account details are personal. Building roles are managed separately in each workspace."
 		},
@@ -1586,7 +1595,16 @@ export const messages = {
 				languageAppliedHint: "S'applique immédiatement à cet aperçu. Actualiser rétablit l'anglais.",
 				deleteAccount: "Supprimer le compte",
 				deleteAccountDescription: "Supprimez définitivement votre compte et quittez vos bâtiments. Cette action est irréversible sur un compte réel.",
-				residentDeletionNotice: "Vous êtes résident. Vous pouvez continuer vers l'aperçu de la suppression du compte."
+				residentDeletionNotice: "Vous êtes résident. Vous pouvez continuer vers l'aperçu de la suppression du compte.",
+
+				deletionBlockedTitle: "Transférez vos responsabilités d'abord",
+				deletionBlockedDescription: "Vous êtes le seul gestionnaire des immeubles ci-dessous. Transférez votre rôle ou supprimez ces immeubles avant de supprimer votre compte.",
+				onlyManager: "Seul gestionnaire",
+				deleteConfirmationTitle: "Supprimer le compte ?",
+				deleteConfirmationDescription: "Votre profil sera supprimé et vous perdrez l'accès à vos immeubles. Confirmez votre identité pour continuer cette simulation.",
+				confirmWithPassword: "Confirmez avec votre mot de passe de démonstration",
+				deletionPreviewNotice: "Les modifications restent dans cet aperçu et sont réinitialisées après actualisation. Aucun e-mail n'est envoyé et aucun compte réel n'est modifié.",
+				incorrectDeletePassword: "Mot de passe incorrect. Veuillez réessayer.",
 			},
 			accountDetailsNote: "Les informations de votre compte sont personnelles. Les rôles au sein des immeubles sont gérés séparément dans chaque espace de travail."
 		},
@@ -2504,7 +2522,16 @@ export const messages = {
 				languageAppliedHint: "يتم تطبيق التغيير فورًا في هذه المعاينة. تؤدي إعادة تحميل الصفحة إلى استعادة اللغة الإنجليزية.",
 				deleteAccount: "حذف الحساب",
 				deleteAccountDescription: "احذف حسابك نهائيًا وغادر مبانيك. لا يمكن التراجع عن هذا الإجراء في الحساب الحقيقي.",
-				residentDeletionNotice: "أنت مقيم. يمكنك المتابعة إلى معاينة حذف الحساب."
+				residentDeletionNotice: "أنت مقيم. يمكنك المتابعة إلى معاينة حذف الحساب.",
+
+				deletionBlockedTitle: "انقل مسؤولياتك أولاً",
+				deletionBlockedDescription: "أنت المدير الوحيد للمباني التالية. انقل صلاحياتك إلى مدير آخر أو احذف هذه المباني قبل حذف حسابك.",
+				onlyManager: "المدير الوحيد",
+				deleteConfirmationTitle: "هل تريد حذف الحساب؟",
+				deleteConfirmationDescription: "سيتم حذف ملفك الشخصي وستفقد إمكانية الوصول إلى مبانيك. أكّد هويتك لمتابعة هذه المحاكاة.",
+				confirmWithPassword: "أكّد هويتك باستخدام كلمة مرور المعاينة",
+				deletionPreviewNotice: "تظل التغييرات ضمن هذه المعاينة ويتم إلغاؤها عند تحديث الصفحة. لن يتم إرسال أي رسائل بريد إلكتروني ولن يتم تغيير أي حساب حقيقي.",
+				incorrectDeletePassword: "كلمة المرور غير صحيحة. حاول مرة أخرى.",
 			},
 			accountDetailsNote: "تفاصيل حسابك شخصية. تتم إدارة الأدوار داخل المباني بشكل منفصل في كل مساحة عمل."
 		},

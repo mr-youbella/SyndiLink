@@ -2,13 +2,13 @@
 
 import { ExploreHeader } from "@/components/explore/explore-header";
 import { useLanguage } from "@/lib/langs/language-provider";
-import { UserRound, LockKeyhole, Bell, Settings2, Check, Mail, KeyRound, ShieldCheck, Link2, Eye, EyeOff, CircleExclamationPoint, CircleCheck, Trash2 } from "lucide-react";
+import { UserRound, LockKeyhole, Bell, Settings2, Check, Mail, KeyRound, ShieldCheck, Link2, Eye, EyeOff, CircleExclamationPoint, CircleCheck, Trash2, ShieldExclamationPoint } from "lucide-react";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import type { E164Number } from "libphonenumber-js/core";
 import "react-phone-number-input/style.css";
 import PhoneInput from "react-phone-number-input";
-import { initialProfile, createdAt, initialSecurity } from "./mock-data";
+import { initialProfile, createdAt, initialSecurity, membershipScenarios } from "./mock-data";
 import Link from "next/link";
 
 type AccountTypes = "profile" | "security" | "notifications" | "account";
@@ -183,6 +183,26 @@ export default function Profile( {type}: {type: AccountTypes})
 	});
 
 	const [isDeleteAccountOpen, setIsDeleteAccountOpen] = useState(false);
+	const blockedMemberships = membershipScenarios.blocked.filter(
+    	(membership) =>
+        	(membership.role === "owner" || membership.role === "syndic") &&
+        	membership.otherManagers === 0
+	);
+	const [deletePassword, setDeletePassword] = useState("");
+	const [showDeletePassword, setShowDeletePassword] = useState(false);
+	const [deletePasswordError, setDeletePasswordError] = useState("");
+	const handleDeleteAccount = () => {
+    	if (blockedMemberships.length > 0) return;
+    	if (deletePassword !== initialSecurity.password) {
+    	    setDeletePasswordError(account.account.incorrectDeletePassword);
+    	    return;
+    	}
+    	setDeletePasswordError("");
+    	setDeletePassword("");
+    	setShowDeletePassword(false);
+    	setIsDeleteAccountOpen(false);
+    	console.log("Account deletion simulated");
+	};
 	return (
 		<div className="min-h-screen flex flex-col">
 			<ExploreHeader lang={lang} />
@@ -596,40 +616,70 @@ export default function Profile( {type}: {type: AccountTypes})
         								    <p className="text-[#6B756D] text-sm sm:text-base leading-7 mt-5 max-w-3xl">
         								        {account.account.deleteAccountDescription}
         								    </p>
-        								    <div className="flex items-center gap-3 mt-8">
-        								        <CircleCheck size={24} className="text-[#456F61]" />
-        								        <p className="text-[#456F61] text-sm sm:text-base">{account.account.residentDeletionNotice}</p>
-        								    </div>
-        								    <button type="button" onClick={() => setIsDeleteAccountOpen(true)} className="mt-8 px-7 py-4 rounded-xl bg-[#854D3D] hover:bg-[#713F32] text-white font-semibold text-sm transition-colors cursor-pointer">
+											{blockedMemberships.some(membership => membership.otherManagers === 0) ?
+												<div className="mt-4 p-4 rounded-xl bg-[#faf2ed]">
+													<div className="flex gap-3">
+														<ShieldExclamationPoint size={20} className="text-[#873d2d]"/>
+														<p className="font-bold text-sm text-[#873d2d]">{account.account.deletionBlockedTitle}</p>
+													</div>
+													<p className="text-sm text-[#5b6961] mt-1 ml-8">{account.account.deletionBlockedDescription}</p>
+													<ul className="space-y-2 divide-y divide-[#873d2d] mt-7">
+        												{blockedMemberships.map((membership) => (
+            												<li key={membership.id} className="text-sm flex justify-between items-center font-bold pb-3">
+            												    <div>
+																	<p>{membership.name}</p>
+            														<p className="text-xs font-medium text-[#6B756D] mt-1 capitalize">{membership.id} . {membership.role}</p>
+																</div>
+																<span className="text-[#854D3D] bg-white p-1 rounded-xl">{account.account.onlyManager}</span>
+            												</li>
+        												))}
+    												</ul>
+												</div> :
+        								    	<div className="flex items-center gap-3 mt-8">
+        								    	    <CircleCheck size={24} className="text-[#456F61]" />
+        								    	    <p className="text-[#456F61] text-sm sm:text-base">{account.account.residentDeletionNotice}</p>
+        								    	</div>}
+        								    <button type="button" onClick={() => setIsDeleteAccountOpen(true)} disabled={blockedMemberships.some(membership => membership.otherManagers === 0)}
+												className="mt-8 px-7 py-4 rounded-xl bg-[#854D3D] hover:bg-[#713F32] text-white font-semibold text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
         								        {account.account.deleteAccount}
         								    </button>
         								</div>
 									</>
 								)}
 								{isDeleteAccountOpen && (
-    								<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
-    								    <div className="bg-white rounded-2xl p-8 w-full max-w-lg">
-    								        <h2 className="text-xl font-bold">
-    								            Delete account?
-    								        </h2>
-    								        <p className="mt-4 text-sm text-[#6B756D]">
-    								            Are you sure you want to delete your account?
-    								        </p>
-    								        <div className="flex justify-end gap-3 mt-8">
-    								            <button
-    								                type="button"
-    								                onClick={() => setIsDeleteAccountOpen(false)}
-    								                className="px-5 py-3 rounded-lg border">
-    								                Cancel
+									<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+										<div className="bg-white rounded-2xl p-6 sm:p-8 w-full max-w-lg">
+											<h2 className="text-xl font-bold">{account.account.deleteConfirmationTitle}</h2>
+											<p className="mt-4 text-sm text-[#6B756D]">{account.account.deleteConfirmationDescription}</p>
+											<label className="font-semibold text-sm block mt-6">{account.account.confirmWithPassword}</label>
+											<div className="relative w-full">
+												<input type={showDeletePassword ? "text" : "password"} value={deletePassword}
+													onChange={(e) => {setDeletePassword(e.target.value); setDeletePasswordError("");}}
+													className="mt-2.5 w-full h-12 sm:h-13.5 lg:h-11 border-[#8d948f] border-[0.8px] rounded-lg text-sm sm:text-base lg:text-sm ps-4 pe-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51] cursor-text"
+													required
+												/>
+												<button type="button" className="absolute inset-e-2.5 top-1/2 mt-1.25 -translate-y-1/2 text-[#6B756D] cursor-pointer hover:bg-[#F7F8F3] p-2 rounded-md transition-colors focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"
+													onClick={() => setShowDeletePassword(!showDeletePassword)}>
+													{showDeletePassword ? <EyeOff size={18}/> : <Eye size={18}/> }
 												</button>
+											</div>
+											{deletePasswordError && (<p className="text-xs text-[#B36B6B] mt-2">{deletePasswordError}</p>)}
+											<div className="mt-4 p-4 rounded-xl bg-[#f0f4ee]">
+												<p className="text-[13px] text-[#5b6961] mt-1">{account.account.deletionPreviewNotice}</p>
+											</div>
+											<div className="flex justify-end gap-3 mt-8">
 												<button
-    								                type="button"
-    								                className="px-5 py-3 rounded-lg bg-[#854D3D] text-white">
-    								                Delete account
-    								            </button>
-    								        </div>
-    								    </div>
-    								</div>
+													type="button"
+													onClick={() => { setIsDeleteAccountOpen(false); setDeletePassword(""); setDeletePasswordError(""); setShowDeletePassword(false);}}
+													className="px-5 py-3 rounded-lg border border-[#D9DCD5] text-sm font-semibold">
+													{account.profile.cancelButtom}
+												</button>
+												<button type="button" onClick={handleDeleteAccount} className="px-5 py-3 rounded-lg bg-[#854D3D] text-white text-sm font-semibold" >
+													{account.account.deleteAccount}
+												</button>
+											</div>
+										</div>
+									</div>
 								)}
 							</div>
 						</section>
