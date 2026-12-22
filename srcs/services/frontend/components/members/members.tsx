@@ -1,0 +1,1259 @@
+"use client";
+
+import { useState } from "react";
+import { useParams } from "next/navigation";
+import { ReactQRCode } from "@lglab/react-qr-code";
+import { messages } from "@/lib/langs/messages";
+
+import {
+	ArrowDown,
+	ArrowRightLeft,
+	Building2,
+	Check,
+	ChevronDown,
+	Copy,
+	Download,
+	Ellipsis,
+	Eye,
+	Search,
+	Shield,
+	Trash2,
+	UserRound,
+	UserRoundCog,
+	Users,
+	X,
+} from "lucide-react";
+
+type Tab = "members" | "requests" | "invitations";
+type Role = "Owner" | "Syndic" | "Resident";
+type TransferType = "owner" | "syndic";
+
+type Member = {
+	name: string;
+	username: string;
+	initials: string;
+	role: Role;
+	apartments: string[];
+	joined: string;
+	isYou?: boolean;
+};
+
+type JoinRequest = {
+	name: string;
+	username: string;
+	initials: string;
+	apartments: string[];
+	requested: string;
+};
+
+const members: Member[] = [
+	{
+		name: "Yasmine Ettalib",
+		username: "@yettalib",
+		initials: "YE",
+		role: "Owner",
+		apartments: ["501"],
+		joined: "12 Jan 2026",
+		isYou: true,
+	},
+	{
+		name: "Younes Oubellal",
+		username: "@youbella",
+		initials: "YO",
+		role: "Syndic",
+		apartments: [],
+		joined: "18 Jan 2026",
+	},
+	{
+		name: "Wissal Kannoufi",
+		username: "@wkannouf",
+		initials: "WK",
+		role: "Resident",
+		apartments: ["003", "004"],
+		joined: "14 Sep 2026",
+	},
+	{
+		name: "Amine Alaoui",
+		username: "@aalaoui",
+		initials: "AA",
+		role: "Resident",
+		apartments: ["002"],
+		joined: "22 Sep 2026",
+	},
+	{
+		name: "Omar El Fassi",
+		username: "@oelfassi",
+		initials: "OE",
+		role: "Resident",
+		apartments: ["001"],
+		joined: "03 Oct 2026",
+	},
+	{
+		name: "Salma El Amrani",
+		username: "@selamrani",
+		initials: "SE",
+		role: "Resident",
+		apartments: ["401"],
+		joined: "16 Oct 2026",
+	},
+];
+
+const initialRequests: JoinRequest[] = [
+	{
+		name: "Noura Benali",
+		username: "@nourab",
+		initials: "N",
+		apartments: ["502"],
+		requested: "14 Dec 2026, 09:35",
+	},
+	{
+		name: "Mehdi Tahiri",
+		username: "@mtahiri",
+		initials: "M",
+		apartments: ["005"],
+		requested: "13 Dec 2026, 17:20",
+	},
+	{
+		name: "Hajar El Amrani",
+		username: "@hajar.e",
+		initials: "H",
+		apartments: ["102", "105"],
+		requested: "12 Dec 2026, 10:15",
+	},
+];
+
+const stats = [
+	{
+		label: "Owner",
+		value: 1,
+		icon: UserRound,
+	},
+	{
+		label: "Syndic",
+		value: 1,
+		icon: Shield,
+	},
+	{
+		label: "Residents",
+		value: 4,
+		icon: Users,
+	},
+];
+
+function Avatar({
+	initials,
+	large = false,
+}: {
+	initials: string;
+	large?: boolean;
+}) {
+	return (
+		<div
+			className={`grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#4d8764] to-[#18583d] font-medium text-white shadow-sm ${
+				large ? "h-20 w-20 text-2xl" : "h-11 w-11 text-base"
+			}`}
+		>
+			{initials}
+		</div>
+	);
+}
+
+function RolePill({ role, lang }: { role: Role; lang: "en" | "fr" | "ar" }) {
+	const labels: Record<Role, string> = {
+		Owner: messages[lang].members.filters.owner,
+		Syndic: messages[lang].members.filters.syndic,
+		Resident: messages[lang].members.filters.resident,
+	};
+
+	return (
+		<span className="rounded-lg bg-[#eaf1eb] px-3 py-1.5 text-sm font-medium">
+			{labels[role]}
+		</span>
+	);
+}
+
+function Tabs({
+	active,
+	onChange,
+	requestCount,
+	locale,
+}: {
+	active: Tab;
+	onChange: (tab: Tab) => void;
+	requestCount: number;
+	locale: "en" | "fr" | "ar";
+}) {
+	const tabs: Array<{ id: Tab; label: string }> = [
+		{
+			id: "members",
+			label: messages[locale].members.tabs.members,
+		},
+		{
+			id: "requests",
+			label: messages[locale].members.tabs.requests,
+		},
+		{
+			id: "invitations",
+			label: messages[locale].members.tabs.invitations,
+		},
+	];
+
+	return (
+		<div
+			className="flex flex-wrap gap-2"
+			role="tablist"
+			aria-label="Member views"
+		>
+			{tabs.map((tab) => (
+				<button
+					key={tab.id}
+					type="button"
+					role="tab"
+					aria-selected={active === tab.id}
+					onClick={() => onChange(tab.id)}
+					className={`flex h-11 items-center gap-3 rounded-xl border px-6 text-sm font-medium transition ${
+						active === tab.id
+							? "border-[#286344] bg-[#286344] text-white shadow-sm"
+							: "border-[#dedfdd] bg-white text-[#484b48] hover:border-[#8eaa98]"
+					}`}
+				>
+					{tab.label}
+
+					{tab.id === "requests" && requestCount > 0 && (
+						<span
+							className={`rounded-full px-2 py-0.5 text-xs ${
+								active === tab.id
+									? "bg-white/90 text-[#24583d]"
+									: "bg-[#deebdf] text-[#24583d]"
+							}`}
+						>
+							{requestCount}
+						</span>
+					)}
+				</button>
+			))}
+		</div>
+	);
+}
+
+function MemberDetails({
+	member,
+	onClose,
+	lang,
+}: {
+	member: Member;
+	onClose: () => void;
+	onTransfer: () => void;
+	lang: "en" | "fr" | "ar";
+}) {
+	return (
+		<div className="fixed inset-0 z-40 bg-black/35" onMouseDown={onClose}>
+			<aside
+				className="absolute inset-y-0 right-0 w-full max-w-[520px] overflow-y-auto border-l border-[#86a493] bg-white p-7 shadow-2xl"
+				onMouseDown={(event) => event.stopPropagation()}
+				aria-label={messages[lang].members.details.title}
+			>
+				<div className="flex items-center justify-between">
+					<h2 className="text-2xl font-bold">
+						{messages[lang].members.details.title}
+					</h2>
+
+					<button
+						type="button"
+						onClick={onClose}
+						className="grid h-11 w-11 place-items-center rounded-xl border-2 border-[#285d42] hover:bg-[#f2f7f3]"
+						aria-label={messages[lang].members.details.close}
+					>
+						<X className="h-5 w-5" />
+					</button>
+				</div>
+
+				<div className="mt-8 flex items-center gap-5">
+					<Avatar initials={member.initials} large />
+
+					<div>
+						<h3 className="text-2xl font-bold">{member.name}</h3>
+						<p className="text-[#5d625f]">{member.username}</p>
+
+						<div className="mt-2">
+							<RolePill role={member.role} lang={"en"} />
+						</div>
+					</div>
+				</div>
+
+				<section className="mt-7 border-t border-[#d8dbd9] pt-5">
+					<h3 className="text-xl font-bold">
+						{messages[lang].members.details.membership}
+					</h3>
+
+					<dl className="mt-4 grid grid-cols-[1fr_auto] gap-y-2 text-sm">
+						<dt className="text-[#606560]">
+							{messages[lang].members.details.status}
+						</dt>
+
+						<dd>
+							<span className="rounded-md bg-[#dceedd] px-2 py-1 font-medium text-[#25613e]">
+								{messages[lang].members.badges.active}
+							</span>
+						</dd>
+
+						<dt className="text-[#606560]">
+							{messages[lang].members.details.joined}
+						</dt>
+						<dd>{member.joined}</dd>
+
+						<dt className="text-[#606560]">
+							{messages[lang].members.details.building}
+						</dt>
+						<dd>مبنى سكني</dd>
+
+						<dt className="text-[#606560]">
+							{messages[lang].members.details.buildingCode}
+						</dt>
+						<dd>SL-KHO-001</dd>
+					</dl>
+				</section>
+
+				<section className="mt-7 border-t border-[#d8dbd9] pt-5">
+					<h3 className="text-xl font-bold">
+						{messages[lang].members.details.assignedApartments}
+					</h3>
+
+					<p className="mt-1 text-sm text-[#666b67]">
+						{messages[lang].members.details.apartmentsHint}
+					</p>
+
+					<div className="mt-3 overflow-hidden rounded-xl border border-[#dedfdd]">
+						{(member.apartments.length
+							? member.apartments
+							: ["—"]
+						).map((apartment) => (
+							<div
+								key={apartment}
+								className="flex justify-between border-b border-[#dedfdd] px-4 py-3 text-sm last:border-0"
+							>
+								<b>
+									{messages[lang].members.details.apartment}{" "}
+									{apartment}
+								</b>
+
+								<span className="text-[#666b67]">
+									{messages[lang].members.details.groundFloor}
+								</span>
+							</div>
+						))}
+					</div>
+
+					<button
+						type="button"
+						className="mt-4 flex w-full items-center justify-center gap-3 rounded-xl border border-[#356c50] py-3 font-medium text-[#285b42] hover:bg-[#f1f7f3]"
+					>
+						<Building2 className="h-5 w-5" />
+						{messages[lang].members.details.manageApartments}
+					</button>
+				</section>
+			</aside>
+		</div>
+	);
+}
+
+function TransferModal({
+	member,
+	currentHolder,
+	onClose,
+	lang,
+	type,
+}: {
+	member: Member;
+	currentHolder: Member;
+	onClose: () => void;
+	lang: "en" | "fr" | "ar";
+	type: TransferType;
+}) {
+	const [leaveBuilding, setLeaveBuilding] = useState(false);
+
+	const roleLabel = {
+		Owner: messages[lang].members.filters.owner,
+		Syndic: messages[lang].members.filters.syndic,
+		Resident: messages[lang].members.filters.resident,
+	};
+
+	const targetRole = type === "syndic" ? "Syndic" : "Owner";
+
+	return (
+		<div
+			className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4"
+			onMouseDown={onClose}
+		>
+			<div
+				className="w-full max-w-[650px] max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-7 shadow-2xl"
+				onMouseDown={(event) => event.stopPropagation()}
+				role="dialog"
+				aria-modal="true"
+				aria-labelledby="transfer-title"
+			>
+				<h2 id="transfer-title" className="text-2xl font-bold">
+					{messages[lang].members.transfer.title}
+				</h2>
+
+				<p className="mt-1 text-[#626662]">
+					{messages[lang].members.transfer.description}
+				</p>
+
+				{/* Current Holder */}
+				<p className="mt-6 text-sm font-medium">
+					{messages[lang].members.transfer.currentHolder}
+				</p>
+
+				<div className="mt-2 flex items-center gap-3 rounded-xl border border-[#dfe1df] p-3">
+					<Avatar initials={currentHolder.initials} />
+
+					<div className="min-w-0 flex-1">
+						<b>{currentHolder.name}</b>
+
+						<p className="text-sm text-[#626662]">
+							{currentHolder.username}
+						</p>
+					</div>
+
+					<span className="rounded-lg bg-[#f0f0f0] px-3 py-2 text-sm">
+						{roleLabel[currentHolder.role]} → {roleLabel.Resident}
+					</span>
+				</div>
+
+				{/* Arrow */}
+				<div className="my-4 flex items-center gap-4 text-[#5f655f]">
+					<span className="h-px flex-1 bg-[#e2e3e2]" />
+					<ArrowDown className="h-5 w-5" />
+					<span className="h-px flex-1 bg-[#e2e3e2]" />
+				</div>
+
+				{/* New Holder */}
+				<p className="text-sm font-medium">
+					{messages[lang].members.transfer.newHolder}
+				</p>
+
+				<div className="mt-2 flex items-center gap-3 rounded-xl border border-[#dfe1df] p-3">
+					<Avatar initials={member.initials} />
+
+					<div className="min-w-0 flex-1">
+						<b>{member.name}</b>
+
+						<p className="text-sm text-[#626662]">
+							{member.username}
+						</p>
+					</div>
+
+					<span className="rounded-lg bg-[#f0f0f0] px-3 py-2 text-sm">
+						{roleLabel.Resident} → {roleLabel[targetRole]}
+					</span>
+				</div>
+
+				{/* Acceptance Notice */}
+				<div className="mt-6 rounded-xl bg-[#e7f1e7] p-4 text-sm leading-6">
+					{member.name.split(" ")[0]}{" "}
+					{messages[lang].members.transfer.acceptanceNotice}
+				</div>
+
+				{/* Leave Building */}
+				<label className="mt-5 flex cursor-pointer items-start gap-3">
+					<input
+						type="checkbox"
+						checked={leaveBuilding}
+						onChange={(event) =>
+							setLeaveBuilding(event.target.checked)
+						}
+						className="mt-1 h-5 w-5 accent-[#276344]"
+					/>
+
+					<span>
+						<b className="text-sm">
+							{messages[lang].members.transfer.leaveBuilding}
+						</b>
+
+						<span className="block text-xs text-[#666b67]">
+							{messages[lang].members.transfer.leaveHint}
+						</span>
+					</span>
+				</label>
+
+				{/* Actions */}
+				<div className="mt-6 flex flex-col-reverse gap-3 border-t border-[#e1e2e1] pt-4 sm:flex-row sm:justify-end">
+					<button
+						type="button"
+						onClick={onClose}
+						className="rounded-xl border-2 border-[#2d6949] px-7 py-3 font-semibold"
+					>
+						{messages[lang].members.transfer.cancel}
+					</button>
+
+					<button
+						type="button"
+						onClick={onClose}
+						className="rounded-xl bg-[#286344] px-7 py-3 font-semibold text-white hover:bg-[#1d5037]"
+					>
+						{messages[lang].members.transfer.sendRequest}
+					</button>
+				</div>
+			</div>
+		</div>
+	);
+}
+
+// function TransferModal({
+// 	member,
+// 	onClose,
+// 	lang,
+// }: {
+// 	member: Member;
+// 	onClose: () => void;
+// 	lang: "en" | "fr" | "ar";
+// }) {
+// 	const [leaveBuilding, setLeaveBuilding] = useState(false);
+
+// 	return (
+// 		<div
+// 			className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4"
+// 			onMouseDown={onClose}
+// 		>
+// 			<div
+// 				className="w-full max-w-[650px] rounded-2xl bg-white p-7 shadow-2xl"
+// 				onMouseDown={(event) => event.stopPropagation()}
+// 				role="dialog"
+// 				aria-modal="true"
+// 				aria-labelledby="transfer-title"
+// 			>
+// 				<h2 id="transfer-title" className="text-2xl font-bold">
+// 					{messages[lang].members.transfer.title}
+// 				</h2>
+
+// 				<p className="mt-1 text-[#626662]">
+// 					{messages[lang].members.transfer.description}
+// 				</p>
+
+// 				<p className="mt-6 text-sm font-medium">
+// 					{messages[lang].members.transfer.currentHolder}
+// 				</p>
+
+// 				<div className="mt-2 flex items-center gap-3 rounded-xl border border-[#dfe1df] p-3">
+// 					<Avatar initials="YO" />
+
+// 					<div className="min-w-0 flex-1">
+// 						<b>Younes Oubellal</b>
+
+// 						<span className="ml-2 rounded-md bg-[#deebdf] px-2 py-1 text-xs text-[#286044]">
+// 							{messages[lang].members.badges.you}
+// 						</span>
+
+// 						<p className="text-sm text-[#626662]">@youbella</p>
+// 					</div>
+
+// 					<span className="rounded-lg bg-[#f0f0f0] px-3 py-2 text-sm">
+// 						{messages[lang].members.transfer.ownerToResident}
+// 					</span>
+// 				</div>
+
+// 				<div className="my-4 flex items-center gap-4 text-[#5f655f]">
+// 					<span className="h-px flex-1 bg-[#e2e3e2]" />
+
+// 					<ArrowDown className="h-5 w-5" />
+
+// 					<span className="h-px flex-1 bg-[#e2e3e2]" />
+// 				</div>
+
+// 				<p className="text-sm font-medium">
+// 					{messages[lang].members.transfer.newHolder}
+// 				</p>
+
+// 				<div className="mt-2 flex items-center gap-3 rounded-xl border border-[#dfe1df] p-3">
+// 					<Avatar initials={member.initials} />
+
+// 					<div className="min-w-0 flex-1">
+// 						<b>{member.name}</b>
+
+// 						<p className="text-sm text-[#626662]">
+// 							{member.username}
+// 						</p>
+// 					</div>
+
+// 					<span className="rounded-lg bg-[#f0f0f0] px-3 py-2 text-sm">
+// 						{messages[lang].members.transfer.residentToOwner}
+// 					</span>
+// 				</div>
+
+// 				<div className="mt-6 rounded-xl bg-[#e7f1e7] p-4 text-sm leading-6">
+// 					{member.name.split(" ")[0]}{" "}
+// 					{messages[lang].members.transfer.acceptanceNotice}
+// 				</div>
+
+// 				<label className="mt-5 flex cursor-pointer items-start gap-3">
+// 					<input
+// 						type="checkbox"
+// 						checked={leaveBuilding}
+// 						onChange={(event) =>
+// 							setLeaveBuilding(event.target.checked)
+// 						}
+// 						className="mt-1 h-5 w-5 accent-[#276344]"
+// 					/>
+
+// 					<span>
+// 						<b className="text-sm">
+// 							{messages[lang].members.transfer.leaveBuilding}
+// 						</b>
+
+// 						<span className="block text-xs text-[#666b67]">
+// 							{messages[lang].members.transfer.leaveHint}
+// 						</span>
+// 					</span>
+// 				</label>
+
+// 				<div className="mt-6 flex flex-col items-end gap-4 border-t border-[#e1e2e1] pt-4 sm:flex-row sm:justify-between">
+
+// 					<div className="flex gap-3">
+// 						<button
+// 							type="button"
+// 							onClick={onClose}
+// 							className="rounded-xl border-2 border-[#2d6949] px-7 py-3 font-semibold"
+// 						>
+// 							{messages[lang].members.transfer.cancel}
+// 						</button>
+
+// 						<button
+// 							type="button"
+// 							onClick={onClose}
+// 							className="rounded-xl bg-[#286344] px-7 py-3 font-semibold text-white hover:bg-[#1d5037]"
+// 						>
+// 							{messages[lang].members.transfer.sendRequest}
+// 						</button>
+// 					</div>
+// 				</div>
+// 			</div>
+// 		</div>
+// 	);
+// }
+
+function QrCode({ value }: { value: string }) {
+	return (
+		<div className="rounded-xl bg-white p-3 shadow-[0_0_0_1px_#e2e2e2]">
+			<ReactQRCode
+				imageSettings={{
+					src: "/images/syndilink-logo.svg",
+					width: 60,
+					height: 60,
+					excavate: true,
+					opacity: 1,
+				}}
+				value={value}
+				size={260}
+				marginSize={4}
+				level="H"
+			/>
+		</div>
+	);
+}
+
+export default function Members() {
+	const { lang, buildingId } = useParams<{
+		lang: string;
+		buildingId: string;
+	}>();
+
+	const locale = lang as "en" | "fr" | "ar";
+	const t = messages[locale].members;
+
+	const [tab, setTab] = useState<Tab>("members");
+	const [query, setQuery] = useState("");
+	const [role, setRole] = useState("All roles");
+	const [menuFor, setMenuFor] = useState<string | null>(null);
+	const [selected, setSelected] = useState<Member | null>(null);
+	const [transferType, setTransferType] = useState<"owner" | "syndic" | null>(
+		null,
+	);
+	const [transferTarget, setTransferTarget] = useState<Member | null>(null);
+	const [pendingRequests, setPendingRequests] = useState(initialRequests);
+	const [copied, setCopied] = useState(false);
+
+	const filteredMembers = members.filter((member) => {
+		const matchesQuery = `${member.name} ${member.username}`
+			.toLowerCase()
+			.includes(query.toLowerCase());
+
+		const matchesRole = role === "All roles" || member.role === role;
+
+		return matchesQuery && matchesRole;
+	});
+
+	const removeRequest = (username: string) => {
+		setPendingRequests((currentRequests) =>
+			currentRequests.filter((request) => request.username !== username),
+		);
+	};
+
+	const invitationLink =
+		typeof window !== "undefined"
+			? `${window.location.origin}/${lang}/buildings/${buildingId}`
+			: "";
+
+	const copyInvite = async () => {
+		if (!invitationLink) return;
+
+		try {
+			await navigator.clipboard.writeText(invitationLink);
+			setCopied(true);
+
+			window.setTimeout(() => {
+				setCopied(false);
+			}, 1600);
+		} catch (error) {
+			console.error("Failed to copy invitation link:", error);
+		}
+	};
+
+	const statLabels = [t.stats.owner, t.stats.syndic, t.stats.residents];
+
+	const myRole = members.find((value) => value.isYou === true)?.role;
+	const isManager = myRole === "Owner" || myRole === "Syndic";
+
+	return (
+		<main className="min-h-screen bg-[#f6f9f6] text-[#101713]">
+			<div className="mx-auto max-w-7xl">
+				<h1 className="text-3xl font-bold tracking-tight">{t.title}</h1>
+
+				<p className="mt-2 text-[#5e645f]">{t.intro}</p>
+
+				<section className="mt-8 grid gap-3 md:grid-cols-3">
+					{stats.map((stat, index) => {
+						const StatIcon = stat.icon;
+
+						return (
+							<div
+								key={stat.label}
+								className="flex min-h-20 items-center gap-5 rounded-2xl border border-[#e0e3e0] bg-white px-6 shadow-sm"
+							>
+								<StatIcon className="h-7 w-7" />
+
+								<div>
+									<p className="text-[#515652]">
+										{statLabels[index] ?? stat.label}
+									</p>
+
+									<p className="text-3xl font-semibold">
+										{stat.value}
+									</p>
+								</div>
+							</div>
+						);
+					})}
+				</section>
+
+				<div className="mt-8">
+					<Tabs
+						active={tab}
+						onChange={setTab}
+						requestCount={pendingRequests.length}
+						locale={locale}
+					/>
+				</div>
+
+				{tab === "members" && (
+					<section className="mt-5 overflow-visible rounded-2xl border border-[#e0e3e0] bg-white shadow-sm">
+						<div className="flex flex-col gap-3 border-b border-[#e5e7e5] p-5 sm:flex-row">
+							<label className="flex h-12 max-w-md flex-1 items-center gap-3 rounded-xl border border-[#d6d9d6] px-4 focus-within:border-[#397354]">
+								<Search className="h-5 w-5" />
+
+								<input
+									value={query}
+									onChange={(event) =>
+										setQuery(event.target.value)
+									}
+									placeholder={t.searchPlaceholder}
+									className="min-w-0 flex-1 bg-transparent text-sm outline-none"
+								/>
+							</label>
+
+							<label className="relative">
+								<select
+									value={role}
+									onChange={(event) =>
+										setRole(event.target.value)
+									}
+									className="h-12 w-full appearance-none rounded-xl border border-[#d6d9d6] bg-white px-5 pr-12 text-sm outline-none sm:w-52"
+								>
+									<option value="All roles">
+										{t.filters.allRoles}
+									</option>
+									<option value="Owner">
+										{t.filters.owner}
+									</option>
+									<option value="Syndic">
+										{t.filters.syndic}
+									</option>
+									<option value="Resident">
+										{t.filters.resident}
+									</option>
+								</select>
+
+								<ChevronDown className="pointer-events-none absolute right-4 top-3.5 h-5 w-5" />
+							</label>
+						</div>
+
+						<div className="w-full overflow-x-auto xl:overflow-visible">
+							<table
+								className={`w-full min-w-207.5 ${lang === "ar" ? "text-right" : "text-left"} text-sm`}
+							>
+								<thead className="border-b border-[#e3e5e3] bg-[#fbfcfb] text-[#464b47]">
+									<tr>
+										<th className="px-6 py-3 font-semibold">
+											{t.table.member}
+										</th>
+
+										<th className="px-4 py-3 font-semibold">
+											{t.table.role}
+										</th>
+
+										<th className="px-4 py-3 font-semibold">
+											{t.table.apartments}
+										</th>
+
+										<th className="px-4 py-3 font-semibold">
+											{t.table.joined}
+										</th>
+
+										<th
+											className="w-20 px-4 py-3"
+											aria-label={t.table.actions}
+										/>
+									</tr>
+								</thead>
+
+								<tbody>
+									{filteredMembers.map((member) => (
+										<tr
+											key={member.username}
+											className="border-b border-[#e7e8e7] last:border-0 hover:bg-[#fafcfa]"
+										>
+											<td className="px-6 py-3">
+												<div className="flex items-center gap-3">
+													<Avatar
+														initials={
+															member.initials
+														}
+													/>
+
+													<div>
+														<div className="font-semibold">
+															{member.name}
+
+															{member.isYou && (
+																<span className="ms-2 rounded-md bg-[#deebdf] px-2 py-1 text-xs font-medium text-[#286044]">
+																	{
+																		t.badges
+																			.you
+																	}
+																</span>
+															)}
+														</div>
+
+														<div className="text-[#69706b] flex ms-auto">
+															{member.username}
+														</div>
+													</div>
+												</div>
+											</td>
+
+											<td className="px-4 py-3">
+												<RolePill
+													role={member.role}
+													lang={locale}
+												/>
+											</td>
+
+											<td className="px-4 py-3">
+												<div className="flex gap-2">
+													{member.apartments.length >
+													0
+														? member.apartments.map(
+																(apartment) => (
+																	<span
+																		key={
+																			apartment
+																		}
+																		className="rounded-lg bg-[#efefef] px-3 py-1.5"
+																	>
+																		{
+																			apartment
+																		}
+																	</span>
+																),
+															)
+														: "—"}
+												</div>
+											</td>
+
+											<td className="px-4 py-3">
+												{member.joined}
+											</td>
+
+											<td className="relative px-4 py-3">
+												<button
+													type="button"
+													onClick={() =>
+														setMenuFor(
+															menuFor ===
+																member.username
+																? null
+																: member.username,
+														)
+													}
+													className="grid h-10 w-12 place-items-center rounded-xl border border-[#dce0dc] hover:border-[#80a08c]"
+													aria-label={`${t.table.actions} ${member.name}`}
+												>
+													<Ellipsis className="h-5 w-5" />
+												</button>
+
+												{menuFor ===
+													member.username && (
+													<div className="absolute inset-e-4 top-12 z-20 w-56 rounded-xl border border-[#e0e2e0] bg-white p-2 shadow-xl">
+														{/* Visible pour tous les rôles */}
+														<button
+															type="button"
+															onClick={() => {
+																setSelected(
+																	member,
+																);
+																setMenuFor(
+																	null,
+																);
+															}}
+															className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-[#f1f5f2]"
+														>
+															<Eye className="h-5 w-5" />
+															{t.menu.viewDetails}
+														</button>
+
+														{/* Visible pour Owner et Syndic */}
+														{isManager && (
+															<>
+																<button
+																	type="button"
+																	className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-[#f1f5f2]"
+																>
+																	<Building2 className="h-5 w-5" />
+																	{
+																		t.menu
+																			.manageApartments
+																	}
+																</button>
+
+																{/* Visible uniquement pour Owner */}
+																{isManager &&
+																	myRole ===
+																		"Owner" &&
+																	member.role ===
+																		"Resident" && (
+																		<button
+																			type="button"
+																			className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-[#f1f5f2]"
+																			onClick={() => {
+																				setTransferTarget(
+																					member,
+																				);
+																				setTransferType(
+																					"syndic",
+																				);
+																				setMenuFor(
+																					null,
+																				);
+																			}}
+																		>
+																			<ArrowRightLeft className="h-5 w-5" />
+																			{
+																				t
+																					.menu
+																					.replaceSyndic
+																			}
+																		</button>
+																	)}
+
+																{isManager &&
+																	(member.role ===
+																		"Resident" ||
+																		(myRole ===
+																			"Owner" &&
+																			member.role ===
+																				"Syndic")) && (
+																		<button
+																			type="button"
+																			onClick={() => {
+																				setTransferTarget(
+																					member,
+																				);
+																				setTransferType(
+																					"owner",
+																				);
+																				setMenuFor(
+																					null,
+																				);
+																			}}
+																			className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-[#f1f5f2]"
+																		>
+																			<UserRoundCog className="h-5 w-5" />
+																			{
+																				t
+																					.menu
+																					.transferOwner
+																			}
+																		</button>
+																	)}
+
+																<div className="my-1 border-t border-[#e4e5e4]" />
+
+																<button
+																	type="button"
+																	className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[#a8322d] hover:bg-red-50"
+																>
+																	<Trash2 className="h-5 w-5" />
+																	{
+																		t.menu
+																			.removeResident
+																	}
+																</button>
+															</>
+														)}
+													</div>
+												)}
+											</td>
+										</tr>
+									))}
+								</tbody>
+							</table>
+
+							{filteredMembers.length === 0 && (
+								<p className="p-10 text-center text-[#69706b]">
+									{t.table.noResults}
+								</p>
+							)}
+						</div>
+					</section>
+				)}
+
+				{tab === "requests" && (
+					<section className="mt-5 rounded-2xl border border-[#e0e3e0] bg-white p-5 shadow-sm">
+						<h2 className="text-2xl font-bold">
+							{t.requests.title}
+						</h2>
+
+						<p className="mt-1 text-[#626862]">
+							{t.requests.description}
+						</p>
+
+						<div className="mt-5 w-full overflow-x-auto">
+							<table
+								className={`w-full min-w-[800px] table-fixed ${lang === "ar" ? "text-right" : "text-left"} text-sm`}
+							>
+								<thead className="border-b border-[#dfe2df] text-[#4c514d]">
+									<tr>
+										<th className="py-3 font-semibold">
+											{t.requests.applicant}
+										</th>
+
+										<th className="py-3 font-semibold">
+											{t.requests.requestedApartments}
+										</th>
+
+										<th className="py-3 font-semibold">
+											{t.requests.requested}
+										</th>
+
+										<th className="py-3 font-semibold">
+											{t.requests.actions}
+										</th>
+									</tr>
+								</thead>
+
+								<tbody>
+									{pendingRequests.map((request) => (
+										<tr
+											key={request.username}
+											className="border-b border-[#e5e7e5] last:border-0"
+										>
+											<td className="py-3">
+												<div className="flex items-center gap-2">
+													<Avatar
+														initials={
+															request.initials
+														}
+													/>
+
+													<div>
+														<b>{request.name}</b>
+
+														<p className="text-[#687069]">
+															{request.username}
+														</p>
+													</div>
+												</div>
+											</td>
+
+											<td className="py-3">
+												<div className="flex gap-1">
+													{request.apartments.map(
+														(apartment) => (
+															<span
+																key={apartment}
+																className="rounded-lg bg-[#efefef] px-3 py-1.5"
+															>
+																{apartment}
+															</span>
+														),
+													)}
+												</div>
+											</td>
+
+											<td className="py-3">
+												{request.requested}
+											</td>
+
+											<td className="py-2">
+												<div className="flex gap-2">
+													<button
+														type="button"
+														onClick={() =>
+															removeRequest(
+																request.username,
+															)
+														}
+														className="flex items-center gap-2 rounded-xl bg-[#286344] px-5 py-2 font-semibold text-white"
+													>
+														<Check className="h-5 w-5" />
+														{t.requests.approve}
+													</button>
+
+													<button
+														type="button"
+														onClick={() =>
+															removeRequest(
+																request.username,
+															)
+														}
+														className="flex items-center gap-2 rounded-xl border border-[#ad3934] px-5 py-2 font-semibold text-[#a8322d]"
+													>
+														<X className="h-5 w-5" />
+														{t.requests.reject}
+													</button>
+												</div>
+											</td>
+										</tr>
+									))}
+								</tbody>
+							</table>
+
+							{pendingRequests.length === 0 && (
+								<p className="py-12 text-center text-[#687069]">
+									{t.requests.empty}
+								</p>
+							)}
+						</div>
+					</section>
+				)}
+
+				{tab === "invitations" && (
+					<section className="mt-5 grid rounded-2xl border border-[#e0e3e0] bg-white p-7 shadow-sm lg:grid-cols-[1fr_420px]">
+						<div className="py-5 lg:pr-10">
+							<h2 className="text-3xl font-bold">
+								{t.invitations.title}
+							</h2>
+
+							<p className="mt-3 text-[#626862]">
+								{t.invitations.description}
+							</p>
+
+							<label
+								htmlFor="invitation-link"
+								className="mt-10 block text-sm font-semibold"
+							>
+								{t.invitations.linkLabel}
+							</label>
+
+							<div className="mt-4 flex flex-col gap-3 sm:flex-row">
+								<input
+									id="invitation-link"
+									readOnly
+									value={invitationLink}
+									className="h-12 min-w-0 flex-1 rounded-xl border border-[#ced3cf] px-4 outline-none"
+								/>
+
+								<button
+									type="button"
+									onClick={copyInvite}
+									className="flex h-12 items-center justify-center gap-3 rounded-xl bg-[#286344] px-6 font-semibold text-white"
+								>
+									{copied ? (
+										<Check className="h-5 w-5" />
+									) : (
+										<Copy className="h-5 w-5" />
+									)}
+
+									{copied
+										? t.invitations.copied
+										: t.invitations.copyLink}
+								</button>
+							</div>
+
+							<p className="mt-10 text-sm text-[#626862]">
+								{t.invitations.reviewNotice}
+							</p>
+						</div>
+
+						<div className="flex flex-col items-center border-t border-[#e2e4e2] pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+							<h3 className="font-semibold">
+								{t.invitations.scan}
+							</h3>
+
+							<div className="mt-5">
+								<QrCode value={invitationLink} />
+							</div>
+
+							<button
+								type="button"
+								className="mt-6 flex w-full max-w-[290px] items-center justify-center gap-3 rounded-xl border border-[#bec4bf] py-3 font-semibold"
+							>
+								<Download className="h-5 w-5" />
+								{t.invitations.downloadQr}
+							</button>
+						</div>
+					</section>
+				)}
+			</div>
+
+			{selected && (
+				<MemberDetails
+					member={selected}
+					lang={locale}
+					onClose={() => setSelected(null)}
+					onTransfer={() => {
+						setTransferTarget(selected);
+						setSelected(null);
+					}}
+				/>
+			)}
+
+			{transferTarget && transferType && (
+				<TransferModal
+					member={transferTarget}
+					currentHolder={members.find(
+						(m) =>
+							m.role ===
+							(transferType === "syndic" ? "Syndic" : "Owner"),
+					)!}
+					type={transferType}
+					onClose={() => {
+						setTransferTarget(null);
+						setTransferType(null);
+					}}
+					lang={locale}
+				/>
+			)}
+		</main>
+	);
+}

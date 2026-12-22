@@ -593,21 +593,18 @@ export const messages = {
 				emailNotVerified: "Not verified",
 				changeEmail: "Change email",
 				continueButton: "Continue",
-
 				passwordTitle: "Password",
 				passwordDescription: "Choose a strong password that you don't use elsewhere.",
 				passwordSet: "Password is set",
 				noPasswordSet: "No password set",
 				changePassword: "Change password",
 				addPassword: "Add password",
-
 				twoFactorTitle: "Two-factor authentication",
 				twoFactorDescription: "Add a second verification step when signing in.",
 				disabled: "Disabled",
 				enabled: "Enabled",
 				enable2FA: "Enable 2FA",
 				disable2FA: "Disable 2FA",
-
 				connectedAccounts: "Connected accounts",
 				connectedAccountsDescription: "Use your Google account as another way to sign in.",
 				google: "Google",
@@ -924,6 +921,414 @@ export const messages = {
 			keepEditing: "Keep editing",
 			discard: "Discard details",
 			footer: "SyndiLink · Residential building management"
+		},
+		members: {
+			members: "Members",
+			title: "Members",
+			intro: "View members and manage access to your building.",
+			stats: {
+				owner: "Owner",
+				syndic: "Syndic",
+				residents: "Residents"
+			},
+			tabs: {
+				members: "Members",
+				requests: "Join Requests",
+				invitations: "Invitations",
+				ariaLabel: "Member views"
+			},
+			searchPlaceholder: "Search by name or username",
+			filters: {
+				allRoles: "All roles",
+				owner: "Owner",
+				syndic: "Syndic",
+				resident: "Resident"
+			},
+			table: {
+				member: "Member",
+				role: "Role",
+				apartments: "Apartment(s)",
+				joined: "Joined",
+				actions: "Actions",
+				noResults: "No members match your search."
+			},
+			badges: {
+				you: "You",
+				active: "Active"
+			},
+			menu: {
+				viewDetails: "View details",
+				manageApartments: "Manage apartments",
+				replaceSyndic: "Replace syndic",
+				transferOwner: "Transfer owner role",
+				removeResident: "Remove resident"
+			},
+			details: {
+				title: "Member details",
+				close: "Close details",
+				membership: "Membership",
+				status: "Status",
+				joined: "Joined",
+				building: "Building",
+				buildingCode: "Building code",
+				assignedApartments: "Assigned apartments",
+				apartmentsHint: "Apartments linked to this membership.",
+				apartment: "Apartment",
+				groundFloor: "Ground floor",
+				manageApartments: "Manage apartments",
+				roleAccess: "Role and access",
+				accessDescription: "Can view building information and take part in the community. Administrative actions are reserved for owners and syndics.",
+				replaceSyndic: "Replace syndic",
+				transferOwner: "Transfer owner role",
+				removeResident: "Remove resident"
+			},
+			transfer: {
+				title: "Transfer owner role",
+				description: "Send a transfer request to the selected resident.",
+				currentHolder: "Current role holder",
+				newHolder: "New role holder",
+				ownerToResident: "Owner → Resident",
+				residentToOwner: "Resident → Owner",
+				acceptanceNotice: "must accept this request before any roles change. After acceptance, they become the owner and you become a resident.",
+				leaveBuilding: "Leave building after transferring my role",
+				leaveHint: "You will leave only after the transfer is accepted.",
+				cancel: "Cancel",
+				sendRequest: "Send transfer request"
+			},
+			requests: {
+				title: "Pending requests",
+				description: "Approved members join as residents.",
+				applicant: "Applicant",
+				requestedApartments: "Requested apartment(s)",
+				requested: "Requested",
+				actions: "Actions",
+				approve: "Approve",
+				reject: "Reject",
+				empty: "No pending requests."
+			},
+			invitations: {
+				title: "Invite your neighbors",
+				description: "Share this link or QR code so residents can request to join your building.",
+				linkLabel: "Building invitation link",
+				copyLink: "Copy link",
+				copied: "Copied!",
+				reviewNotice: "Joining requests are reviewed by the owner or syndic.",
+				scan: "Scan to request access",
+				downloadQr: "Download QR code"
+			},
+			acceptanceNotice: "must accept this request before any roles change. After acceptance, they become the owner and you become a resident."
+		},
+		managerOverview: {
+			title: "Apartment payments",
+			description: "Select an apartment for its complete history, or a month for details.",
+			metrics: {
+				monthlyContribution: "Monthly contribution",
+				lastUpdated: "Last updated on {date}",
+				noChange: "No change recorded yet",
+				totalDue: "Total due",
+				billedThrough: "{year} · billed through preview month",
+				collectedAmount: "Collected amount",
+				allocatedToBilledMonths: "{year} · allocated to billed months",
+				outstandingBalance: "Outstanding balance",
+				futureMonthsExcluded: "{year} · future months excluded",
+				advancePayments: "Advance payments",
+				allocatedToFutureYears: "Allocated to all future years"
+			},
+			searchLabel: "Search apartments or floors",
+			searchPlaceholder: "Search apartment or floor",
+			filterLabel: "Balance filter across all years",
+			filters: {
+				all: "All apartments",
+				outstanding: "Has outstanding balance",
+				settled: "Fully settled",
+				advance: "Has advance payments"
+			},
+			tableLabel: "Annual apartment payment table",
+			apartment: "Apartment",
+			noResults: "No matching apartments. Try another search or balance filter.",
+			monthAriaLabel: "{apartment}, {month}: {status}. {paid} of {fee} paid.",
+			statuses: {
+				paid: "Paid",
+				partial: "Partial",
+				unpaid: "Unpaid",
+				upcoming: "Upcoming",
+				noContribution: "No contribution due"
+			}
+		},
+		monthlyPayments: {
+			title: "Monthly Payments",
+			description: "Track apartment contributions, balances, and payment records.",
+			previewAs: "Preview as",
+			roles: {
+				manager: "Manager",
+				resident: "Resident"
+			},
+			sectionsLabel: "Payment sections",
+			tabs: {
+				overview: "Overview",
+				transactions: "Transactions",
+				settings: "Settings"
+			},
+			apartment: "Apartment",
+			recordPayment: "Record payment",
+			notConfigured: {
+				title: "Monthly contributions are not configured",
+				manager: "Set up monthly contributions before recording payments.",
+				resident: "The owner or building manager needs to set up monthly contributions first.",
+				action: "Set up monthly contributions"
+			},
+			preview: {
+				note: "Interactive preview · as of {date}. Changes reset on refresh. No real payments are processed. Payment allocations are available through December 2036.",
+				reset: "Reset preview:",
+				setup: "Preview contribution setup",
+				sample: "Load sample history"
+			},
+			dialog: {
+				historyTitle: "{apartment} — Complete payment history",
+				monthTitle: "{apartment} — {month}",
+				paymentTitle: "Payment {id}"
+			},
+			details: {
+				monthlyContribution: "Monthly contribution",
+				paid: "Paid",
+				remaining: "Remaining",
+				monthTransactions: "Transactions covering this month",
+				noMonthPayments: "No payments allocated to this month.",
+				received: "Amount received",
+				paymentDate: "Payment date",
+				reversedOn: "Reversed on {date}",
+				reversedNote: "These allocations no longer count toward the apartment balance.",
+				originalAllocation: "Original recorded allocation",
+				coveredMonths: "Covered months",
+				apartmentHistory: "Apartment history"
+			},
+			reversal: {
+				title: "Reverse payment",
+				description: "Reverse payment {id} for apartment {apartment} ({amount}). The receipt stays in the history, but its allocations no longer count toward the balance.",
+				reason: "Reason for reversal",
+				cancel: "Cancel",
+				confirm: "Confirm reversal"
+			},
+			notices: {
+				settingsUpdated: "Contribution settings updated.",
+				configured: "Monthly contributions configured. You can now record payments.",
+				recorded: "Payment {id} recorded.",
+				reversed: "Payment {id} reversed."
+			}
+		},
+		recordForm: {
+			apartment: "Apartment",
+			amount: "Amount",
+			amountReceived: "Amount received (MAD)",
+			paymentDate: "Payment date",
+			startFrom: "Start paying from",
+			startingPoint: "Starting point",
+			oldestUnpaid: "Oldest unpaid month",
+			chooseStart: "Choose a starting month",
+			startingMonth: "Starting month",
+			summary: "Payment summary",
+			coveredMonths: "Covered months",
+			totalAllocated: "Total allocated: {amount}",
+			emptyAllocation: "Enter an amount to see which months it covers.",
+			unallocated: "{amount} cannot be allocated within the selected months.",
+			back: "Back",
+			cancel: "Cancel",
+			review: "Review payment",
+			confirm: "Confirm payment"
+		},
+		residentOverview: {
+			title: "{apartment} — Monthly history",
+			description: "View monthly contributions and the amounts already covered.",
+			viewAllYears: "View all years",
+			monthDetails: "{month}: {status}. {paid} of {due} paid.",
+			metrics: {
+				monthlyContribution: "Monthly contribution",
+				lastUpdated: "Last updated on {date}",
+				noChange: "No change recorded yet",
+				allYearsOutstanding: "Outstanding balance across all years",
+				openYearlySummary: "Open the complete yearly summary",
+				expected: "{year} expected",
+				expectedHint: "Full-year contributions",
+				allocated: "{year} allocated",
+				allocatedHint: "Includes advance payments",
+				outstanding: "{year} outstanding",
+				outstandingHint: "Future months excluded"
+			}
+		},
+		contributionSettings: {
+			title: "Contribution settings",
+			setupTitle: "Set up monthly contributions",
+			description: "Changes apply from next month, including to months already paid in advance. Current and past contributions stay unchanged.",
+			setupDescription: "No contributions are generated until you confirm setup.",
+			monthlyContribution: "Monthly contribution (MAD)",
+			startMonth: "Contribution start month",
+			startLocked: "The start month cannot be changed because payments have already been recorded.",
+			reviewChanges: "Review changes",
+			reviewSetup: "Review setup",
+			confirmChangeTitle: "Confirm contribution change",
+			confirmSetupTitle: "Confirm contribution setup",
+			newContribution: "New monthly contribution",
+			effectiveMonth: "Effective month",
+			prepaidNotice: "Any excess prepaid amount is reallocated to eligible unpaid months. The original payment amounts stay unchanged.",
+			prepaidError: "This amount would leave some prepaid funds unallocated within the preview period. Try a higher amount.",
+			cancel: "Cancel",
+			confirmChanges: "Confirm changes",
+			confirmSetup: "Confirm setup"
+		},
+		transactions: {
+			title: "Payment history",
+			description: "Receipts stay in the history, including those for reversed payments.",
+			apartmentFilter: "Filter transactions by apartment",
+			allApartments: "All apartments",
+			statusFilter: "Filter transactions by status",
+			filters: {
+				all: "All transactions",
+				active: "Active",
+				reversed: "Reversed"
+			},
+			statuses: {
+				recorded: "Recorded",
+				reversed: "Reversed"
+			},
+			coveredMonths: {
+				zero: "No months covered",
+				one: "{count} month covered",
+				other: "{count} months covered"
+			},
+			details: "Details",
+			reverse: "Reverse payment",
+			noResults: "No transactions match these filters."
+		},
+		paymentsUi: {
+			paymentYear: "Payment year",
+			closeDialog: "Close dialog",
+			notBilled: "Not billed",
+			fullyCovered: "Fully covered",
+			remaining: "{amount} remaining"
+		},
+		paymentsData: {
+			groundFloor: "Ground floor",
+			floor: "Floor {number}"
+		},
+		paymentHistory: {
+			title: "Payment summary across all years",
+			description: "Select a year to view its monthly history. Future unpaid months do not count toward the outstanding balance.",
+			tableLabel: "Yearly payment summary",
+			columns: {
+				year: "Year",
+				expected: "Expected",
+				allocated: "Allocated",
+				outstanding: "Outstanding"
+			},
+			monthlyContribution: "Monthly contribution",
+			allYearsOutstanding: "Outstanding balance across all years"
+		},
+		pollCard: {
+			active: "Active",
+			closed: "Closed",
+			managePoll: "Manage poll: {question}",
+			closePoll: "Close poll",
+			deletePoll: "Delete poll",
+			votingOptions: "Voting options: {question}",
+			yourVote: "Your vote",
+			voteCountOne: "{count} vote",
+			voteCountOther: "{count} votes",
+			membersVoted: "{total} of {members} members voted",
+			participation: "{percent} participation",
+			chooseForManager: "Choose one option to add your vote.",
+			chooseForMember: "Choose one option. Results appear after you vote.",
+			submitVote: "Submit vote",
+			voteIncluded: "Your vote is included in the results.",
+			votingEnded: "Voting has ended. Results are final.",
+			cancelVote: "Cancel vote",
+			created: "Created on",
+			closes: "Closes on",
+			closedOn: "Closed on",
+			roles: {
+				owner: "Owner"
+			}
+		},
+		polls: {
+			title: "Polls",
+			description: "Share your opinion and help shape decisions in your building.",
+			previewAs: "Preview as",
+			createPoll: "Create poll",
+			activePolls: "Active polls",
+			closedPolls: "Closed polls",
+			myVotes: "My votes",
+			filterPolls: "Filter polls",
+			filters: {
+				all: "All polls",
+				active: "Active",
+				closed: "Closed"
+			},
+			pollCountOne: "{count} poll",
+			pollCountOther: "{count} polls",
+			buildingPolls: "Building polls",
+			empty: {
+				all: "No polls yet",
+				active: "No active polls",
+				closed: "No closed polls",
+				managerHint: "Create a poll when you want residents to weigh in on a building decision.",
+				memberHint: "New polls from your building managers will appear here."
+			},
+			viewAllPolls: "View all polls",
+			roles: {
+				owner: "Owner",
+				syndic: "Building manager",
+				resident: "Resident"
+			},
+			notices: {
+				voteCancelled: "Your vote was cancelled in this preview.",
+				voteAdded: "Your vote was added to this preview.",
+				voteUpdated: "Your vote was updated in this preview.",
+				pollPublished: "Poll published in this preview.",
+				pollClosed: "Poll closed. Members can view the final results.",
+				pollDeleted: "Poll deleted from this preview."
+			},
+			errors: {
+				voteClosed: "This poll has closed. Votes can no longer be changed.",
+				invalidOption: "Choose one of the available options.",
+				noVoteToCancel: "You have no vote to cancel in this poll.",
+				manageDenied: "Only the owner and the building manager can manage polls.",
+				closingDateInPast: "Choose a closing date and time in the future.",
+				alreadyClosed: "This poll is already closed.",
+				deleteWithVotes: "Only polls that have never received votes can be deleted."
+			},
+			dialog: {
+				closeTitle: "Close this poll?",
+				deleteTitle: "Delete this poll?",
+				closeDescription: "Voting will end immediately. Existing votes will be kept, and all members will be able to see the final results.",
+				deleteDescription: "This poll has never received votes. It will be removed from this preview.",
+				cancel: "Cancel",
+				closePoll: "Close poll",
+				deletePoll: "Delete poll",
+				closeDialog: "Close dialog"
+			}
+		},
+		pollForm: {
+			question: "Question (required)",
+			questionPlaceholder: "What would you like the building to decide?",
+			description: "Description (optional)",
+			descriptionPlaceholder: "Add a little context for your neighbours.",
+			votingOptions: "Voting options",
+			optionsHint: "Add 2 to 10 different options, up to 100 characters each.",
+			optionLabel: "Option {number}",
+			removeOption: "Remove option {number}",
+			addOption: "Add option",
+			optionCount: "{count} / {max} options",
+			closingDate: "Closing date and time",
+			closingHint: "Use your device's time zone. Voting closes automatically.",
+			cancel: "Cancel",
+			saveChanges: "Save changes",
+			publish: "Publish poll",
+			errors: {
+				question: "Enter a question of up to 240 characters.",
+				description: "Keep the description to 1,000 characters or fewer.",
+				options: "Enter 2 to 10 different options, each up to 100 characters.",
+				closing: "Choose a valid closing date and time in the future.",
+				fallback: "Check the poll details and try again."
+			}
 		}
 	},
 	fr: {
@@ -1530,21 +1935,18 @@ export const messages = {
 				emailNotVerified: "Non vérifiée",
 				changeEmail: "Modifier l'adresse e-mail",
 				continueButton: "Continuer",
-
 				passwordTitle: "Mot de passe",
 				passwordDescription: "Choisissez un mot de passe sécurisé que vous n'utilisez pas ailleurs.",
 				passwordSet: "Mot de passe défini",
 				noPasswordSet: "Aucun mot de passe défini",
 				changePassword: "Modifier le mot de passe",
 				addPassword: "Ajouter un mot de passe",
-
 				twoFactorTitle: "Authentification à deux facteurs",
 				twoFactorDescription: "Ajoutez une deuxième étape de vérification lors de la connexion.",
 				disabled: "Désactivée",
 				enabled: "Activer",
 				enable2FA: "Activer la 2FA",
 				disable2FA: "Désactiver la 2FA",
-
 				connectedAccounts: "Comptes connectés",
 				connectedAccountsDescription: "Utilisez votre compte Google comme autre moyen de connexion.",
 				google: "Google",
@@ -1861,6 +2263,414 @@ export const messages = {
 			keepEditing: "Continuer la saisie",
 			discard: "Effacer les informations",
 			footer: "SyndiLink · Gestion d'immeubles résidentiels"
+		},
+		members: {
+			members: "Membres",
+			title: "Membres",
+			intro: "Consultez les membres et gérez les accès à votre immeuble.",
+			stats: {
+				owner: "Propriétaire",
+				syndic: "Syndic",
+				residents: "Résidents"
+			},
+			tabs: {
+				members: "Membres",
+				requests: "Demandes d'adhésion",
+				invitations: "Invitations",
+				ariaLabel: "Vues des membres"
+			},
+			searchPlaceholder: "Rechercher par nom ou nom d'utilisateur",
+			filters: {
+				allRoles: "Tous les rôles",
+				owner: "Propriétaire",
+				syndic: "Syndic",
+				resident: "Résident"
+			},
+			table: {
+				member: "Membre",
+				role: "Rôle",
+				apartments: "Appartement(s)",
+				joined: "Date d'adhésion",
+				actions: "Actions",
+				noResults: "Aucun membre ne correspond à votre recherche."
+			},
+			badges: {
+				you: "Vous",
+				active: "Actif"
+			},
+			menu: {
+				viewDetails: "Voir les détails",
+				manageApartments: "Gérer les appartements",
+				replaceSyndic: "Remplacer le syndic",
+				transferOwner: "Transférer le rôle de propriétaire",
+				removeResident: "Supprimer le résident"
+			},
+			details: {
+				title: "Détails du membre",
+				close: "Fermer les détails",
+				membership: "Adhésion",
+				status: "Statut",
+				joined: "Date d'adhésion",
+				building: "Immeuble",
+				buildingCode: "Code de l'immeuble",
+				assignedApartments: "Appartements attribués",
+				apartmentsHint: "Appartements associés à cette adhésion.",
+				apartment: "Appartement",
+				groundFloor: "Rez-de-chaussée",
+				manageApartments: "Gérer les appartements",
+				roleAccess: "Rôle et accès",
+				accessDescription: "Peut consulter les informations de l'immeuble et participer à la vie de la communauté. Les actions administratives sont réservées aux propriétaires et aux syndics.",
+				replaceSyndic: "Remplacer le syndic",
+				transferOwner: "Transférer le rôle de propriétaire",
+				removeResident: "Supprimer le résident"
+			},
+			transfer: {
+				title: "Transférer le rôle de propriétaire",
+				description: "Envoyer une demande de transfert au résident sélectionné.",
+				currentHolder: "Titulaire actuel du rôle",
+				newHolder: "Nouveau titulaire du rôle",
+				ownerToResident: "Propriétaire → Résident",
+				residentToOwner: "Résident → Propriétaire",
+				acceptanceNotice: "doit accepter cette demande avant tout changement de rôle. Après acceptation, cette personne deviendra propriétaire et vous deviendrez résident.",
+				leaveBuilding: "Quitter l'immeuble après le transfert de mon rôle",
+				leaveHint: "Vous ne quitterez l'immeuble qu'après l'acceptation du transfert.",
+				cancel: "Annuler",
+				sendRequest: "Envoyer la demande de transfert"
+			},
+			requests: {
+				title: "Demandes en attente",
+				description: "Les membres approuvés rejoignent l'immeuble en tant que résidents.",
+				applicant: "Demandeur",
+				requestedApartments: "Appartement(s) demandé(s)",
+				requested: "Date de la demande",
+				actions: "Actions",
+				approve: "Approuver",
+				reject: "Refuser",
+				empty: "Aucune demande en attente."
+			},
+			invitations: {
+				title: "Invitez vos voisins",
+				description: "Partagez ce lien ou ce code QR afin que les résidents puissent demander à rejoindre votre immeuble.",
+				linkLabel: "Lien d'invitation de l'immeuble",
+				copyLink: "Copier le lien",
+				copied: "Copié !",
+				reviewNotice: "Les demandes d'adhésion sont examinées par le propriétaire ou le syndic.",
+				scan: "Scanner pour demander l'accès",
+				downloadQr: "Télécharger le code QR"
+			},
+			acceptanceNotice: "doit accepter cette demande avant tout changement de rôle. Après son acceptation, il deviendra propriétaire et vous deviendrez résident."
+		},
+		managerOverview: {
+			title: "Paiements des appartements",
+			description: "Sélectionnez un appartement pour consulter son historique complet, ou un mois pour afficher les détails.",
+			metrics: {
+				monthlyContribution: "Contribution mensuelle",
+				lastUpdated: "Dernière mise à jour le {date}",
+				noChange: "Aucune modification enregistrée pour le moment",
+				totalDue: "Total dû",
+				billedThrough: "{year} · facturé jusqu'au mois prévisionnel",
+				collectedAmount: "Montant encaissé",
+				allocatedToBilledMonths: "{year} · affecté aux mois facturés",
+				outstandingBalance: "Solde impayé",
+				futureMonthsExcluded: "{year} · mois futurs exclus",
+				advancePayments: "Paiements anticipés",
+				allocatedToFutureYears: "Affectés à toutes les années futures"
+			},
+			searchLabel: "Rechercher un appartement ou un étage",
+			searchPlaceholder: "Rechercher un appartement ou un étage",
+			filterLabel: "Filtrer les soldes sur toutes les années",
+			filters: {
+				all: "Tous les appartements",
+				outstanding: "Avec un solde impayé",
+				settled: "Entièrement réglé",
+				advance: "Avec des paiements anticipés"
+			},
+			tableLabel: "Tableau annuel des paiements des appartements",
+			apartment: "Appartement",
+			noResults: "Aucun appartement correspondant. Essayez une autre recherche ou un autre filtre.",
+			monthAriaLabel: "{apartment}, {month} : {status}. {paid} sur {fee} payés.",
+			statuses: {
+				paid: "Payé",
+				partial: "Partiellement payé",
+				unpaid: "Impayé",
+				upcoming: "À venir",
+				noContribution: "Aucune contribution due"
+			}
+		},
+		monthlyPayments: {
+			title: "Paiements mensuels",
+			description: "Suivez les contributions, les soldes et l'historique des paiements par appartement.",
+			previewAs: "Aperçu en tant que",
+			roles: {
+				manager: "Gestionnaire",
+				resident: "Résident"
+			},
+			sectionsLabel: "Rubriques des paiements",
+			tabs: {
+				overview: "Vue d'ensemble",
+				transactions: "Transactions",
+				settings: "Paramètres"
+			},
+			apartment: "Appartement",
+			recordPayment: "Enregistrer un paiement",
+			notConfigured: {
+				title: "Les contributions mensuelles ne sont pas configurées",
+				manager: "Configurez les contributions mensuelles avant d'enregistrer des paiements.",
+				resident: "Le propriétaire ou le syndic doit d'abord configurer les contributions mensuelles de votre immeuble.",
+				action: "Configurer les contributions mensuelles"
+			},
+			preview: {
+				note: "Aperçu interactif · situation au {date}. Les modifications sont perdues au rechargement de la page. Aucun paiement réel n'est traité. Les paiements peuvent être affectés à des mois jusqu'en décembre 2036 inclus.",
+				reset: "Réinitialiser l'aperçu :",
+				setup: "Tester la configuration des contributions",
+				sample: "Charger un exemple d'historique"
+			},
+			dialog: {
+				historyTitle: "{apartment} — Historique complet des paiements",
+				monthTitle: "{apartment} — {month}",
+				paymentTitle: "Paiement {id}"
+			},
+			details: {
+				monthlyContribution: "Contribution mensuelle",
+				paid: "Montant payé",
+				remaining: "Reste à payer",
+				monthTransactions: "Transactions couvrant ce mois",
+				noMonthPayments: "Aucun paiement n'a été affecté à ce mois.",
+				received: "Montant reçu",
+				paymentDate: "Date du paiement",
+				reversedOn: "Annulé le {date}",
+				reversedNote: "Ces affectations ne sont plus prises en compte dans le solde de l'appartement.",
+				originalAllocation: "Affectation enregistrée à l'origine",
+				coveredMonths: "Mois couverts",
+				apartmentHistory: "Historique de l'appartement"
+			},
+			reversal: {
+				title: "Annuler le paiement",
+				description: "Annulez le paiement {id} de l'appartement {apartment} ({amount}). Le reçu reste dans l'historique, mais ses affectations ne comptent plus dans le solde.",
+				reason: "Motif de l'annulation",
+				cancel: "Retour",
+				confirm: "Confirmer l'annulation"
+			},
+			notices: {
+				settingsUpdated: "Les paramètres des contributions ont été mis à jour.",
+				configured: "Les contributions mensuelles sont configurées. Vous pouvez maintenant enregistrer des paiements.",
+				recorded: "Le paiement {id} a été enregistré.",
+				reversed: "Le paiement {id} a été annulé."
+			}
+		},
+		recordForm: {
+			apartment: "Appartement",
+			amount: "Montant",
+			amountReceived: "Montant reçu (MAD)",
+			paymentDate: "Date du paiement",
+			startFrom: "Affecter le paiement à partir de",
+			startingPoint: "Début de l'affectation",
+			oldestUnpaid: "Mois impayé le plus ancien",
+			chooseStart: "Choisir un mois de départ",
+			startingMonth: "Mois de départ",
+			summary: "Récapitulatif du paiement",
+			coveredMonths: "Mois couverts",
+			totalAllocated: "Total affecté : {amount}",
+			emptyAllocation: "Saisissez un montant pour voir les mois qu'il couvre.",
+			unallocated: "Impossible d'affecter {amount} aux mois sélectionnés.",
+			back: "Retour",
+			cancel: "Annuler",
+			review: "Vérifier le paiement",
+			confirm: "Confirmer le paiement"
+		},
+		residentOverview: {
+			title: "{apartment} — Historique mensuel",
+			description: "Consultez les contributions mensuelles et les montants déjà réglés.",
+			viewAllYears: "Voir toutes les années",
+			monthDetails: "{month} : {status}. {paid} réglés sur {due}.",
+			metrics: {
+				monthlyContribution: "Contribution mensuelle",
+				lastUpdated: "Dernière mise à jour le {date}",
+				noChange: "Aucune modification enregistrée pour le moment",
+				allYearsOutstanding: "Solde impayé toutes années confondues",
+				openYearlySummary: "Ouvrir le récapitulatif annuel complet",
+				expected: "Contributions prévues en {year}",
+				expectedHint: "Contributions pour l'année entière",
+				allocated: "Montant affecté en {year}",
+				allocatedHint: "Inclut les paiements anticipés",
+				outstanding: "Solde impayé en {year}",
+				outstandingHint: "Mois futurs exclus"
+			}
+		},
+		contributionSettings: {
+			title: "Paramètres des contributions",
+			setupTitle: "Configurer les contributions mensuelles",
+			description: "Le nouveau montant s'applique à partir du mois prochain, y compris aux mois déjà payés à l'avance. Les contributions du mois en cours et des mois précédents restent inchangées.",
+			setupDescription: "Aucune contribution ne sera générée avant la confirmation de la configuration.",
+			monthlyContribution: "Contribution mensuelle (MAD)",
+			startMonth: "Mois de début des contributions",
+			startLocked: "Le mois de début ne peut pas être modifié, car des paiements ont déjà été enregistrés.",
+			reviewChanges: "Vérifier les modifications",
+			reviewSetup: "Vérifier la configuration",
+			confirmChangeTitle: "Confirmer la modification de la contribution",
+			confirmSetupTitle: "Confirmer la configuration des contributions",
+			newContribution: "Nouvelle contribution mensuelle",
+			effectiveMonth: "Mois d'entrée en vigueur",
+			prepaidNotice: "Tout excédent payé à l'avance est réaffecté aux mois impayés admissibles. Les montants des paiements d'origine restent inchangés.",
+			prepaidError: "Avec ce montant, une partie des avances ne pourrait pas être affectée sur la période couverte par l'aperçu. Essayez un montant plus élevé.",
+			cancel: "Annuler",
+			confirmChanges: "Confirmer les modifications",
+			confirmSetup: "Confirmer la configuration"
+		},
+		transactions: {
+			title: "Historique des paiements",
+			description: "Les reçus restent dans l'historique, y compris ceux des paiements annulés.",
+			apartmentFilter: "Filtrer les transactions par appartement",
+			allApartments: "Tous les appartements",
+			statusFilter: "Filtrer les transactions par statut",
+			filters: {
+				all: "Toutes les transactions",
+				active: "Non annulées",
+				reversed: "Annulées"
+			},
+			statuses: {
+				recorded: "Enregistré",
+				reversed: "Annulé"
+			},
+			coveredMonths: {
+				zero: "Aucun mois couvert",
+				one: "{count} mois couvert",
+				other: "{count} mois couverts"
+			},
+			details: "Détails",
+			reverse: "Annuler le paiement",
+			noResults: "Aucune transaction ne correspond à ces filtres."
+		},
+		paymentsUi: {
+			paymentYear: "Année de paiement",
+			closeDialog: "Fermer la fenêtre",
+			notBilled: "Non facturé",
+			fullyCovered: "Entièrement réglé",
+			remaining: "{amount} restant à payer"
+		},
+		paymentsData: {
+			groundFloor: "Rez-de-chaussée",
+			floor: "Étage {number}"
+		},
+		paymentHistory: {
+			title: "Récapitulatif des paiements toutes années confondues",
+			description: "Sélectionnez une année pour consulter son historique mensuel. Les mois à venir non réglés ne sont pas comptabilisés dans le solde impayé.",
+			tableLabel: "Récapitulatif annuel des paiements",
+			columns: {
+				year: "Année",
+				expected: "Montant prévu",
+				allocated: "Montant affecté",
+				outstanding: "Solde impayé"
+			},
+			monthlyContribution: "Contribution mensuelle",
+			allYearsOutstanding: "Solde impayé toutes années confondues"
+		},
+		pollCard: {
+			active: "En cours",
+			closed: "Clôturé",
+			managePoll: "Gérer le sondage : {question}",
+			closePoll: "Clôturer le sondage",
+			deletePoll: "Supprimer le sondage",
+			votingOptions: "Options de vote : {question}",
+			yourVote: "Votre vote",
+			voteCountOne: "{count} voix",
+			voteCountOther: "{count} voix",
+			membersVoted: "Membres ayant voté : {total} sur {members}",
+			participation: "{percent} de participation",
+			chooseForManager: "Choisissez une option pour voter.",
+			chooseForMember: "Choisissez une option. Les résultats s'afficheront après votre vote.",
+			submitVote: "Valider le vote",
+			voteIncluded: "Votre vote est pris en compte dans les résultats.",
+			votingEnded: "Le vote est terminé. Les résultats sont définitifs.",
+			cancelVote: "Annuler le vote",
+			created: "Créé le",
+			closes: "Clôture le",
+			closedOn: "Clôturé le",
+			roles: {
+				owner: "Propriétaire"
+			}
+		},
+		polls: {
+			title: "Sondages",
+			description: "Donnez votre avis et participez aux décisions de votre immeuble.",
+			previewAs: "Aperçu en tant que",
+			createPoll: "Créer un sondage",
+			activePolls: "Sondages en cours",
+			closedPolls: "Sondages clôturés",
+			myVotes: "Mes votes",
+			filterPolls: "Filtrer les sondages",
+			filters: {
+				all: "Tous les sondages",
+				active: "En cours",
+				closed: "Clôturés"
+			},
+			pollCountOne: "{count} sondage",
+			pollCountOther: "{count} sondages",
+			buildingPolls: "Sondages de l'immeuble",
+			empty: {
+				all: "Aucun sondage pour le moment",
+				active: "Aucun sondage en cours",
+				closed: "Aucun sondage clôturé",
+				managerHint: "Créez un sondage pour recueillir l'avis des résidents sur une décision concernant l'immeuble.",
+				memberHint: "Les nouveaux sondages publiés par les responsables de l'immeuble s'afficheront ici."
+			},
+			viewAllPolls: "Voir tous les sondages",
+			roles: {
+				owner: "Propriétaire",
+				syndic: "Syndic",
+				resident: "Résident"
+			},
+			notices: {
+				voteCancelled: "Votre vote a été annulé dans cet aperçu.",
+				voteAdded: "Votre vote a été enregistré dans cet aperçu.",
+				voteUpdated: "Votre vote a été modifié dans cet aperçu.",
+				pollPublished: "Le sondage a été publié dans cet aperçu.",
+				pollClosed: "Le sondage est clôturé. Les membres peuvent consulter les résultats définitifs.",
+				pollDeleted: "Le sondage a été supprimé de cet aperçu."
+			},
+			errors: {
+				voteClosed: "Ce sondage est clôturé. Il n'est plus possible de modifier les votes.",
+				invalidOption: "Choisissez l'une des options proposées.",
+				noVoteToCancel: "Vous n'avez pas voté dans ce sondage. Il n'y a donc aucun vote à annuler.",
+				manageDenied: "Seuls le propriétaire et le syndic peuvent gérer les sondages.",
+				closingDateInPast: "Choisissez une date et une heure de clôture à venir.",
+				alreadyClosed: "Ce sondage est déjà clôturé.",
+				deleteWithVotes: "Seuls les sondages n'ayant jamais reçu de vote peuvent être supprimés."
+			},
+			dialog: {
+				closeTitle: "Clôturer ce sondage ?",
+				deleteTitle: "Supprimer ce sondage ?",
+				closeDescription: "Le vote prendra fin immédiatement. Les votes enregistrés seront conservés et tous les membres pourront consulter les résultats définitifs.",
+				deleteDescription: "Ce sondage n'a reçu aucun vote. Il sera supprimé de cet aperçu.",
+				cancel: "Annuler",
+				closePoll: "Clôturer le sondage",
+				deletePoll: "Supprimer le sondage",
+				closeDialog: "Fermer la boîte de dialogue"
+			}
+		},
+		pollForm: {
+			question: "Question (obligatoire)",
+			questionPlaceholder: "Sur quoi souhaitez-vous consulter les résidents ?",
+			description: "Description (facultative)",
+			descriptionPlaceholder: "Donnez un peu de contexte à vos voisins.",
+			votingOptions: "Options de vote",
+			optionsHint: "Ajoutez 2 à 10 options différentes, de 100 caractères maximum chacune.",
+			optionLabel: "Option {number}",
+			removeOption: "Supprimer l'option {number}",
+			addOption: "Ajouter une option",
+			optionCount: "{count} / {max} options",
+			closingDate: "Date et heure de clôture",
+			closingHint: "Utilisez le fuseau horaire de votre appareil. Le vote se clôture automatiquement.",
+			cancel: "Annuler",
+			saveChanges: "Enregistrer les modifications",
+			publish: "Publier le sondage",
+			errors: {
+				question: "Saisissez une question de 240 caractères maximum.",
+				description: "La description ne doit pas dépasser 1 000 caractères.",
+				options: "Saisissez 2 à 10 options différentes, de 100 caractères maximum chacune.",
+				closing: "Choisissez une date et une heure de clôture valides et à venir.",
+				fallback: "Vérifiez les informations du sondage, puis réessayez."
+			}
 		}
 	},
 	ar: {
@@ -2457,21 +3267,18 @@ export const messages = {
 				emailNotVerified: "غير مؤكّد",
 				changeEmail: "تغيير البريد الإلكتروني",
 				continueButton: "متابعة",
-
 				passwordTitle: "كلمة المرور",
 				passwordDescription: "اختر كلمة مرور قوية لا تستخدمها في أي مكان آخر.",
 				passwordSet: "تم تعيين كلمة المرور",
 				noPasswordSet: "لم يتم تعيين كلمة مرور",
 				changePassword: "تغيير كلمة المرور",
 				addPassword: "إضافة كلمة مرور",
-
 				twoFactorTitle: "المصادقة الثنائية",
 				twoFactorDescription: "أضف خطوة تحقق ثانية عند تسجيل الدخول.",
 				disabled: "غير مفعّلة",
 				enabled: "تفعيل",
 				enable2FA: "تفعيل المصادقة الثنائية",
 				disable2FA: "تعطيل المصادقة الثنائية",
-
 				connectedAccounts: "الحسابات المرتبطة",
 				connectedAccountsDescription: "استخدم حساب Google كطريقة أخرى لتسجيل الدخول.",
 				google: "Google",
@@ -2800,6 +3607,417 @@ export const messages = {
 			keepEditing: "متابعة التعديل",
 			discard: "مسح المعلومات",
 			footer: "SyndiLink · إدارة المباني السكنية"
+		},
+		members: {
+			members: "الأعضاء",
+			title: "الأعضاء",
+			intro: "اطّلع على أعضاء المبنى وقم بإدارة صلاحيات الوصول.",
+			stats: {
+				owner: "المالك",
+				syndic: "السانديك",
+				residents: "السكان"
+			},
+			tabs: {
+				members: "الأعضاء",
+				requests: "طلبات الانضمام",
+				invitations: "الدعوات",
+				ariaLabel: "عرض الأعضاء"
+			},
+			searchPlaceholder: "البحث بالاسم أو اسم المستخدم",
+			filters: {
+				allRoles: "جميع الأدوار",
+				owner: "المالك",
+				syndic: "السانديك",
+				resident: "ساكن"
+			},
+			table: {
+				member: "العضو",
+				role: "الدور",
+				apartments: "الشقق",
+				joined: "تاريخ الانضمام",
+				actions: "الإجراءات",
+				noResults: "لا يوجد أي عضو يطابق بحثك."
+			},
+			badges: {
+				you: "أنت",
+				active: "نشط"
+			},
+			menu: {
+				viewDetails: "عرض التفاصيل",
+				manageApartments: "إدارة الشقق",
+				replaceSyndic: "استبدال السانديك",
+				transferOwner: "نقل دور المالك",
+				removeResident: "إزالة الساكن"
+			},
+			details: {
+				title: "تفاصيل العضو",
+				close: "إغلاق التفاصيل",
+				membership: "العضوية",
+				status: "الحالة",
+				joined: "تاريخ الانضمام",
+				building: "المبنى",
+				buildingCode: "رمز المبنى",
+				assignedApartments: "الشقق المخصصة",
+				apartmentsHint: "الشقق المرتبطة بهذه العضوية.",
+				apartment: "الشقة",
+				groundFloor: "الطابق الأرضي",
+				manageApartments: "إدارة الشقق",
+				roleAccess: "الدور والصلاحيات",
+				accessDescription: "يمكنه الاطلاع على معلومات المبنى والمشاركة في أنشطة المجتمع. تقتصر الإجراءات الإدارية على المالك والسانديك.",
+				replaceSyndic: "استبدال السانديك",
+				transferOwner: "نقل دور المالك",
+				removeResident: "إزالة الساكن"
+			},
+			transfer: {
+				title: "نقل دور المالك",
+				description: "إرسال طلب نقل الملكية إلى الساكن المحدد.",
+				currentHolder: "صاحب الدور الحالي",
+				newHolder: "صاحب الدور الجديد",
+				ownerToResident: "مالك ← ساكن",
+				residentToOwner: "ساكن ← مالك",
+				acceptanceNotice: "يجب عليه قبول هذا الطلب قبل تغيير الأدوار. بعد الموافقة، سيصبح هو المالك وستصبح أنت ساكناً.",
+				leaveBuilding: "مغادرة المبنى بعد نقل دوري",
+				leaveHint: "لن تغادر المبنى إلا بعد قبول طلب النقل.",
+				cancel: "إلغاء",
+				sendRequest: "إرسال طلب النقل"
+			},
+			requests: {
+				title: "الطلبات المعلقة",
+				description: "ينضم الأعضاء الذين تتم الموافقة عليهم بصفتهم سكاناً.",
+				applicant: "مقدم الطلب",
+				requestedApartments: "الشقق المطلوبة",
+				requested: "تاريخ الطلب",
+				actions: "الإجراءات",
+				approve: "قبول",
+				reject: "رفض",
+				empty: "لا توجد طلبات معلقة."
+			},
+			invitations: {
+				title: "ادعُ جيرانك",
+				description: "شارك هذا الرابط أو رمز QR حتى يتمكن السكان من طلب الانضمام إلى المبنى.",
+				linkLabel: "رابط دعوة المبنى",
+				copyLink: "نسخ الرابط",
+				copied: "تم النسخ!",
+				reviewNotice: "تتم مراجعة طلبات الانضمام من طرف المالك أو السانديك.",
+				scan: "امسح الرمز لطلب الوصول",
+				downloadQr: "تحميل رمز QR"
+			},
+			acceptanceNotice: "يجب أن يوافق على هذا الطلب قبل تغيير أي دور. بعد الموافقة، سيصبح مالك المبنى وستصبح أنت ساكنًا."
+		},
+		managerOverview: {
+			title: "مدفوعات الشقق",
+			description: "اختر شقة للاطلاع على سجل مدفوعاتها الكامل، أو اختر شهراً لعرض التفاصيل.",
+			metrics: {
+				monthlyContribution: "المساهمة الشهرية",
+				lastUpdated: "آخر تحديث بتاريخ {date}",
+				noChange: "لم يتم تسجيل أي تغيير حتى الآن",
+				totalDue: "إجمالي المستحقات",
+				billedThrough: "{year} · الفواتير حتى الشهر المتوقع",
+				collectedAmount: "المبلغ المحصل",
+				allocatedToBilledMonths: "{year} · المبالغ المخصصة للأشهر المفوترة",
+				outstandingBalance: "الرصيد غير المؤدى",
+				futureMonthsExcluded: "{year} · الأشهر المستقبلية غير مشمولة",
+				advancePayments: "الدفعات المسبقة",
+				allocatedToFutureYears: "مخصصة لجميع السنوات القادمة"
+			},
+			searchLabel: "البحث عن شقة أو طابق",
+			searchPlaceholder: "البحث عن شقة أو طابق",
+			filterLabel: "تصفية الأرصدة حسب جميع السنوات",
+			filters: {
+				all: "جميع الشقق",
+				outstanding: "تتوفر على رصيد غير مؤدى",
+				settled: "مؤداة بالكامل",
+				advance: "تتوفر على دفعات مسبقة"
+			},
+			tableLabel: "جدول المدفوعات السنوية للشقق",
+			apartment: "الشقة",
+			noResults: "لم يتم العثور على شقق مطابقة. حاول تغيير البحث أو عامل التصفية.",
+			monthAriaLabel: "{apartment}، {month}: {status}. تم أداء {paid} من أصل {fee}.",
+			statuses: {
+				paid: "مؤدى",
+				partial: "مؤدى جزئياً",
+				unpaid: "غير مؤدى",
+				upcoming: "قادم",
+				noContribution: "لا توجد مساهمة مستحقة"
+			}
+		},
+		monthlyPayments: {
+			title: "المدفوعات الشهرية",
+			description: "تابع مساهمات الشقق وأرصدتها وسجلات مدفوعاتها.",
+			previewAs: "المعاينة بصفة",
+			roles: {
+				manager: "المسيّر",
+				resident: "الساكن"
+			},
+			sectionsLabel: "أقسام المدفوعات",
+			tabs: {
+				overview: "نظرة عامة",
+				transactions: "المعاملات",
+				settings: "الإعدادات"
+			},
+			apartment: "الشقة",
+			recordPayment: "تسجيل دفعة",
+			notConfigured: {
+				title: "لم يتم إعداد المساهمات الشهرية",
+				manager: "أعدّ المساهمات الشهرية قبل تسجيل المدفوعات.",
+				resident: "يجب على المالك أو وكيل اتحاد الملاّك إعداد المساهمات الشهرية للمبنى أولاً.",
+				action: "إعداد المساهمات الشهرية"
+			},
+			preview: {
+				note: "معاينة تفاعلية · الوضع بتاريخ {date}. تُفقد التغييرات عند إعادة تحميل الصفحة. لا تتم معالجة أي مدفوعات فعلية. يمكن تخصيص الدفعات للأشهر حتى ديسمبر 2036 ضمناً.",
+				reset: "إعادة ضبط المعاينة:",
+				setup: "تجربة إعداد المساهمات",
+				sample: "تحميل نموذج لسجل المدفوعات"
+			},
+			dialog: {
+				historyTitle: "سجل المدفوعات الكامل للشقة {apartment}",
+				monthTitle: "الشقة {apartment} — {month}",
+				paymentTitle: "الدفعة {id}"
+			},
+			details: {
+				monthlyContribution: "المساهمة الشهرية",
+				paid: "المبلغ المؤدى",
+				remaining: "المبلغ المتبقي",
+				monthTransactions: "المعاملات التي تغطي هذا الشهر",
+				noMonthPayments: "لم تُخصَّص أي دفعات لهذا الشهر.",
+				received: "المبلغ المستلم",
+				paymentDate: "تاريخ الدفع",
+				reversedOn: "أُلغيت بتاريخ {date}",
+				reversedNote: "لم تعد هذه التخصيصات تُحتسب ضمن رصيد الشقة.",
+				originalAllocation: "التخصيص الأصلي المسجّل",
+				coveredMonths: "الأشهر المشمولة",
+				apartmentHistory: "سجل مدفوعات الشقة"
+			},
+			reversal: {
+				title: "إلغاء الدفعة",
+				description: "سيؤدي إلغاء الدفعة {id} للشقة {apartment} ({amount}) إلى استبعاد تخصيصاتها من الرصيد، مع الاحتفاظ بالإيصال في السجل.",
+				reason: "سبب الإلغاء",
+				cancel: "رجوع",
+				confirm: "تأكيد الإلغاء"
+			},
+			notices: {
+				settingsUpdated: "تم تحديث إعدادات المساهمات.",
+				configured: "تم إعداد المساهمات الشهرية. يمكنك الآن تسجيل المدفوعات.",
+				recorded: "تم تسجيل الدفعة {id}.",
+				reversed: "تم إلغاء الدفعة {id}."
+			}
+		},
+		recordForm: {
+			apartment: "الشقة",
+			amount: "المبلغ",
+			amountReceived: "المبلغ المستلم (بالدرهم المغربي)",
+			paymentDate: "تاريخ الدفع",
+			startFrom: "تخصيص الدفعة ابتداءً من",
+			startingPoint: "بداية التخصيص",
+			oldestUnpaid: "أقدم شهر غير مؤدى",
+			chooseStart: "اختيار شهر البداية",
+			startingMonth: "شهر البداية",
+			summary: "ملخص الدفعة",
+			coveredMonths: "الأشهر المشمولة",
+			totalAllocated: "إجمالي المبلغ المخصّص: {amount}",
+			emptyAllocation: "أدخل مبلغاً لعرض الأشهر التي يغطيها.",
+			unallocated: "لا يمكن تخصيص مبلغ {amount} ضمن الأشهر المحددة.",
+			back: "رجوع",
+			cancel: "إلغاء",
+			review: "مراجعة الدفعة",
+			confirm: "تأكيد الدفعة"
+		},
+		residentOverview: {
+			title: "السجل الشهري للشقة {apartment}",
+			description: "اطّلع على المساهمات الشهرية والمبالغ التي تم أداؤها.",
+			viewAllYears: "عرض جميع السنوات",
+			monthDetails: "{month}، {status}. تم أداء {paid} من أصل {due}.",
+			metrics: {
+				monthlyContribution: "المساهمة الشهرية",
+				lastUpdated: "آخر تحديث بتاريخ {date}",
+				noChange: "لم يتم تسجيل أي تغيير حتى الآن",
+				allYearsOutstanding: "الرصيد غير المؤدى لجميع السنوات",
+				openYearlySummary: "عرض الملخص السنوي الكامل",
+				expected: "المساهمات المتوقعة لسنة {year}",
+				expectedHint: "مساهمات السنة كاملة",
+				allocated: "المبالغ المخصّصة لسنة {year}",
+				allocatedHint: "تشمل الدفعات المسبقة",
+				outstanding: "الرصيد غير المؤدى لسنة {year}",
+				outstandingHint: "لا يشمل الأشهر المقبلة"
+			}
+		},
+		contributionSettings: {
+			title: "إعدادات المساهمات",
+			setupTitle: "إعداد المساهمات الشهرية",
+			description: "يسري المبلغ الجديد ابتداءً من الشهر المقبل، بما في ذلك الأشهر المؤداة مسبقاً. وتبقى مساهمات الشهر الحالي والأشهر السابقة دون تغيير.",
+			setupDescription: "لن تُحتسب أي مساهمات قبل تأكيد الإعداد.",
+			monthlyContribution: "المساهمة الشهرية (بالدرهم المغربي)",
+			startMonth: "شهر بدء المساهمات",
+			startLocked: "لا يمكن تغيير شهر البداية لأن هناك دفعات مسجّلة بالفعل.",
+			reviewChanges: "مراجعة التغييرات",
+			reviewSetup: "مراجعة الإعداد",
+			confirmChangeTitle: "تأكيد تعديل المساهمة",
+			confirmSetupTitle: "تأكيد إعداد المساهمات",
+			newContribution: "المساهمة الشهرية الجديدة",
+			effectiveMonth: "شهر بدء سريان المبلغ",
+			prepaidNotice: "يُعاد تخصيص أي مبلغ زائد من الدفعات المسبقة للأشهر غير المؤداة التي يمكن تغطيتها. وتبقى مبالغ الدفعات الأصلية دون تغيير.",
+			prepaidError: "سيبقى جزء من الدفعات المسبقة غير مخصّص خلال فترة المعاينة بهذا المبلغ. جرّب مبلغاً أعلى.",
+			cancel: "إلغاء",
+			confirmChanges: "تأكيد التغييرات",
+			confirmSetup: "تأكيد الإعداد"
+		},
+		transactions: {
+			title: "سجل المدفوعات",
+			description: "تظل الإيصالات محفوظة في السجل، بما فيها إيصالات الدفعات الملغاة.",
+			apartmentFilter: "تصفية المعاملات حسب الشقة",
+			allApartments: "جميع الشقق",
+			statusFilter: "تصفية المعاملات حسب الحالة",
+			filters: {
+				all: "جميع المعاملات",
+				active: "غير الملغاة",
+				reversed: "الملغاة"
+			},
+			statuses: {
+				recorded: "مسجّلة",
+				reversed: "ملغاة"
+			},
+			coveredMonths: {
+				zero: "لا تغطي الدفعة أي شهر",
+				one: "تغطي الدفعة شهراً واحداً",
+				two: "تغطي الدفعة شهرين",
+				few: "تغطي الدفعة {count} أشهر",
+				many: "تغطي الدفعة {count} شهراً",
+				other: "تغطي الدفعة {count} شهر"
+			},
+			details: "التفاصيل",
+			reverse: "إلغاء الدفعة",
+			noResults: "لا توجد معاملات تطابق عوامل التصفية المحددة."
+		},
+		paymentsUi: {
+			paymentYear: "سنة الدفع",
+			closeDialog: "إغلاق النافذة",
+			notBilled: "لم تُصدر فاتورة",
+			fullyCovered: "مؤدى بالكامل",
+			remaining: "المبلغ المتبقي: {amount}"
+		},
+		paymentsData: {
+			groundFloor: "الطابق الأرضي",
+			floor: "الطابق {number}"
+		},
+		paymentHistory: {
+			title: "ملخص المدفوعات لجميع السنوات",
+			description: "اختر سنة للاطلاع على سجلها الشهري. لا تُحتسب الأشهر المقبلة غير المؤداة ضمن الرصيد المستحق.",
+			tableLabel: "ملخص المدفوعات السنوية",
+			columns: {
+				year: "السنة",
+				expected: "المبلغ المتوقع",
+				allocated: "المبلغ المخصّص",
+				outstanding: "الرصيد غير المؤدى"
+			},
+			monthlyContribution: "المساهمة الشهرية",
+			allYearsOutstanding: "الرصيد غير المؤدى لجميع السنوات"
+		},
+		pollCard: {
+			active: "جارٍ",
+			closed: "مغلق",
+			managePoll: "إدارة الاستطلاع: {question}",
+			closePoll: "إغلاق الاستطلاع",
+			deletePoll: "حذف الاستطلاع",
+			votingOptions: "خيارات التصويت: {question}",
+			yourVote: "صوتك",
+			voteCountOne: "{count} صوت",
+			voteCountOther: "عدد الأصوات: {count}",
+			membersVoted: "عدد الأعضاء الذين صوّتوا: {total} من {members}",
+			participation: "نسبة المشاركة: {percent}",
+			chooseForManager: "اختر خيارًا واحدًا للإدلاء بصوتك.",
+			chooseForMember: "اختر خيارًا واحدًا. ستظهر النتائج بعد تصويتك.",
+			submitVote: "تأكيد التصويت",
+			voteIncluded: "تم احتساب صوتك ضمن النتائج.",
+			votingEnded: "انتهى التصويت. النتائج نهائية.",
+			cancelVote: "إلغاء تصويتك",
+			created: "تاريخ الإنشاء",
+			closes: "موعد الإغلاق",
+			closedOn: "تاريخ الإغلاق",
+			roles: {
+				owner: "المالك"
+			}
+		},
+		polls: {
+			title: "الاستطلاعات",
+			description: "شارك برأيك وساهم في اتخاذ القرارات المتعلقة بمبناك.",
+			previewAs: "المعاينة بصفة",
+			createPoll: "إنشاء استطلاع",
+			activePolls: "الاستطلاعات الجارية",
+			closedPolls: "الاستطلاعات المغلقة",
+			myVotes: "أصواتي",
+			filterPolls: "تصفية الاستطلاعات",
+			filters: {
+				all: "كل الاستطلاعات",
+				active: "الجارية",
+				closed: "المغلقة"
+			},
+			pollCountOne: "عدد الاستطلاعات: {count}",
+			pollCountOther: "عدد الاستطلاعات: {count}",
+			buildingPolls: "استطلاعات المبنى",
+			empty: {
+				all: "لا توجد استطلاعات بعد",
+				active: "لا توجد استطلاعات جارية",
+				closed: "لا توجد استطلاعات مغلقة",
+				managerHint: "أنشئ استطلاعًا عندما تريد معرفة رأي السكان في قرار يخص المبنى.",
+				memberHint: "ستظهر هنا الاستطلاعات الجديدة التي تنشرها إدارة المبنى."
+			},
+			viewAllPolls: "عرض كل الاستطلاعات",
+			roles: {
+				owner: "المالك",
+				syndic: "مسؤول إدارة المبنى",
+				resident: "الساكن"
+			},
+			notices: {
+				voteCancelled: "تم إلغاء صوتك في هذه المعاينة.",
+				voteAdded: "تم تسجيل صوتك في هذه المعاينة.",
+				voteUpdated: "تم تحديث صوتك في هذه المعاينة.",
+				pollPublished: "تم نشر الاستطلاع في هذه المعاينة.",
+				pollClosed: "أُغلق الاستطلاع. يمكن للأعضاء الاطّلاع على النتائج النهائية.",
+				pollDeleted: "تم حذف الاستطلاع من هذه المعاينة."
+			},
+			errors: {
+				voteClosed: "أُغلق هذا الاستطلاع. لم يعد بإمكانك تغيير تصويتك.",
+				invalidOption: "اختر أحد الخيارات المتاحة.",
+				noVoteToCancel: "لم تصوّت في هذا الاستطلاع، لذا لا يوجد صوت لإلغائه.",
+				manageDenied: "لا يمكن إدارة الاستطلاعات إلا للمالك ومسؤول إدارة المبنى.",
+				closingDateInPast: "اختر تاريخًا ووقتًا للإغلاق لم يحلّا بعد.",
+				alreadyClosed: "هذا الاستطلاع مغلق بالفعل.",
+				deleteWithVotes: "لا يمكن حذف استطلاع سبق أن تلقّى أصواتًا."
+			},
+			dialog: {
+				closeTitle: "هل تريد إغلاق هذا الاستطلاع؟",
+				deleteTitle: "هل تريد حذف هذا الاستطلاع؟",
+				closeDescription: "سينتهي التصويت فورًا. ستُحفظ الأصوات المسجّلة، وستظهر النتائج النهائية لجميع الأعضاء.",
+				deleteDescription: "لم يتلقَّ هذا الاستطلاع أي أصوات. سيُحذف من هذه المعاينة.",
+				cancel: "إلغاء",
+				closePoll: "إغلاق الاستطلاع",
+				deletePoll: "حذف الاستطلاع",
+				closeDialog: "إغلاق مربع الحوار"
+			}
+		},
+		pollForm: {
+			question: "السؤال (إلزامي)",
+			questionPlaceholder: "ما القرار الذي تودّ أن يشارك سكان المبنى في اتخاذه؟",
+			description: "الوصف (اختياري)",
+			descriptionPlaceholder: "أضف بعض التفاصيل لتوضيح الموضوع لجيرانك.",
+			votingOptions: "خيارات التصويت",
+			optionsHint: "أضف من ٢ إلى ١٠ خيارات مختلفة، بحد أقصى ١٠٠ حرف لكل خيار.",
+			optionLabel: "الخيار {number}",
+			removeOption: "إزالة الخيار {number}",
+			addOption: "إضافة خيار",
+			optionCount: "الخيارات: {count} من {max}",
+			closingDate: "تاريخ ووقت الإغلاق",
+			closingHint: "استخدم المنطقة الزمنية لجهازك. ينتهي التصويت تلقائيًا.",
+			cancel: "إلغاء",
+			saveChanges: "حفظ التغييرات",
+			publish: "نشر الاستطلاع",
+			errors: {
+				question: "أدخل سؤالًا لا يتجاوز ٢٤٠ حرفًا.",
+				description: "يجب ألا يتجاوز الوصف ١٠٠٠ حرف.",
+				options: "أدخل من ٢ إلى ١٠ خيارات مختلفة، بحد أقصى ١٠٠ حرف لكل خيار.",
+				closing: "اختر تاريخًا ووقتًا صالحين للإغلاق في المستقبل.",
+				fallback: "تحقّق من تفاصيل الاستطلاع ثم حاول مرة أخرى."
+			}
 		}
 	}
 };
