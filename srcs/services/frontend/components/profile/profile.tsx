@@ -417,7 +417,7 @@ export default function Profile()
     													<button type="button" onClick={() => setIsChangeEmailOpen(false)} className="h-fit px-5 py-3 rounded-lg border border-[#245f51] text-sm font-semibold text-[#6B756D] hover:bg-[#F7F8F3] cursor-pointer">
     														{account.profile.cancelButtom}
     													</button>
-    													<button type="submit" className="bg-[#143b32] text-white hover:bg-[#143b32e3] cursor-pointer rounded-lg border h-fit px-5 py-3 ">
+    													<button type="submit" className="bg-[#143b32] text-white hover:bg-[#143b32e3] cursor-pointer text-sm rounded-lg border h-fit px-5 py-3 ">
     											    		{account.security.continueButton}
     													</button>
 													</div>
@@ -497,7 +497,7 @@ export default function Profile()
     															setShowNewPassword(false); setShowConfirmPassword(false); setCurrentPasswordError(""); setNewPasswordError(""); setConfirmPasswordError("");}}>
     														{account.profile.cancelButtom}
     													</button>
-    													<button type="submit" className="bg-[#143b32] text-white hover:bg-[#143b32e3] cursor-pointer rounded-lg border h-fit px-5 py-3 ">
+    													<button type="submit" className="bg-[#143b32] text-white hover:bg-[#143b32e3] text-sm cursor-pointer rounded-lg border h-fit px-5 py-3 ">
     											    		{account.profile.saveButtom}
     													</button>
 													</div>
@@ -518,7 +518,7 @@ export default function Profile()
 													onClick={() => {setIsConnectGoogleOpen(false); setIsDisconnectGoogleOpen(false)}}>
     												{account.profile.cancelButtom}
     											</button>
-    											<button type="submit" className="bg-[#143b32] text-white hover:bg-[#143b32e3] cursor-pointer rounded-lg border h-fit px-5 py-3 ">
+    											<button type="submit" className="bg-[#143b32] text-white hover:bg-[#143b32e3] cursor-pointer text-sm rounded-lg border h-fit px-5 py-3 ">
     												{account.security.confirm}
     											</button>
 											</div>
