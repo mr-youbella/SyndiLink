@@ -8,7 +8,6 @@ import {
 	DANGER,
 	FIELD,
 	FOCUS,
-	INITIAL_DATE,
 	MUTED,
 	PANEL,
 	PEOPLE,
@@ -91,19 +90,19 @@ const FILTERS = ["all", "active", "closed"] as const;
 export default function Polls({ locale, copy }: PollsProps) {
 	const t = copy.polls;
 
-	const [polls, setPolls] = useState(() => initialPolls(INITIAL_DATE));
-	const [now, setNow] = useState(INITIAL_DATE);
+	// const [polls, setPolls] = useState(() => initialPolls(INITIAL_DATE));
+	// const [now, setNow] = useState(INITIAL_DATE);
 	const [role, setRole] = useState<Role>("owner");
 	const [filter, setFilter] = useState<Filter>("all");
 	const [modal, setModal] = useState<Modal | null>(null);
 	const [notice, setNotice] = useState<NoticeKey | null>(null);
 	const [error, setError] = useState<ErrorKey | null>(null);
 
-	useEffect(() => {
-		const openedAt = Date.now();
-		setPolls(initialPolls(openedAt));
-		setNow(openedAt);
-	}, []);
+	const [polls, setPolls] = useState<Poll[]>(() => {
+		return initialPolls(Date.now());
+	});
+
+	const [now, setNow] = useState(() => Date.now());
 
 	useEffect(() => {
 		const nextClose = Math.min(
@@ -460,7 +459,6 @@ export default function Polls({ locale, copy }: PollsProps) {
 						)}
 					</section>
 				)}
-
 			</div>
 
 			{manager && modal?.kind === "create" && (

@@ -38,7 +38,6 @@ export default function PersonalSettings({ text, locale, role, memberSince }: Pr
 				labels={text}
 				onLabel="On"
 				offLabel="Off"
-				note="Changes stay in this preview and are not saved to your account."
 			/>
 		</div>
 	);

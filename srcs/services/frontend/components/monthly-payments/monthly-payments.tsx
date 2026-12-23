@@ -73,7 +73,6 @@ export default function App({ locale }: { locale: Locale }) {
 	const [year, setYear] = useState(Math.floor(CUTOFF / 12));
 	const [overlay, setOverlay] = useState<Overlay | null>(null);
 	const [notice, setNotice] = useState<Notice | null>(null);
-	const [resetKey, setResetKey] = useState(0);
 
 	const dictionary = messages[locale];
 	const t = dictionary.monthlyPayments;
@@ -159,16 +158,6 @@ export default function App({ locale }: { locale: Locale }) {
 								id: payment?.id ?? "",
 							});
 
-	function reset(withSample: boolean) {
-		setLedger(
-			withSample ? sample() : { start: CUTOFF, rates: [], payments: [] },
-		);
-		setYear(Math.floor(CUTOFF / 12));
-		setTab("overview");
-		setNotice(null);
-		setResetKey((key) => key + 1);
-		close();
-	}
 
 	return (
 		<main
@@ -315,7 +304,7 @@ export default function App({ locale }: { locale: Locale }) {
 							(configured ? (
 								manager ? (
 									<ManagerOverview
-										key={resetKey}
+										key={0}
 										locale={locale}
 										ledger={ledger}
 										year={year}
@@ -395,39 +384,6 @@ export default function App({ locale }: { locale: Locale }) {
 						)}
 					</div>
 				))}
-
-				<p
-					className={`mt-6 flex items-start gap-2 text-sm leading-6 ${MUTED}`}
-				>
-					<span className="mt-1" aria-hidden="true">
-						<Icon name="info" />
-					</span>
-					<span>
-						{interpolate(t.preview.note, {
-							date: formatDate(DATE),
-						})}
-					</span>
-				</p>
-
-				<div
-					className={`mt-3 flex flex-wrap items-center gap-3 text-sm ${MUTED}`}
-				>
-					<span>{t.preview.reset}</span>
-					<button
-						type="button"
-						className={BUTTON}
-						onClick={() => reset(false)}
-					>
-						{t.preview.setup}
-					</button>
-					<button
-						type="button"
-						className={BUTTON}
-						onClick={() => reset(true)}
-					>
-						{t.preview.sample}
-					</button>
-				</div>
 			</div>
 
 			{overlay && (

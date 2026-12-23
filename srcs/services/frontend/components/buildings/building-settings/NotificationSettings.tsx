@@ -15,11 +15,10 @@ type Props = {
 	descriptions?: Record<Key, string>;
 	onLabel: string;
 	offLabel: string;
-	note: string;
 };
 
 export default function NotificationSettings({
-	title, intro, labels, descriptions, onLabel, offLabel, note,
+	title, intro, labels, descriptions, onLabel, offLabel,
 }: Props) {
 	const id = useId();
 	const [preferences, setPreferences] = useState<Partial<Record<Key, boolean>>>({});
@@ -68,7 +67,6 @@ export default function NotificationSettings({
 					);
 				})}
 			</div>
-			<p className={`mt-4 ${muted}`}>{note}</p>
 		</section>
 	);
 }

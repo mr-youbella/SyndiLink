@@ -23,21 +23,21 @@ export const TITLE = "font-extrabold text-[#183d35]";
 export const LINK = `inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-sm font-bold text-[#183d35] underline decoration-[#8ca89a] underline-offset-4 ${FOCUS}`;
 
 export const STATUSES = {
-	Paid: [<Check size={10} />, "border-[#c4d4c9] bg-[#e8efe7] text-[#183d35]"],
+	Paid: [<Check key="item1" size={10} />, "border-[#c4d4c9] bg-[#e8efe7] text-[#183d35]"],
 	Partial: [
-		<CircleDashed size={10} />,
+		<CircleDashed key="item2" size={10} />,
 		"border-[#e2d3a3] bg-[#fff7df] text-[#705012]",
 	],
 	Unpaid: [
-		<Circle size={10} />,
+		<Circle key="item3" size={10} />,
 		"border-[#c9d0cc] bg-[#f1f3f1] text-[#46564d]",
 	],
 	Upcoming: [
-		<Clock size={10} />,
+		<Clock key="item4" size={10} />,
 		"border-dashed border-[#b6c3bb] bg-white text-[#526159]",
 	],
 	"No contribution": [
-		<MinusCircle size={10} />,
+		<MinusCircle key="item5" size={10} />,
 		"border-[#e0e7e0] bg-[#f7f8f4] text-[#526159]",
 	],
 } as const;
