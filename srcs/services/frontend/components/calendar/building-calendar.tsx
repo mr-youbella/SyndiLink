@@ -63,7 +63,7 @@ export function BuildingCalendar({ membership, today, asOf }: { membership: Buil
 	const [announcement, setAnnouncement] = useState({ id: 0, text: "" });
 	const [eventsService] = useState(() => createEventsServicePlugin());
 	const selectedEvent = events.find((event) => event.id === selectedEventId) ?? null;
-	const upcomingEvents = events.filter((event) => Temporal.ZonedDateTime.compare(event.end, asOf) > 0);
+	const upcomingEvents = events.filter((event) => Temporal.Instant.compare(event.end, asOf) > 0);
 	upcomingEvents.sort((first, second) => Temporal.ZonedDateTime.compare(first.start, second.start));
 	const locales = { en: "en-US", fr: "fr-FR", ar: "ar-EG" };
 
