@@ -1,6 +1,7 @@
 import type { ChangeEvent, RefObject } from 'react';
 import { ImagePlus } from 'lucide-react';
 import { button, input, muted, Field, Section, type BindField, type CreateBuildingTranslations, type ImageError, type Role } from './create-building-shared';
+import Image from 'next/image';
 
 type CreateBuildingDetailsProps = {
 	t: CreateBuildingTranslations;
@@ -45,7 +46,6 @@ export default function CreateBuildingDetails({
 					label={t.name}
 					optionalLabel={t.optional}
 					required
-					dir="auto"
 					maxLength={120}
 					autoComplete="organization"
 					placeholder={t.namePlaceholder}
@@ -148,7 +148,7 @@ export default function CreateBuildingDetails({
 
 					<div className="mt-2 flex flex-col items-center gap-3 rounded-xl border border-dashed border-[#9caf9f] bg-[#f7f8f4] px-4 py-6 text-center">
 						{photo && url ? (
-							<img
+							<Image
 								src={url}
 								alt={t.coverAlt}
 								className="max-h-48 rounded-lg object-contain"

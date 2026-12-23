@@ -28,7 +28,11 @@ export const messages = {
 			filterHint: "Try showing all apartments.",
 			showAll: "Show all apartments",
 			all: "All",
-			statuses: { registered: "On SyndiLink", unregistered: "Not on SyndiLink", vacant: "Vacant" },
+			statuses: {
+				registered: "On SyndiLink",
+				unregistered: "Not on SyndiLink",
+				vacant: "Vacant"
+			},
 			owner: "Apartment owner",
 			ownerUnknown: "No owner assigned",
 			ownerPhoto: "Profile photo of {name}",
@@ -62,7 +66,7 @@ export const messages = {
 			deleteFloorPrompt: "Delete {floor} from this building? This floor has no apartments.",
 			floorDeletedPreview: "Floor {number} removed from preview.",
 			chooseOwner: "Choose an owner",
-			vacantHint: "Vacant apartments have no assigned owner. Saving this status clears any existing owner details.",
+			vacantHint: "Vacant apartments have no assigned owner. Saving this status clears any existing owner details."
 		},
 		calendar: {
 			title: "Building Calendar",
@@ -82,7 +86,11 @@ export const messages = {
 			startTime: "Start time",
 			endTime: "End time",
 			categories: "Event categories",
-			types: { meeting: "Meeting", maintenance: "Maintenance", announcement: "Announcement" },
+			types: {
+				meeting: "Meeting",
+				maintenance: "Maintenance",
+				announcement: "Announcement"
+			},
 			upcoming: "Upcoming events",
 			emptyTitle: "No upcoming events",
 			emptyManage: "Add a meeting or a maintenance visit to keep everyone informed.",
@@ -103,7 +111,7 @@ export const messages = {
 			deleteHint: "This will permanently remove the event from the building calendar.",
 			eventAdded: "Event added to the calendar.",
 			eventUpdated: "Event updated.",
-			eventDeleted: "Event deleted.",
+			eventDeleted: "Event deleted."
 		},
 		chat: {
 			title: "Building chat",
@@ -145,6 +153,18 @@ export const messages = {
 			fileReadError: "This file could not be read. Please choose it again.",
 			readingFile: "Preparing attachment…",
 			documentPreview: "PDF preview",
+			announcements: "Announcements",
+			emptyAnnouncements: "No announcements yet",
+			emptyAnnouncementsHint: "Updates from your building's owner or syndic will appear here.",
+			announcementsReadOnly: "Only the owner and syndic can post announcements.",
+			unreadMessages: "Unread messages",
+			messageActions: "Message actions",
+			deleteMessage: "Delete message",
+			deleteMessageTitle: "Delete this message?",
+			deleteMessageHint: "The message and its attachments will be replaced with a deleted-message notice.",
+			cancelDelete: "Cancel",
+			messageDeleted: "This message was deleted",
+			messageDeletedFromPreview: "Message deleted from chat preview"
 		},
 		overview: {
 			title: "Building Overview",
@@ -184,7 +204,7 @@ export const messages = {
 			statuses: {
 				open: "Open",
 				inProgress: "In Progress",
-				resolved: "Resolved",
+				resolved: "Resolved"
 			},
 			upcomingEvents: "Upcoming events",
 			viewCalendar: "View Calendar",
@@ -203,10 +223,16 @@ export const messages = {
 				payment: "A monthly payment was recorded.",
 				report: "A maintenance report was created.",
 				member: "A new resident joined the building.",
-				event: "A residents' meeting was scheduled.",
-			},
+				event: "A residents' meeting was scheduled."
+			}
 		},
-		nav: ["Features", "How it works", "For your community", "FAQs", "Explore Buildings"],
+		nav: [
+			"Features",
+			"How it works",
+			"For your community",
+			"FAQs",
+			"Explore Buildings"
+		],
 		language: "Language",
 		signIn: "Sign in",
 		createAccount: "Create account",
@@ -216,14 +242,21 @@ export const messages = {
 			label: "Error 404",
 			title: "We couldn't find this page",
 			description: "The link may be out of date, or the address may be incorrect. You can return home or look for your building.",
-			home: "Back to home",
+			home: "Back to home"
 		},
 		eyebrow: "RESIDENTIAL BUILDING MANAGEMENT",
-		title: ["Your building.", "Better connected."],
+		title: [
+			"Your building.",
+			"Better connected."
+		],
 		intro: "Less chasing updates. More living together. One welcoming space for building managers, owners, and residents to keep their community running smoothly.",
 		start: "Get started",
 		watch: "See how it works",
-		benefits: ["Clearer communication", "More transparency", "Better everyday living"],
+		benefits: [
+			"Clearer communication",
+			"More transparency",
+			"Better everyday living"
+		],
 		photoAlt: "Sunlit contemporary apartments with green balconies and an olive-lined garden",
 		photoLabel: "A place to belong",
 		photoCaption: "A better community starts with a connection.",
@@ -235,65 +268,81 @@ export const messages = {
 		features: [
 			{
 				title: "Community & chat",
-				text: "Keep conversations close. Reach your syndic and connect with your neighbors.",
+				text: "Keep conversations close. Reach your syndic and connect with your neighbors."
 			},
 			{
 				title: "Clear contributions",
-				text: "Follow monthly dues and recorded payments, with a clearer view of shared expenses.",
+				text: "Follow monthly dues and recorded payments, with a clearer view of shared expenses."
 			},
 			{
 				title: "Maintenance, managed",
-				text: "Report an issue, follow its progress, and keep your shared spaces cared for.",
+				text: "Report an issue, follow its progress, and keep your shared spaces cared for."
 			},
 			{
 				title: "Calendar & events",
-				text: "Give meetings, maintenance visits, and important dates a place on everyone's calendar.",
+				text: "Give meetings, maintenance visits, and important dates a place on everyone's calendar."
 			},
 			{
 				title: "A voice for everyone",
-				text: "Gather opinions through community polls and make room for better conversations.",
+				text: "Gather opinions through community polls and make room for better conversations."
 			},
 			{
 				title: "Updates that reach you",
-				text: "Keep building announcements organized, accessible, and out of the group-chat scroll.",
-			},
+				text: "Keep building announcements organized, accessible, and out of the group-chat scroll."
+			}
 		],
 		stepsTag: "HOW IT WORKS",
 		stepsTitle: "Your community, connected in three steps.",
 		steps: [
 			{
 				title: "Explore SyndiLink",
-				text: "Discover the tools for organizing and following life in your building.",
+				text: "Discover the tools for organizing and following life in your building."
 			},
 			{
 				title: "Find your building",
-				text: "Set up a building or request to join your community.",
+				text: "Set up a building or request to join your community."
 			},
 			{
 				title: "Take care, together",
-				text: "Share updates, stay organized, and keep everyone in the loop.",
-			},
+				text: "Share updates, stay organized, and keep everyone in the loop."
+			}
 		],
 		rolesTag: "BUILT AROUND PEOPLE",
 		rolesTitle: "Different roles. One shared home.",
 		rolesIntro: "A thoughtful space for everyone who helps a building feel like a community.",
-		roleNames: ["Building managers", "Apartment owners", "Residents"],
+		roleNames: [
+			"Building managers",
+			"Apartment owners",
+			"Residents"
+		],
 		roles: [
 			{
 				title: "Less paperwork. More peace of mind.",
 				text: "Bring the day-to-day work of managing your building into one organized place.",
-				items: ["Manage apartments and membership requests", "Record contributions and shared expenses", "Keep residents informed with timely updates"],
+				items: [
+					"Manage apartments and membership requests",
+					"Record contributions and shared expenses",
+					"Keep residents informed with timely updates"
+				]
 			},
 			{
 				title: "Know what's happening at home.",
 				text: "Stay connected to your apartment and the decisions that shape your building.",
-				items: ["Follow your apartment's contribution history", "See the shared information you're authorized to access", "Join discussions and follow building projects"],
+				items: [
+					"Follow your apartment's contribution history",
+					"See the shared information you're authorized to access",
+					"Join discussions and follow building projects"
+				]
 			},
 			{
 				title: "Feel part of where you live.",
 				text: "Find the information and people you need, without chasing messages.",
-				items: ["Reach your syndic and your neighbors", "Report maintenance issues and follow updates", "Stay up to date with announcements and events"],
-			},
+				items: [
+					"Reach your syndic and your neighbors",
+					"Report maintenance issues and follow updates",
+					"Stay up to date with announcements and events"
+				]
+			}
 		],
 		together: "One building. A whole community.",
 		togetherText: "The people, conversations, and little details that make everyday life better.",
@@ -303,24 +352,24 @@ export const messages = {
 		faqs: [
 			{
 				question: "Who is SyndiLink for?",
-				answer: "SyndiLink is designed for residential building managers (syndics), apartment owners, and residents. Each person sees the building information and tools they're authorized to use.",
+				answer: "SyndiLink is designed for residential building managers (syndics), apartment owners, and residents. Each person sees the building information and tools they're authorized to use."
 			},
 			{
 				question: "Can I belong to more than one building?",
-				answer: "Yes. Your account can belong to multiple buildings. You can manage one building and be an owner or resident in another, with a separate role in each community.",
+				answer: "Yes. Your account can belong to multiple buildings. You can manage one building and be an owner or resident in another, with a separate role in each community."
 			},
 			{
 				question: "Does SyndiLink collect my monthly contributions?",
-				answer: "No. You pay your syndic directly, outside SyndiLink. Your syndic records received payments so authorized members can follow contribution history and relevant summaries.",
+				answer: "No. You pay your syndic directly, outside SyndiLink. Your syndic records received payments so authorized members can follow contribution history and relevant summaries."
 			},
 			{
 				question: "How do I join my building?",
-				answer: "Find your building or use its invitation code, then submit your apartment details and a membership request. Your syndic reviews the request before you can access private building information.",
+				answer: "Find your building or use its invitation code, then submit your apartment details and a membership request. Your syndic reviews the request before you can access private building information."
 			},
 			{
 				question: "Which languages will be available?",
-				answer: "SyndiLink is being built for English, French, and Arabic, including a right-to-left layout for Arabic. You can already switch the language of this page using the selector above.",
-			},
+				answer: "SyndiLink is being built for English, French, and Arabic, including a right-to-left layout for Arabic. You can already switch the language of this page using the selector above."
+			}
 		],
 		ctaTag: "BETTER TOGETHER",
 		ctaTitle: "A better-connected building starts here.",
@@ -358,7 +407,7 @@ export const messages = {
 			emptyHint: "Try another name or Building ID, or choose a different city.",
 			clear: "Clear filters",
 			create: "Create Building",
-			createPreview: "When building creation is available, you'll be able to add your building and invite its residents. This preview doesn't create a building.",
+			createPreview: "When building creation is available, you'll be able to add your building and invite its residents. This preview doesn't create a building."
 		},
 		workspace: {
 			description: "Your building's shared workspace.",
@@ -379,8 +428,8 @@ export const messages = {
 				polls: "Polls",
 				apartments: "Apartments",
 				members: "Members",
-				settings: "Settings",
-			},
+				settings: "Settings"
+			}
 		},
 		myBuildings: {
 			title: "My Buildings",
@@ -390,7 +439,11 @@ export const messages = {
 			searchPlaceholder: "Building name, city or district",
 			filterLabel: "Filter by your role in the building",
 			allBuildings: "All Buildings",
-			roles: { owner: "Owner", syndic: "Syndic", resident: "Resident" },
+			roles: {
+				owner: "Owner",
+				syndic: "Syndic",
+				resident: "Resident"
+			},
 			workspaceUnavailable: "Workspace not available yet",
 			createUnavailable: "Building creation isn't available yet.",
 			pendingTitle: "Pending join requests",
@@ -400,7 +453,7 @@ export const messages = {
 			emptyHint: "You haven't joined or created a building yet. Find your building to get started, or create one when this option becomes available.",
 			pendingOnlyHint: "Your join requests are still being reviewed. Approved buildings will appear here.",
 			noResults: "No matching buildings",
-			noResultsHint: "Try another name or location, or clear the filters to see all your buildings.",
+			noResultsHint: "Try another name or location, or clear the filters to see all your buildings."
 		},
 		buildingDetails: {
 			back: "Back to Explore Buildings",
@@ -426,14 +479,13 @@ export const messages = {
 			notFoundHint: "Check the Building ID or find the building in the directory.",
 			mapUnavailable: "Building location is not available.",
 			mapLocationDisclaimer: "The map location is approximate and may not show the exact building location",
-			showMap: "Show Map",
+			showMap: "Show Map"
 		},
 		auth: {
 			heroTitle: "Feel a little more at",
 			restheroTitle: "home.",
 			heroDescription: "A simpler way for residents, owners, and syndics to look after their building together.",
 			restheroDescription: "",
-
 			backToHome: "Back to home",
 			createAccount: "Create your account",
 			subtitle: "Your building community starts with a connection.",
@@ -443,28 +495,25 @@ export const messages = {
 			emailPlaceholder: "you@example.com",
 			password: "Password",
 			confirmPassword: "Confirm password",
-			passwordHint: "Use at least 8 characters, including one uppercase letter and one special",
+			passwordHint: "Use at least 8 characters, including one uppercase letter and one special character.",
 			restpasswordHint: "charachter.",
 			createAccountButton: "Create account",
 			alreadyHaveAccount: "Already have an account?",
 			signIn: "Sign in",
-
 			welcomeBack: "Welcome back",
 			signInDescription: "Sign in to keep up with your building.",
 			forgotPassword: "Forgot password?",
 			newAccount: "New to SyndiLink?",
 			Register: "Create account",
 			signInButton: "Sign in",
-
 			passwordError: "Please enter a valid Password.",
-			confirmPasswordError: "Your passwords don't match. Please try again.",
+			confirmPasswordError: "Your passwords don't match. Please try again."
 		},
 		forgotPassword: {
 			forgotPasswordTitle: "Forgot your password?",
 			forgotPasswordDescription: "Enter your email address and we'll send you a reset link.",
 			emailError: "Please enter a valid email address.",
 			sendResetLink: "Send reset link",
-
 			title: "Reset your password",
 			description: "Choose a new password for your SyndiLink account.",
 			newPassword: "New password",
@@ -472,8 +521,7 @@ export const messages = {
 			confirmPassword: "Confirm new password",
 			confirmPasswordPlaceholder: "Repeat your new password",
 			resetPassword: "Reset password",
-
-			backToSignIn: "Back to sign in",
+			backToSignIn: "Back to sign in"
 		},
 		verifyEmail: {
 			title: "Verify your email",
@@ -484,7 +532,7 @@ export const messages = {
 			verifyButton: "Verify email",
 			noCode: "Didn't receive a code?",
 			resendCode: "Resend code",
-			backToSignIn: "Back to sign in",
+			backToSignIn: "Back to sign in"
 		},
 		completeProfile: {
 			title: "Complete your profile",
@@ -502,159 +550,258 @@ export const messages = {
 			phoneNumber: "Phone number",
 			phoneNumberPlaceholder: "Phone number",
 			completeProfileButton: "Complete profile",
-
 			usernameRequired: "Username is required",
 			firstNameRequired: "First name is required",
 			lastNameRequired: "Last name is required",
+			photoError: "Choose a JPEG, PNG, or WebP image up to 5 MB."
 		},
-
-		settings: {
-			title: 'Building settings',
-			intro: 'Manage your building details and address.',
-			previewRole: 'Preview role',
-			roles: {
-				owner: 'Owner',
-				syndic: 'Syndic',
-				resident: 'Resident',
+		account: {
+			title: "My Account",
+			description: "Manage your personal details, security, and preferences.",
+			tabs: {
+				profile: "Profile",
+				security: "Security",
+				notifications: "Notifications",
+				account: "Account"
 			},
-			creator: 'I created this building',
-			// residentNotice: 'Residents can view these settings but cannot edit them.',
+			saved: "Changes saved in this preview.",
+			saveChanges: "Save changes",
+			cancel: "Cancel",
+			profile: {
+				title: "Personal information",
+				description: "Keep your details up to date so your community can recognize you.",
+				profilePicture: "Profile picture",
+				photoHint: "JPG, PNG, or WebP. Up to 5 MB.",
+				photoError: "Choose a JPEG, PNG, or WebP image up to 5 MB.",
+				uploadPhoto: "Upload photo",
+				firstName: "First name",
+				lastName: "Last name",
+				username: "Username",
+				phoneNumber: "Phone number",
+				optional: "(Optional)",
+				firstNamePlaceholder: "Enter your first name",
+				lastNamePlaceholder: "Enter your last name",
+				usernamePlaceholder: "Enter your username",
+				memberSince: "Member since",
+				cancelButtom: "Cancel",
+				saveButtom: "Save changes"
+			},
+			security: {
+				emailAddress: "Email address",
+				emailDescription: "Used for account updates and signing in.",
+				emailVerified: "Verified",
+				emailNotVerified: "Not verified",
+				changeEmail: "Change email",
+				continueButton: "Continue",
+				passwordTitle: "Password",
+				passwordDescription: "Choose a strong password that you don't use elsewhere.",
+				passwordSet: "Password is set",
+				noPasswordSet: "No password set",
+				changePassword: "Change password",
+				addPassword: "Add password",
+				twoFactorTitle: "Two-factor authentication",
+				twoFactorDescription: "Add a second verification step when signing in.",
+				disabled: "Disabled",
+				enabled: "Enabled",
+				enable2FA: "Enable 2FA",
+				disable2FA: "Disable 2FA",
+				connectedAccounts: "Connected accounts",
+				connectedAccountsDescription: "Use your Google account as another way to sign in.",
+				google: "Google",
+				googleConnected: "Connected",
+				googleDisconnected: "Disconnected",
+				disconnectGoogle: "Disconnect Google",
+				connectGoogle: "Connect Google",
+				newEmailAddress: "New email address",
+				changePasswordTitle: "Change password",
+				addPasswordTitle: "Add password",
+				passwordModalDescription: "Choose a strong password that you don't use elsewhere.",
+				currentPassword: "Current password",
+				newPassword: "New password",
+				confirmNewPassword: "Confirm new password",
+				passwordHint: "At least 8 characters, one uppercase letter, and one symbol.",
+				enterCurrentPassword: "Please enter your current password.",
+				enterNewPassword: "Please enter a new password.",
+				confirmPassword: "Please confirm your new password.",
+				incorrectCurrentPassword: "Current password is incorrect.",
+				passwordRequirementsError: "Password must be at least 8 characters, with one uppercase letter and one symbol.",
+				passwordMismatch: "Passwords do not match.",
+				googleOnlyWarning: "Google is your only sign-in method. Add a password before disconnecting it.",
+				connectGoogleTitle: "Connect Google",
+				disconnectGoogleTitle: "Disconnect Google",
+				connectGoogleDescription: "Simulate connecting Google to this account. No Google sign-in window will open.",
+				disconnectGoogleDescription: "You can still sign in with your password. No real Google connection will be removed.",
+				confirm: "Confirm",
+				profilePhotoAlt: "Profile photo"
+			},
+			notifications: {
+				notificationsTitle: "Notification preferences",
+				notificationsDescription: "Choose how SyndiLink keeps you informed across your account.",
+				inAppNotifications: "In-app notifications",
+				inAppNotificationsDescription: "See updates in your notification center.",
+				browserNotifications: "Browser notifications",
+				browserNotificationsDescription: "Show updates in your browser. No browser permission is requested in this preview.",
+				emailNotifications: "Email notifications",
+				emailNotificationsDescription: "Receive important updates by email.",
+				notificationSounds: "Notification sounds",
+				notificationSoundsDescription: "Play a sound when new notifications arrive. No sound is played in this preview.",
+				buildingPreferencesTitle: "Looking for building preferences?",
+				buildingPreferencesDescription: "Manage announcements, messages, events, and other building updates in each building's settings."
+			},
+			account: {
+				generalPreferencesTitle: "General preferences",
+				generalPreferencesDescription: "Choose the language you feel most comfortable using.",
+				preferredLanguage: "Preferred language",
+				languageAppliedHint: "Applies to this preview immediately. Refreshing restores English.",
+				deleteAccount: "Delete account",
+				deleteAccountDescription: "Permanently remove your account and leave your buildings. This action cannot be undone in a real account.",
+				residentDeletionNotice: "You are a resident. You can continue to the account deletion preview.",
 
-			generalTitle: 'General information',
-			generalIntro: 'The details that help people recognize your building.',
-			buildingDetails: 'Building details',
-			buildingCode: 'Building code',
-			copyCode: 'Copy building code',
-			codeCopied: 'Building code copied.',
-			codeSelected: 'Building code selected. Use your keyboard to copy it.',
-
-			cover: 'Cover image',
-			coverAlt: 'Cover image of {name}',
-			coverUnavailable: 'Cover image unavailable',
-			noCover: 'No cover image',
-			coverHint: 'Choose a JPEG, PNG, or WebP image up to 5 MB. Selecting another image replaces the current cover. Nothing is uploaded.',
-			chooseCover: 'Choose file',
-			readingCover: 'Reading image...',
-			noFile: 'No file selected',
-			removeCover: 'Remove cover',
-			invalidCover: 'Choose a JPEG, PNG, or WebP image up to 5 MB.',
-			unreadableCover: 'This image could not be opened.',
-
-			name: 'Building name',
-			description: 'Description',
-			descriptionHint: 'A short introduction to your building. Up to 500 characters.',
-
-			addressTitle: 'Building address',
+				deletionBlockedTitle: "Transfer your responsibilities first",
+				deletionBlockedDescription: "You are the only manager of the buildings below. Transfer your role or delete these buildings before deleting your account.",
+				onlyManager: "Only manager",
+				deleteConfirmationTitle: "Delete account?",
+				deleteConfirmationDescription: "Your profile will be removed and you will lose access to your buildings. Confirm your identity to continue with the simulation.",
+				confirmWithPassword: "Confirm with your preview password",
+				deletionPreviewNotice: "Changes stay in this preview and reset when you refresh. No emails are sent and no real account is changed.",
+				incorrectDeletePassword: "Incorrect password. Please try again.",
+			},
+			accountDetailsNote: "Your account details are personal. Building roles are managed separately in each workspace."
+		},
+		settings: {
+			title: "Building settings",
+			intro: "Manage your building details and address.",
+			previewRole: "Preview role",
+			roles: {
+				owner: "Owner",
+				syndic: "Syndic",
+				resident: "Resident"
+			},
+			creator: "I created this building",
+			generalTitle: "General information",
+			generalIntro: "The details that help people recognize your building.",
+			buildingDetails: "Building details",
+			buildingCode: "Building code",
+			copyCode: "Copy building code",
+			codeCopied: "Building code copied.",
+			codeSelected: "Building code selected. Use your keyboard to copy it.",
+			cover: "Cover image",
+			coverAlt: "Cover image of {name}",
+			coverUnavailable: "Cover image unavailable",
+			noCover: "No cover image",
+			coverHint: "Choose a JPEG, PNG, or WebP image up to 5 MB. Selecting another image replaces the current cover. Nothing is uploaded.",
+			chooseCover: "Choose file",
+			readingCover: "Reading image...",
+			noFile: "No file selected",
+			removeCover: "Remove cover",
+			invalidCover: "Choose a JPEG, PNG, or WebP image up to 5 MB.",
+			unreadableCover: "This image could not be opened.",
+			name: "Building name",
+			description: "Description",
+			descriptionHint: "A short introduction to your building. Up to 500 characters.",
+			addressTitle: "Building address",
 			addressIntro: "Keep your building's address clear and up to date.",
-			city: 'City',
-			neighborhood: 'Neighborhood',
-			streetAddress: 'Street address',
-			buildingNumber: 'Building number',
-			postalCode: 'Postal code',
-
-			locationTitle: 'Geographic location',
-			locationIntro: 'Optional coordinates to help locate your building.',
-			locationHint: 'Be physically at the building before using your current location. You can also enter the coordinates manually. Add both coordinates, or leave both empty.',
-			useLocation: 'Use my current location',
-			locating: 'Getting location...',
-			clearCoordinates: 'Clear coordinates',
-			latitude: 'Latitude',
-			longitude: 'Longitude',
-			locationUnavailable: 'Location services are unavailable. Enter the coordinates manually.',
-			locationError: 'Could not get your location. Check your browser permissions or enter the coordinates manually.',
-			locationAdded: 'Your current location coordinates have been added to the form.',
-
-			required: 'Required',
-			optional: 'Optional',
-			fieldRequired: 'This field is required.',
-			coordinatePair: 'Enter both coordinates or leave both fields empty.',
-			coordinateRange: 'Enter a number between {min} and {max}.',
-
-			updateLater: 'You can update these details again later.',
-			previewOnly: 'Changes stay in this preview until you refresh.',
-			discard: 'Discard changes',
-			discarded: 'Unsaved changes have been discarded.',
-			save: 'Save changes',
-			saved: 'Changes have been saved in this preview.',
-
-			dangerTitle: 'Danger zone',
-			dangerIntro: 'Deleting a building would permanently remove its workspace and associated records. Only the person who created this building can delete it.',
-			deleteBuilding: 'Delete building',
-			deleteTitle: 'Delete this building?',
-			deleteDescription: 'In the final app, this would permanently delete {name} and its associated records. This prototype will not delete anything.',
-			cancel: 'Cancel',
-			confirmDelete: 'Confirm prototype action',
-			deleteSimulated: 'Prototype action confirmed. Nothing was deleted.',
-			selectedFile: 'Selected: {name}',
-			announcements: 'Building announcements',
-			groupChat: 'Group chat messages',
-			privateMessages: 'Private messages',
-			events: 'Calendar events',
-			payments: 'Monthly payments',
-			campaigns: 'Fundraising campaigns',
-			maintenance: 'Maintenance reports',
-			buildingUpdates: 'Building updates',
-			membershipUpdates: 'Membership updates',
-			notificationTitle: 'Notification preferences',
-			notificationIntro: 'Choose which updates you want to receive from this building.',
+			city: "City",
+			neighborhood: "Neighborhood",
+			streetAddress: "Street address",
+			buildingNumber: "Building number",
+			postalCode: "Postal code",
+			locationTitle: "Geographic location",
+			locationIntro: "Optional coordinates to help locate your building.",
+			locationHint: "Be physically at the building before using your current location. You can also enter the coordinates manually. Add both coordinates, or leave both empty.",
+			useLocation: "Use my current location",
+			locating: "Getting location...",
+			clearCoordinates: "Clear coordinates",
+			latitude: "Latitude",
+			longitude: "Longitude",
+			locationUnavailable: "Location services are unavailable. Enter the coordinates manually.",
+			locationError: "Could not get your location. Check your browser permissions or enter the coordinates manually.",
+			locationAdded: "Your current location coordinates have been added to the form.",
+			required: "Required",
+			optional: "Optional",
+			fieldRequired: "This field is required.",
+			coordinatePair: "Enter both coordinates or leave both fields empty.",
+			coordinateRange: "Enter a number between {min} and {max}.",
+			updateLater: "You can update these details again later.",
+			previewOnly: "Changes stay in this preview until you refresh.",
+			discard: "Discard changes",
+			discarded: "Unsaved changes have been discarded.",
+			save: "Save changes",
+			saved: "Changes have been saved in this preview.",
+			dangerTitle: "Danger zone",
+			dangerIntro: "Deleting a building would permanently remove its workspace and associated records. Only the person who created this building can delete it.",
+			deleteBuilding: "Delete building",
+			deleteTitle: "Delete this building?",
+			deleteDescription: "In the final app, this would permanently delete {name} and its associated records. This prototype will not delete anything.",
+			cancel: "Cancel",
+			confirmDelete: "Confirm prototype action",
+			deleteSimulated: "Prototype action confirmed. Nothing was deleted.",
+			selectedFile: "Selected: {name}",
+			announcements: "Building announcements",
+			groupChat: "Group chat messages",
+			privateMessages: "Private messages",
+			events: "Calendar events",
+			payments: "Monthly payments",
+			campaigns: "Fundraising campaigns",
+			maintenance: "Maintenance reports",
+			buildingUpdates: "Building updates",
+			membershipUpdates: "Membership updates",
+			notificationTitle: "Notification preferences",
+			notificationIntro: "Choose which updates you want to receive from this building."
 		},
 		resident_settings: {
-			title: 'Building settings',
-			intro: 'View your membership and choose the updates you want from this building.',
-
-			buildingInfoTitle: 'Building information',
-			buildingInfoIntro: 'Building information is managed by owners and syndics.',
-			coverUnavailable: 'Cover photo unavailable',
-			noCover: 'No cover photo yet',
-			buildingName: 'Building name',
-			buildingCode: 'Building code',
-			address: 'Address',
-			addressUnavailable: 'Address not available',
-			notProvided: 'Not provided',
-
-			membershipTitle: 'My membership',
-			membershipIntro: 'Your role and apartment assignments in this building.',
-			membershipStatus: 'Membership status',
-			active: 'Active',
-			inactive: 'Inactive',
-			role: 'Role',
-			resident: 'Resident',
-			assignedApartments: 'Assigned apartments',
-			apartment: 'Apartment',
-			memberSince: 'Member since',
-
-			notificationTitle: 'Notification preferences',
-			notificationIntro: 'Choose which updates you receive from this building, including new, changed, and deleted items.',
-			on: 'On',
-			off: 'Off',
-			notificationNote: 'These choices apply only to this building. Changes are kept on this page and are not saved to your account.',
-
-			dangerTitle: 'Danger Zone',
-			dangerIntro: 'Leave this residence without deleting the building.',
-			leaveResidence: 'Leave residence',
-			leaveTitle: 'Leave this residence?',
-			leaveDescription: 'This is a preview. Confirming won’t remove your membership.',
-			cancel: 'Cancel',
-			confirmDeparture: 'Confirm departure',
-			departureSimulated: 'Departure simulated. Your membership was not changed.',
-			announcements: 'Building announcements',
-			groupChat: 'Group chat messages',
-			privateMessages: 'Private messages',
-			events: 'Calendar events',
-			payments: 'Monthly payments',
-			campaigns: 'Fundraising campaigns',
-			maintenance: 'Maintenance reports',
-			buildingUpdates: 'Building updates',
-			membershipUpdates: 'Membership updates',
-			announcementsDescription: 'Receive announcements from owners and syndics in the building chat.',
-			groupChatDescription: 'Get updates about new, edited, or deleted group messages.',
-			privateMessagesDescription: 'Get updates about private messages sent to you.',
-			eventsDescription: 'Hear about new, updated, or cancelled events.',
-			paymentsDescription: 'Receive payment confirmations, changes, and reminders.',
-			campaignsDescription: 'Keep up with campaigns and contribution updates.',
-			maintenanceDescription: 'Receive updates about maintenance reports and status changes.',
-			buildingUpdatesDescription: 'Hear about changes to building details, floors, and apartments.',
-			membershipUpdatesDescription: 'Receive updates about membership and apartment assignments.',
+			title: "Building settings",
+			intro: "View your membership and choose the updates you want from this building.",
+			buildingInfoTitle: "Building information",
+			buildingInfoIntro: "Building information is managed by owners and syndics.",
+			coverUnavailable: "Cover photo unavailable",
+			noCover: "No cover photo yet",
+			buildingName: "Building name",
+			buildingCode: "Building code",
+			address: "Address",
+			addressUnavailable: "Address not available",
+			notProvided: "Not provided",
+			membershipTitle: "My membership",
+			membershipIntro: "Your role and apartment assignments in this building.",
+			membershipStatus: "Membership status",
+			active: "Active",
+			inactive: "Inactive",
+			role: "Role",
+			resident: "Resident",
+			assignedApartments: "Assigned apartments",
+			apartment: "Apartment",
+			memberSince: "Member since",
+			notificationTitle: "Notification preferences",
+			notificationIntro: "Choose which updates you receive from this building, including new, changed, and deleted items.",
+			on: "On",
+			off: "Off",
+			notificationNote: "These choices apply only to this building. Changes are kept on this page and are not saved to your account.",
+			dangerTitle: "Danger Zone",
+			dangerIntro: "Leave this residence without deleting the building.",
+			leaveResidence: "Leave residence",
+			leaveTitle: "Leave this residence?",
+			leaveDescription: "This is a preview. Confirming won't remove your membership.",
+			cancel: "Cancel",
+			confirmDeparture: "Confirm departure",
+			departureSimulated: "Departure simulated. Your membership was not changed.",
+			announcements: "Building announcements",
+			groupChat: "Group chat messages",
+			privateMessages: "Private messages",
+			events: "Calendar events",
+			payments: "Monthly payments",
+			campaigns: "Fundraising campaigns",
+			maintenance: "Maintenance reports",
+			buildingUpdates: "Building updates",
+			membershipUpdates: "Membership updates",
+			announcementsDescription: "Receive announcements from owners and syndics in the building chat.",
+			groupChatDescription: "Get updates about new, edited, or deleted group messages.",
+			privateMessagesDescription: "Get updates about private messages sent to you.",
+			eventsDescription: "Hear about new, updated, or cancelled events.",
+			paymentsDescription: "Receive payment confirmations, changes, and reminders.",
+			campaignsDescription: "Keep up with campaigns and contribution updates.",
+			maintenanceDescription: "Receive updates about maintenance reports and status changes.",
+			buildingUpdatesDescription: "Hear about changes to building details, floors, and apartments.",
+			membershipUpdatesDescription: "Receive updates about membership and apartment assignments."
 		},
 		createBuilding: {
 			skipLink: "Skip to building setup",
@@ -663,30 +810,28 @@ export const messages = {
 			title: "Create your building",
 			intro: "Add the essentials, organize your floors, and review your building before finishing.",
 			navigationLabel: "Building setup sections",
-
 			sections: {
 				details: {
 					nav: "Building details",
 					title: "Building details",
-					note: "Give your building a name your community will recognize.",
+					note: "Give your building a name your community will recognize."
 				},
 				location: {
 					nav: "Location",
 					title: "Building location",
-					note: "Help your community find the right address.",
+					note: "Help your community find the right address."
 				},
 				structure: {
 					nav: "Floors & apartments",
 					title: "Building structure",
-					note: "Map out the floors and apartments in your building.",
+					note: "Map out the floors and apartments in your building."
 				},
 				contribution: {
 					nav: "Monthly contribution",
 					title: "Monthly contribution",
-					note: "Set the monthly contribution for each apartment.",
-				},
+					note: "Set the monthly contribution for each apartment."
+				}
 			},
-
 			required: "Required",
 			optional: "Optional",
 			name: "Building name",
@@ -698,7 +843,6 @@ export const messages = {
 			syndicNote: "I manage this building for the community.",
 			description: "Description",
 			descriptionPlaceholder: "A few words about the building or its community.",
-
 			cover: "Building cover",
 			coverIntro: "A familiar view of your building",
 			coverFormats: "JPEG, PNG, or WebP · up to 5 MB",
@@ -709,7 +853,6 @@ export const messages = {
 			removeImage: "Remove image",
 			invalidImage: "Choose a JPEG, PNG, or WebP image up to 5 MB.",
 			imagePreviewError: "This image could not be displayed.",
-
 			city: "City",
 			cityPlaceholder: "Select or enter a city",
 			neighborhood: "Neighborhood",
@@ -721,7 +864,7 @@ export const messages = {
 			postalCode: "Postal code",
 			postalCodePlaceholder: "e.g. 25000",
 			gps: "GPS coordinates",
-			gpsNote: "Use location detection while you’re at the building, or enter its coordinates manually.",
+			gpsNote: "Use location detection while you're at the building, or enter its coordinates manually.",
 			useMyLocation: "Use my current location",
 			gpsUnavailable: "Location detection is unavailable. Enter the coordinates manually.",
 			gpsFinding: "Finding your location…",
@@ -729,11 +872,19 @@ export const messages = {
 			gpsError: "Could not detect your location. Enter the coordinates manually.",
 			latitude: "Latitude",
 			longitude: "Longitude",
-
 			structureCounts: "{floors} · {apartments}",
-			floorCount: { one: "{count} floor", other: "{count} floors" },
-			apartmentCount: { one: "{count} apartment", other: "{count} apartments" },
-			shortApartmentCount: { one: "{count} apt", other: "{count} apts" },
+			floorCount: {
+				one: "{count} floor",
+				other: "{count} floors"
+			},
+			apartmentCount: {
+				one: "{count} apartment",
+				other: "{count} apartments"
+			},
+			shortApartmentCount: {
+				one: "{count} apt",
+				other: "{count} apts"
+			},
 			groundFloorIncluded: "Ground floor included",
 			groundFloor: "Ground floor",
 			floorName: "Floor {number}",
@@ -744,23 +895,20 @@ export const messages = {
 			removeFloor: "Remove floor",
 			addFloor: "Add another floor",
 			structureNote: "Up to 20 floors, including the ground floor, and 30 apartments per floor. All apartment numbers must be unique.",
-
 			monthlyFee: "Monthly fee per apartment",
 			monthlyFeePlaceholder: "e.g. 250",
 			expectedCollection: "Expected monthly collection",
 			collectionEmpty: "Enter the monthly fee to see the expected collection.",
 			collectionCalculation: "Monthly fee × {apartments}.",
-
 			sidebarLabel: "Building summary and structure",
 			summary: "Building summary",
 			newBuilding: "Your new building",
-			missingLocation: "Add your building’s location",
+			missingLocation: "Add your building's location",
 			totalFloors: "Total floors",
 			apartments: "Apartments",
 			monthlyCollection: "Monthly collection",
 			previewTitle: "Your building, at a glance",
 			previewIntro: "Apartment numbers update as you edit.",
-
 			demoNote: "This demo does not save your details.",
 			cancel: "Cancel",
 			submit: "Create building",
@@ -768,14 +916,420 @@ export const messages = {
 			invalidApartments: "Add at least one apartment and give each apartment a unique number.",
 			incompleteGps: "Enter both GPS coordinates or leave both blank.",
 			validated: "Building details validated for this session. Nothing was saved to a server.",
-
 			discardTitle: "Discard building details?",
 			discardDescription: "This will clear the form and reset the building layout.",
 			keepEditing: "Keep editing",
 			discard: "Discard details",
-			footer: "SyndiLink · Residential building management",
+			footer: "SyndiLink · Residential building management"
 		},
-
+		members: {
+			members: "Members",
+			title: "Members",
+			intro: "View members and manage access to your building.",
+			stats: {
+				owner: "Owner",
+				syndic: "Syndic",
+				residents: "Residents"
+			},
+			tabs: {
+				members: "Members",
+				requests: "Join Requests",
+				invitations: "Invitations",
+				ariaLabel: "Member views"
+			},
+			searchPlaceholder: "Search by name or username",
+			filters: {
+				allRoles: "All roles",
+				owner: "Owner",
+				syndic: "Syndic",
+				resident: "Resident"
+			},
+			table: {
+				member: "Member",
+				role: "Role",
+				apartments: "Apartment(s)",
+				joined: "Joined",
+				actions: "Actions",
+				noResults: "No members match your search."
+			},
+			badges: {
+				you: "You",
+				active: "Active"
+			},
+			menu: {
+				viewDetails: "View details",
+				manageApartments: "Manage apartments",
+				replaceSyndic: "Replace syndic",
+				transferOwner: "Transfer owner role",
+				removeResident: "Remove resident"
+			},
+			details: {
+				title: "Member details",
+				close: "Close details",
+				membership: "Membership",
+				status: "Status",
+				joined: "Joined",
+				building: "Building",
+				buildingCode: "Building code",
+				assignedApartments: "Assigned apartments",
+				apartmentsHint: "Apartments linked to this membership.",
+				apartment: "Apartment",
+				groundFloor: "Ground floor",
+				manageApartments: "Manage apartments",
+				roleAccess: "Role and access",
+				accessDescription: "Can view building information and take part in the community. Administrative actions are reserved for owners and syndics.",
+				replaceSyndic: "Replace syndic",
+				transferOwner: "Transfer owner role",
+				removeResident: "Remove resident"
+			},
+			transfer: {
+				title: "Transfer owner role",
+				description: "Send a transfer request to the selected resident.",
+				currentHolder: "Current role holder",
+				newHolder: "New role holder",
+				ownerToResident: "Owner → Resident",
+				residentToOwner: "Resident → Owner",
+				acceptanceNotice: "must accept this request before any roles change. After acceptance, they become the owner and you become a resident.",
+				leaveBuilding: "Leave building after transferring my role",
+				leaveHint: "You will leave only after the transfer is accepted.",
+				cancel: "Cancel",
+				sendRequest: "Send transfer request"
+			},
+			requests: {
+				title: "Pending requests",
+				description: "Approved members join as residents.",
+				applicant: "Applicant",
+				requestedApartments: "Requested apartment(s)",
+				requested: "Requested",
+				actions: "Actions",
+				approve: "Approve",
+				reject: "Reject",
+				empty: "No pending requests."
+			},
+			invitations: {
+				title: "Invite your neighbors",
+				description: "Share this link or QR code so residents can request to join your building.",
+				linkLabel: "Building invitation link",
+				copyLink: "Copy link",
+				copied: "Copied!",
+				reviewNotice: "Joining requests are reviewed by the owner or syndic.",
+				scan: "Scan to request access",
+				downloadQr: "Download QR code"
+			},
+			acceptanceNotice: "must accept this request before any roles change. After acceptance, they become the owner and you become a resident."
+		},
+		managerOverview: {
+			title: "Apartment payments",
+			description: "Select an apartment for its complete history, or a month for details.",
+			metrics: {
+				monthlyContribution: "Monthly contribution",
+				lastUpdated: "Last updated on {date}",
+				noChange: "No change recorded yet",
+				totalDue: "Total due",
+				billedThrough: "{year} · billed through preview month",
+				collectedAmount: "Collected amount",
+				allocatedToBilledMonths: "{year} · allocated to billed months",
+				outstandingBalance: "Outstanding balance",
+				futureMonthsExcluded: "{year} · future months excluded",
+				advancePayments: "Advance payments",
+				allocatedToFutureYears: "Allocated to all future years"
+			},
+			searchLabel: "Search apartments or floors",
+			searchPlaceholder: "Search apartment or floor",
+			filterLabel: "Balance filter across all years",
+			filters: {
+				all: "All apartments",
+				outstanding: "Has outstanding balance",
+				settled: "Fully settled",
+				advance: "Has advance payments"
+			},
+			tableLabel: "Annual apartment payment table",
+			apartment: "Apartment",
+			noResults: "No matching apartments. Try another search or balance filter.",
+			monthAriaLabel: "{apartment}, {month}: {status}. {paid} of {fee} paid.",
+			statuses: {
+				paid: "Paid",
+				partial: "Partial",
+				unpaid: "Unpaid",
+				upcoming: "Upcoming",
+				noContribution: "No contribution due"
+			}
+		},
+		monthlyPayments: {
+			title: "Monthly Payments",
+			description: "Track apartment contributions, balances, and payment records.",
+			previewAs: "Preview as",
+			roles: {
+				manager: "Manager",
+				resident: "Resident"
+			},
+			sectionsLabel: "Payment sections",
+			tabs: {
+				overview: "Overview",
+				transactions: "Transactions",
+				settings: "Settings"
+			},
+			apartment: "Apartment",
+			recordPayment: "Record payment",
+			notConfigured: {
+				title: "Monthly contributions are not configured",
+				manager: "Set up monthly contributions before recording payments.",
+				resident: "The owner or building manager needs to set up monthly contributions first.",
+				action: "Set up monthly contributions"
+			},
+			preview: {
+				note: "Interactive preview · as of {date}. Changes reset on refresh. No real payments are processed. Payment allocations are available through December 2036.",
+				reset: "Reset preview:",
+				setup: "Preview contribution setup",
+				sample: "Load sample history"
+			},
+			dialog: {
+				historyTitle: "{apartment} — Complete payment history",
+				monthTitle: "{apartment} — {month}",
+				paymentTitle: "Payment {id}"
+			},
+			details: {
+				monthlyContribution: "Monthly contribution",
+				paid: "Paid",
+				remaining: "Remaining",
+				monthTransactions: "Transactions covering this month",
+				noMonthPayments: "No payments allocated to this month.",
+				received: "Amount received",
+				paymentDate: "Payment date",
+				reversedOn: "Reversed on {date}",
+				reversedNote: "These allocations no longer count toward the apartment balance.",
+				originalAllocation: "Original recorded allocation",
+				coveredMonths: "Covered months",
+				apartmentHistory: "Apartment history"
+			},
+			reversal: {
+				title: "Reverse payment",
+				description: "Reverse payment {id} for apartment {apartment} ({amount}). The receipt stays in the history, but its allocations no longer count toward the balance.",
+				reason: "Reason for reversal",
+				cancel: "Cancel",
+				confirm: "Confirm reversal"
+			},
+			notices: {
+				settingsUpdated: "Contribution settings updated.",
+				configured: "Monthly contributions configured. You can now record payments.",
+				recorded: "Payment {id} recorded.",
+				reversed: "Payment {id} reversed."
+			}
+		},
+		recordForm: {
+			apartment: "Apartment",
+			amount: "Amount",
+			amountReceived: "Amount received (MAD)",
+			paymentDate: "Payment date",
+			startFrom: "Start paying from",
+			startingPoint: "Starting point",
+			oldestUnpaid: "Oldest unpaid month",
+			chooseStart: "Choose a starting month",
+			startingMonth: "Starting month",
+			summary: "Payment summary",
+			coveredMonths: "Covered months",
+			totalAllocated: "Total allocated: {amount}",
+			emptyAllocation: "Enter an amount to see which months it covers.",
+			unallocated: "{amount} cannot be allocated within the selected months.",
+			back: "Back",
+			cancel: "Cancel",
+			review: "Review payment",
+			confirm: "Confirm payment"
+		},
+		residentOverview: {
+			title: "{apartment} — Monthly history",
+			description: "View monthly contributions and the amounts already covered.",
+			viewAllYears: "View all years",
+			monthDetails: "{month}: {status}. {paid} of {due} paid.",
+			metrics: {
+				monthlyContribution: "Monthly contribution",
+				lastUpdated: "Last updated on {date}",
+				noChange: "No change recorded yet",
+				allYearsOutstanding: "Outstanding balance across all years",
+				openYearlySummary: "Open the complete yearly summary",
+				expected: "{year} expected",
+				expectedHint: "Full-year contributions",
+				allocated: "{year} allocated",
+				allocatedHint: "Includes advance payments",
+				outstanding: "{year} outstanding",
+				outstandingHint: "Future months excluded"
+			}
+		},
+		contributionSettings: {
+			title: "Contribution settings",
+			setupTitle: "Set up monthly contributions",
+			description: "Changes apply from next month, including to months already paid in advance. Current and past contributions stay unchanged.",
+			setupDescription: "No contributions are generated until you confirm setup.",
+			monthlyContribution: "Monthly contribution (MAD)",
+			startMonth: "Contribution start month",
+			startLocked: "The start month cannot be changed because payments have already been recorded.",
+			reviewChanges: "Review changes",
+			reviewSetup: "Review setup",
+			confirmChangeTitle: "Confirm contribution change",
+			confirmSetupTitle: "Confirm contribution setup",
+			newContribution: "New monthly contribution",
+			effectiveMonth: "Effective month",
+			prepaidNotice: "Any excess prepaid amount is reallocated to eligible unpaid months. The original payment amounts stay unchanged.",
+			prepaidError: "This amount would leave some prepaid funds unallocated within the preview period. Try a higher amount.",
+			cancel: "Cancel",
+			confirmChanges: "Confirm changes",
+			confirmSetup: "Confirm setup"
+		},
+		transactions: {
+			title: "Payment history",
+			description: "Receipts stay in the history, including those for reversed payments.",
+			apartmentFilter: "Filter transactions by apartment",
+			allApartments: "All apartments",
+			statusFilter: "Filter transactions by status",
+			filters: {
+				all: "All transactions",
+				active: "Active",
+				reversed: "Reversed"
+			},
+			statuses: {
+				recorded: "Recorded",
+				reversed: "Reversed"
+			},
+			coveredMonths: {
+				zero: "No months covered",
+				one: "{count} month covered",
+				other: "{count} months covered"
+			},
+			details: "Details",
+			reverse: "Reverse payment",
+			noResults: "No transactions match these filters."
+		},
+		paymentsUi: {
+			paymentYear: "Payment year",
+			closeDialog: "Close dialog",
+			notBilled: "Not billed",
+			fullyCovered: "Fully covered",
+			remaining: "{amount} remaining"
+		},
+		paymentsData: {
+			groundFloor: "Ground floor",
+			floor: "Floor {number}"
+		},
+		paymentHistory: {
+			title: "Payment summary across all years",
+			description: "Select a year to view its monthly history. Future unpaid months do not count toward the outstanding balance.",
+			tableLabel: "Yearly payment summary",
+			columns: {
+				year: "Year",
+				expected: "Expected",
+				allocated: "Allocated",
+				outstanding: "Outstanding"
+			},
+			monthlyContribution: "Monthly contribution",
+			allYearsOutstanding: "Outstanding balance across all years"
+		},
+		pollCard: {
+			active: "Active",
+			closed: "Closed",
+			managePoll: "Manage poll: {question}",
+			closePoll: "Close poll",
+			deletePoll: "Delete poll",
+			votingOptions: "Voting options: {question}",
+			yourVote: "Your vote",
+			voteCountOne: "{count} vote",
+			voteCountOther: "{count} votes",
+			membersVoted: "{total} of {members} members voted",
+			participation: "{percent} participation",
+			chooseForManager: "Choose one option to add your vote.",
+			chooseForMember: "Choose one option. Results appear after you vote.",
+			submitVote: "Submit vote",
+			voteIncluded: "Your vote is included in the results.",
+			votingEnded: "Voting has ended. Results are final.",
+			cancelVote: "Cancel vote",
+			created: "Created on",
+			closes: "Closes on",
+			closedOn: "Closed on",
+			roles: {
+				owner: "Owner"
+			}
+		},
+		polls: {
+			title: "Polls",
+			description: "Share your opinion and help shape decisions in your building.",
+			previewAs: "Preview as",
+			createPoll: "Create poll",
+			activePolls: "Active polls",
+			closedPolls: "Closed polls",
+			myVotes: "My votes",
+			filterPolls: "Filter polls",
+			filters: {
+				all: "All polls",
+				active: "Active",
+				closed: "Closed"
+			},
+			pollCountOne: "{count} poll",
+			pollCountOther: "{count} polls",
+			buildingPolls: "Building polls",
+			empty: {
+				all: "No polls yet",
+				active: "No active polls",
+				closed: "No closed polls",
+				managerHint: "Create a poll when you want residents to weigh in on a building decision.",
+				memberHint: "New polls from your building managers will appear here."
+			},
+			viewAllPolls: "View all polls",
+			roles: {
+				owner: "Owner",
+				syndic: "Building manager",
+				resident: "Resident"
+			},
+			notices: {
+				voteCancelled: "Your vote was cancelled in this preview.",
+				voteAdded: "Your vote was added to this preview.",
+				voteUpdated: "Your vote was updated in this preview.",
+				pollPublished: "Poll published in this preview.",
+				pollClosed: "Poll closed. Members can view the final results.",
+				pollDeleted: "Poll deleted from this preview."
+			},
+			errors: {
+				voteClosed: "This poll has closed. Votes can no longer be changed.",
+				invalidOption: "Choose one of the available options.",
+				noVoteToCancel: "You have no vote to cancel in this poll.",
+				manageDenied: "Only the owner and the building manager can manage polls.",
+				closingDateInPast: "Choose a closing date and time in the future.",
+				alreadyClosed: "This poll is already closed.",
+				deleteWithVotes: "Only polls that have never received votes can be deleted."
+			},
+			dialog: {
+				closeTitle: "Close this poll?",
+				deleteTitle: "Delete this poll?",
+				closeDescription: "Voting will end immediately. Existing votes will be kept, and all members will be able to see the final results.",
+				deleteDescription: "This poll has never received votes. It will be removed from this preview.",
+				cancel: "Cancel",
+				closePoll: "Close poll",
+				deletePoll: "Delete poll",
+				closeDialog: "Close dialog"
+			}
+		},
+		pollForm: {
+			question: "Question (required)",
+			questionPlaceholder: "What would you like the building to decide?",
+			description: "Description (optional)",
+			descriptionPlaceholder: "Add a little context for your neighbours.",
+			votingOptions: "Voting options",
+			optionsHint: "Add 2 to 10 different options, up to 100 characters each.",
+			optionLabel: "Option {number}",
+			removeOption: "Remove option {number}",
+			addOption: "Add option",
+			optionCount: "{count} / {max} options",
+			closingDate: "Closing date and time",
+			closingHint: "Use your device's time zone. Voting closes automatically.",
+			cancel: "Cancel",
+			saveChanges: "Save changes",
+			publish: "Publish poll",
+			errors: {
+				question: "Enter a question of up to 240 characters.",
+				description: "Keep the description to 1,000 characters or fewer.",
+				options: "Enter 2 to 10 different options, each up to 100 characters.",
+				closing: "Choose a valid closing date and time in the future.",
+				fallback: "Check the poll details and try again."
+			}
+		}
 	},
 	fr: {
 		apartments: {
@@ -806,7 +1360,11 @@ export const messages = {
 			filterHint: "Essayez d'afficher tous les appartements.",
 			showAll: "Afficher tous les appartements",
 			all: "Tous",
-			statuses: { registered: "Sur SyndiLink", unregistered: "Hors SyndiLink", vacant: "Vacant" },
+			statuses: {
+				registered: "Sur SyndiLink",
+				unregistered: "Hors SyndiLink",
+				vacant: "Vacant"
+			},
 			owner: "Propriétaire de l'appartement",
 			ownerUnknown: "Aucun propriétaire renseigné",
 			ownerPhoto: "Photo de profil de {name}",
@@ -840,7 +1398,7 @@ export const messages = {
 			deleteFloorPrompt: "Supprimer {floor} de cet immeuble ? Cet étage ne contient aucun appartement.",
 			floorDeletedPreview: "Étage {number} supprimé de l'aperçu.",
 			chooseOwner: "Choisir un propriétaire",
-			vacantHint: "Un appartement vacant n'a pas de propriétaire associé. Enregistrer ce statut efface les informations du propriétaire.",
+			vacantHint: "Un appartement vacant n'a pas de propriétaire associé. Enregistrer ce statut efface les informations du propriétaire."
 		},
 		calendar: {
 			title: "Calendrier de l'immeuble",
@@ -860,7 +1418,11 @@ export const messages = {
 			startTime: "Heure de début",
 			endTime: "Heure de fin",
 			categories: "Types d'événements",
-			types: { meeting: "Réunion", maintenance: "Entretien", announcement: "Annonce" },
+			types: {
+				meeting: "Réunion",
+				maintenance: "Entretien",
+				announcement: "Annonce"
+			},
 			upcoming: "Événements à venir",
 			emptyTitle: "Aucun événement à venir",
 			emptyManage: "Ajoutez une réunion ou une intervention pour informer les résidents.",
@@ -881,7 +1443,7 @@ export const messages = {
 			deleteHint: "Cet événement sera définitivement supprimé du calendrier de l'immeuble.",
 			eventAdded: "Événement ajouté au calendrier.",
 			eventUpdated: "Événement mis à jour.",
-			eventDeleted: "Événement supprimé.",
+			eventDeleted: "Événement supprimé."
 		},
 		chat: {
 			title: "Discussion de l'immeuble",
@@ -923,6 +1485,18 @@ export const messages = {
 			fileReadError: "Impossible de lire ce fichier. Sélectionnez-le à nouveau.",
 			readingFile: "Préparation de la pièce jointe…",
 			documentPreview: "Aperçu du PDF",
+			announcements: "Annonces",
+			emptyAnnouncements: "Aucune annonce pour le moment",
+			emptyAnnouncementsHint: "Les informations du propriétaire ou du syndic de votre immeuble apparaîtront ici.",
+			announcementsReadOnly: "Seuls le propriétaire et le syndic peuvent publier des annonces.",
+			unreadMessages: "Messages non lus",
+			messageActions: "Actions du message",
+			deleteMessage: "Supprimer le message",
+			deleteMessageTitle: "Supprimer ce message ?",
+			deleteMessageHint: "Le message et ses pièces jointes seront remplacés par une mention de suppression.",
+			cancelDelete: "Annuler",
+			messageDeleted: "Ce message a été supprimé",
+			messageDeletedFromPreview: "Message supprimé de l'aperçu de la discussion"
 		},
 		overview: {
 			title: "Vue d'ensemble de l'immeuble",
@@ -962,7 +1536,7 @@ export const messages = {
 			statuses: {
 				open: "Ouvert",
 				inProgress: "En cours",
-				resolved: "Résolu",
+				resolved: "Résolu"
 			},
 			upcomingEvents: "Événements à venir",
 			viewCalendar: "Voir le calendrier",
@@ -981,10 +1555,16 @@ export const messages = {
 				payment: "Un paiement mensuel a été enregistré.",
 				report: "Un signalement a été créé.",
 				member: "Un nouveau résident a rejoint l'immeuble.",
-				event: "Une réunion des résidents a été programmée.",
-			},
+				event: "Une réunion des résidents a été programmée."
+			}
 		},
-		nav: ["Fonctionnalités", "Comment ça marche", "La communauté", "FAQ", "Explorer les immeubles"],
+		nav: [
+			"Fonctionnalités",
+			"Comment ça marche",
+			"La communauté",
+			"FAQ",
+			"Explorer les immeubles"
+		],
 		language: "Langue",
 		signIn: "Connexion",
 		createAccount: "Créer un compte",
@@ -994,14 +1574,21 @@ export const messages = {
 			label: "Erreur 404",
 			title: "Cette page est introuvable",
 			description: "Le lien n'est peut-être plus à jour, ou l'adresse est incorrecte. Revenez à l'accueil ou recherchez votre immeuble.",
-			home: "Retour à l'accueil",
+			home: "Retour à l'accueil"
 		},
 		eyebrow: "GESTION DES IMMEUBLES RÉSIDENTIELS",
-		title: ["Votre immeuble.", "Mieux connecté."],
+		title: [
+			"Votre immeuble.",
+			"Mieux connecté."
+		],
 		intro: "Moins de messages à chercher. Plus de moments à partager. Un espace convivial pour que syndics, propriétaires et résidents organisent la vie de leur immeuble.",
 		start: "Commencer",
 		watch: "Découvrir les étapes",
-		benefits: ["Une communication claire", "Plus de transparence", "Un meilleur quotidien"],
+		benefits: [
+			"Une communication claire",
+			"Plus de transparence",
+			"Un meilleur quotidien"
+		],
 		photoAlt: "Immeuble contemporain ensoleillé avec balcons végétalisés et jardin bordé d'oliviers",
 		photoLabel: "Un lieu où l'on se sent chez soi",
 		photoCaption: "Une communauté plus unie commence par un lien.",
@@ -1013,65 +1600,81 @@ export const messages = {
 		features: [
 			{
 				title: "Communauté et échanges",
-				text: "Gardez le contact avec votre syndic et échangez simplement avec vos voisins.",
+				text: "Gardez le contact avec votre syndic et échangez simplement avec vos voisins."
 			},
 			{
 				title: "Des cotisations claires",
-				text: "Suivez les cotisations, les paiements enregistrés et les dépenses communes.",
+				text: "Suivez les cotisations, les paiements enregistrés et les dépenses communes."
 			},
 			{
 				title: "Un entretien suivi",
-				text: "Signalez un problème et suivez son évolution pour prendre soin des espaces communs.",
+				text: "Signalez un problème et suivez son évolution pour prendre soin des espaces communs."
 			},
 			{
 				title: "Calendrier et événements",
-				text: "Retrouvez réunions, interventions et dates importantes dans un calendrier partagé.",
+				text: "Retrouvez réunions, interventions et dates importantes dans un calendrier partagé."
 			},
 			{
 				title: "Une voix pour chacun",
-				text: "Recueillez les avis grâce aux sondages et favorisez les échanges dans l'immeuble.",
+				text: "Recueillez les avis grâce aux sondages et favorisez les échanges dans l'immeuble."
 			},
 			{
 				title: "Des annonces accessibles",
-				text: "Retrouvez les informations importantes sans parcourir tout l'historique du groupe.",
-			},
+				text: "Retrouvez les informations importantes sans parcourir tout l'historique du groupe."
+			}
 		],
 		stepsTag: "COMMENT ÇA MARCHE",
 		stepsTitle: "Votre communauté, connectée en trois étapes.",
 		steps: [
 			{
 				title: "Découvrez SyndiLink",
-				text: "Découvrez les outils pour organiser et suivre la vie de votre immeuble.",
+				text: "Découvrez les outils pour organiser et suivre la vie de votre immeuble."
 			},
 			{
 				title: "Trouvez votre immeuble",
-				text: "Créez un immeuble ou demandez à rejoindre votre communauté.",
+				text: "Créez un immeuble ou demandez à rejoindre votre communauté."
 			},
 			{
 				title: "Avancez ensemble",
-				text: "Partagez les nouvelles et organisez le quotidien avec vos voisins.",
-			},
+				text: "Partagez les nouvelles et organisez le quotidien avec vos voisins."
+			}
 		],
 		rolesTag: "PENSÉ POUR LES HABITANTS",
 		rolesTitle: "Des rôles différents. Un lieu partagé.",
 		rolesIntro: "Un espace adapté à chaque personne qui fait vivre l'immeuble.",
-		roleNames: ["Syndics", "Propriétaires", "Résidents"],
+		roleNames: [
+			"Syndics",
+			"Propriétaires",
+			"Résidents"
+		],
 		roles: [
 			{
 				title: "Moins de paperasse. Plus de sérénité.",
 				text: "Rassemblez la gestion quotidienne de votre immeuble dans un espace organisé.",
-				items: ["Gérez les appartements et les demandes d'adhésion", "Enregistrez cotisations et dépenses communes", "Tenez les résidents informés au bon moment"],
+				items: [
+					"Gérez les appartements et les demandes d'adhésion",
+					"Enregistrez cotisations et dépenses communes",
+					"Tenez les résidents informés au bon moment"
+				]
 			},
 			{
 				title: "Gardez un lien avec votre appartement.",
 				text: "Suivez les informations et les projets qui concernent votre immeuble.",
-				items: ["Consultez l'historique des cotisations de votre appartement", "Accédez aux informations communes autorisées", "Participez aux échanges et suivez les projets"],
+				items: [
+					"Consultez l'historique des cotisations de votre appartement",
+					"Accédez aux informations communes autorisées",
+					"Participez aux échanges et suivez les projets"
+				]
 			},
 			{
 				title: "Sentez-vous chez vous, ensemble.",
 				text: "Retrouvez les bonnes informations et les bonnes personnes sans chercher vos messages.",
-				items: ["Contactez votre syndic et vos voisins", "Signalez un problème et suivez son évolution", "Retrouvez annonces et événements"],
-			},
+				items: [
+					"Contactez votre syndic et vos voisins",
+					"Signalez un problème et suivez son évolution",
+					"Retrouvez annonces et événements"
+				]
+			}
 		],
 		together: "Un immeuble. Toute une communauté.",
 		togetherText: "Les personnes, les échanges et les petits détails qui améliorent le quotidien.",
@@ -1081,24 +1684,24 @@ export const messages = {
 		faqs: [
 			{
 				question: "À qui s'adresse SyndiLink ?",
-				answer: "SyndiLink s'adresse aux syndics, propriétaires et résidents. Chacun accède aux informations et aux outils qu'il est autorisé à utiliser.",
+				answer: "SyndiLink s'adresse aux syndics, propriétaires et résidents. Chacun accède aux informations et aux outils qu'il est autorisé à utiliser."
 			},
 			{
 				question: "Puis-je rejoindre plusieurs immeubles ?",
-				answer: "Oui. Un même compte peut appartenir à plusieurs immeubles. Vous pouvez gérer un immeuble et être propriétaire ou résident dans un autre, avec un rôle propre à chacun.",
+				answer: "Oui. Un même compte peut appartenir à plusieurs immeubles. Vous pouvez gérer un immeuble et être propriétaire ou résident dans un autre, avec un rôle propre à chacun."
 			},
 			{
 				question: "SyndiLink encaisse-t-il les cotisations ?",
-				answer: "Non. Vous payez directement votre syndic en dehors de SyndiLink. Le syndic enregistre les paiements reçus pour permettre le suivi des cotisations et des synthèses autorisées.",
+				answer: "Non. Vous payez directement votre syndic en dehors de SyndiLink. Le syndic enregistre les paiements reçus pour permettre le suivi des cotisations et des synthèses autorisées."
 			},
 			{
 				question: "Comment rejoindre mon immeuble ?",
-				answer: "Recherchez votre immeuble ou utilisez son code d'invitation, puis envoyez une demande avec les informations de votre appartement. Le syndic l'examine avant d'autoriser l'accès aux informations privées.",
+				answer: "Recherchez votre immeuble ou utilisez son code d'invitation, puis envoyez une demande avec les informations de votre appartement. Le syndic l'examine avant d'autoriser l'accès aux informations privées."
 			},
 			{
 				question: "Quelles langues seront disponibles ?",
-				answer: "SyndiLink est conçu pour l'anglais, le français et l'arabe, avec une mise en page de droite à gauche pour l'arabe. Vous pouvez déjà changer la langue de cette page avec le sélecteur.",
-			},
+				answer: "SyndiLink est conçu pour l'anglais, le français et l'arabe, avec une mise en page de droite à gauche pour l'arabe. Vous pouvez déjà changer la langue de cette page avec le sélecteur."
+			}
 		],
 		ctaTag: "MIEUX ENSEMBLE",
 		ctaTitle: "Un immeuble mieux connecté commence ici.",
@@ -1136,7 +1739,7 @@ export const messages = {
 			emptyHint: "Essayez un autre nom ou identifiant, ou sélectionnez une autre ville.",
 			clear: "Réinitialiser les filtres",
 			create: "Créer un immeuble",
-			createPreview: "Lorsque la création sera disponible, vous pourrez ajouter votre immeuble et inviter ses résidents. Cet aperçu ne crée aucun immeuble.",
+			createPreview: "Lorsque la création sera disponible, vous pourrez ajouter votre immeuble et inviter ses résidents. Cet aperçu ne crée aucun immeuble."
 		},
 		workspace: {
 			description: "L'espace partagé de votre immeuble.",
@@ -1157,27 +1760,32 @@ export const messages = {
 				polls: "Sondages",
 				apartments: "Appartements",
 				members: "Membres",
-				settings: "Paramètres",
-			},
+				settings: "Paramètres"
+			}
 		},
 		myBuildings: {
 			title: "Mes immeubles",
 			intro: "Accédez à tous vos immeubles et gérez-les au même endroit.",
-			activeTitle: "Vos immeubles", announcements: 'Annonces du bâtiment',
-			groupChat: 'Messages du groupe',
-			privateMessages: 'Messages privés',
-			events: 'Événements du calendrier',
-			payments: 'Paiements mensuels',
-			campaigns: 'Campagnes de collecte de fonds',
-			maintenance: 'Rapports de maintenance',
-			buildingUpdates: 'Mises à jour du bâtiment',
-			membershipUpdates: 'Mises à jour de l’adhésion',
+			activeTitle: "Vos immeubles",
+			announcements: "Annonces du bâtiment",
+			groupChat: "Messages du groupe",
+			privateMessages: "Messages privés",
+			events: "Événements du calendrier",
+			payments: "Paiements mensuels",
+			campaigns: "Campagnes de collecte de fonds",
+			maintenance: "Rapports de maintenance",
+			buildingUpdates: "Mises à jour du bâtiment",
+			membershipUpdates: "Mises à jour de l'adhésion",
 			prevxiew: "Aperçu · immeubles fictifs",
 			searchLabel: "Rechercher dans mes immeubles",
 			searchPlaceholder: "Nom de l'immeuble, ville ou quartier",
 			filterLabel: "Filtrer par votre rôle dans l'immeuble",
 			allBuildings: "Tous les immeubles",
-			roles: { owner: "Propriétaire", syndic: "Syndic", resident: "Résident" },
+			roles: {
+				owner: "Propriétaire",
+				syndic: "Syndic",
+				resident: "Résident"
+			},
 			workspaceUnavailable: "Espace pas encore disponible",
 			createUnavailable: "La création d'immeubles n'est pas encore disponible.",
 			pendingTitle: "Demandes d'adhésion en attente",
@@ -1187,7 +1795,7 @@ export const messages = {
 			emptyHint: "Vous n'avez pas encore rejoint ou créé d'immeuble. Recherchez le vôtre pour commencer, ou créez-en un lorsque cette option sera disponible.",
 			pendingOnlyHint: "Vos demandes d'adhésion sont encore en cours d'examen. Vos immeubles apparaîtront ici après validation.",
 			noResults: "Aucun immeuble correspondant",
-			noResultsHint: "Essayez un autre nom ou lieu, ou réinitialisez les filtres pour voir tous vos immeubles.",
+			noResultsHint: "Essayez un autre nom ou lieu, ou réinitialisez les filtres pour voir tous vos immeubles."
 		},
 		buildingDetails: {
 			back: "Retour à l'exploration des immeubles",
@@ -1213,14 +1821,13 @@ export const messages = {
 			notFoundHint: "Vérifiez l'identifiant ou recherchez l'immeuble dans l'annuaire.",
 			mapUnavailable: "L'emplacement de l'immeuble n'est pas disponible.",
 			mapLocationDisclaimer: "L'emplacement sur la carte est approximatif et peut ne pas correspondre à l'emplacement exact de l'immeuble",
-			showMap: "Afficher la carte",
+			showMap: "Afficher la carte"
 		},
 		auth: {
 			heroTitle: "Un peu plus chez",
 			restheroTitle: "vous.",
 			heroDescription: "Un moyen plus simple pour les résidents, propriétaires et syndics de prendre soin de leur immeuble ensemble.",
 			restheroDescription: "",
-
 			backToHome: "Retour à l'accueil",
 			createAccount: "Créez votre compte",
 			subtitle: "La vie de votre immeuble commence par un lien.",
@@ -1230,28 +1837,25 @@ export const messages = {
 			emailPlaceholder: "vous@exemple.com",
 			password: "Mot de passe",
 			confirmPassword: "Confirmer le mot de passe",
-			passwordHint: "Utilisez au moins 8 caractères, dont une majuscule et un caractère",
+			passwordHint: "Utilisez au moins 8 caractères, dont une majuscule et un caractère spécial.",
 			restpasswordHint: "spécial.",
 			createAccountButton: "Créer un compte",
 			alreadyHaveAccount: "Vous avez déjà un compte ?",
 			signIn: "Connexion",
-
 			welcomeBack: "Heureux de vous revoir",
 			signInDescription: "Connectez-vous pour suivre la vie de votre immeuble.",
 			forgotPassword: "Mot de passe oublié ?",
 			newAccount: "Nouveau sur SyndiLink ?",
 			Register: "Créer un compte",
 			signInButton: "Connexion",
-
 			passwordError: "Veuillez saisir un mot de passe valide.",
-			confirmPasswordError: "Les mots de passe ne correspondent pas. Réessayez.",
+			confirmPasswordError: "Les mots de passe ne correspondent pas. Réessayez."
 		},
 		forgotPassword: {
 			forgotPasswordTitle: "Mot de passe oublié ?",
 			forgotPasswordDescription: "Entrez votre adresse e-mail et nous vous enverrons un lien de réinitialisation.",
 			emailError: "Veuillez saisir une adresse e-mail valide.",
 			sendResetLink: "Envoyer le lien de réinitialisation",
-
 			title: "Réinitialiser votre mot de passe",
 			description: "Choisissez un nouveau mot de passe pour votre compte SyndiLink.",
 			newPassword: "Nouveau mot de passe",
@@ -1259,8 +1863,7 @@ export const messages = {
 			confirmPassword: "Confirmer le nouveau mot de passe",
 			confirmPasswordPlaceholder: "Saisissez à nouveau votre mot de passe",
 			resetPassword: "Réinitialiser le mot de passe",
-
-			backToSignIn: "Retour à la connexion",
+			backToSignIn: "Retour à la connexion"
 		},
 		verifyEmail: {
 			title: "Vérifiez votre adresse e-mail",
@@ -1271,7 +1874,7 @@ export const messages = {
 			verifyButton: "Vérifier l'adresse e-mail",
 			noCode: "Vous n'avez pas reçu de code ?",
 			resendCode: "Renvoyer le code",
-			backToSignIn: "Retour à la connexion",
+			backToSignIn: "Retour à la connexion"
 		},
 		completeProfile: {
 			title: "Complétez votre profil",
@@ -1289,194 +1892,291 @@ export const messages = {
 			phoneNumber: "Numéro de téléphone",
 			phoneNumberPlaceholder: "Numéro de téléphone",
 			completeProfileButton: "Compléter le profil",
-
 			usernameRequired: "Le nom d'utilisateur est obligatoire",
 			firstNameRequired: "Le prénom est obligatoire",
 			lastNameRequired: "Le nom de famille est obligatoire",
+			photoError: "Choisissez une image JPEG, PNG ou WebP de 5 Mo maximum."
 		},
-
-		settings: {
-			title: 'Paramètres du bâtiment',
-			intro: 'Gérer les informations et l’adresse de votre bâtiment.',
-			previewRole: 'Rôle dans l’aperçu',
-			roles: {
-				owner: 'Propriétaire',
-				syndic: 'Syndic',
-				resident: 'Résident',
+		account: {
+			title: "Mon compte",
+			description: "Gérez vos informations personnelles, votre sécurité et vos préférences.",
+			tabs: {
+				profile: "Profil",
+				security: "Sécurité",
+				notifications: "Notifications",
+				account: "Compte"
 			},
-			creator: 'J’ai créé ce bâtiment',
-			// residentNotice: 'Les résidents peuvent consulter ces paramètres, mais ne peuvent pas les modifier.',
+			saved: "Modifications enregistrées dans cet aperçu.",
+			saveChanges: "Enregistrer les modifications",
+			cancel: "Annuler",
+			profile: {
+				title: "Informations personnelles",
+				description: "Gardez vos informations à jour afin que votre communauté puisse vous reconnaître.",
+				profilePicture: "Photo de profil",
+				photoHint: "JPG, PNG ou WebP. Jusqu'à 5 Mo.",
+				photoError: "Choisissez une image JPEG, PNG ou WebP de 5 Mo maximum.",
+				uploadPhoto: "Télécharger une photo",
+				firstName: "Prénom",
+				lastName: "Nom",
+				username: "Nom d'utilisateur",
+				phoneNumber: "Numéro de téléphone",
+				optional: "(Facultatif)",
+				firstNamePlaceholder: "Entrez votre prénom",
+				lastNamePlaceholder: "Entrez votre nom",
+				usernamePlaceholder: "Entrez votre nom d'utilisateur",
+				memberSince: "Membre depuis",
+				cancelButtom: "Annuler",
+				saveButtom: "Enregistrer les modifications"
+			},
+			security: {
+				emailAddress: "Adresse e-mail",
+				emailDescription: "Utilisée pour les mises à jour du compte et la connexion.",
+				emailVerified: "Vérifiée",
+				emailNotVerified: "Non vérifiée",
+				changeEmail: "Modifier l'adresse e-mail",
+				continueButton: "Continuer",
+				passwordTitle: "Mot de passe",
+				passwordDescription: "Choisissez un mot de passe sécurisé que vous n'utilisez pas ailleurs.",
+				passwordSet: "Mot de passe défini",
+				noPasswordSet: "Aucun mot de passe défini",
+				changePassword: "Modifier le mot de passe",
+				addPassword: "Ajouter un mot de passe",
+				twoFactorTitle: "Authentification à deux facteurs",
+				twoFactorDescription: "Ajoutez une deuxième étape de vérification lors de la connexion.",
+				disabled: "Désactivée",
+				enabled: "Activer",
+				enable2FA: "Activer la 2FA",
+				disable2FA: "Désactiver la 2FA",
+				connectedAccounts: "Comptes connectés",
+				connectedAccountsDescription: "Utilisez votre compte Google comme autre moyen de connexion.",
+				google: "Google",
+				googleConnected: "Connecté",
+				googleDisconnected: "Déconnecté",
+				disconnectGoogle: "Déconnecter Google",
+				connectGoogle: "Connecter Google",
+				newEmailAddress: "Nouvelle adresse e-mail",
+				changePasswordTitle: "Modifier le mot de passe",
+				addPasswordTitle: "Ajouter un mot de passe",
+				passwordModalDescription: "Choisissez un mot de passe sécurisé que vous n'utilisez pas ailleurs.",
+				currentPassword: "Mot de passe actuel",
+				newPassword: "Nouveau mot de passe",
+				confirmNewPassword: "Confirmer le nouveau mot de passe",
+				passwordHint: "Au moins 8 caractères, une majuscule et un symbole.",
+				enterCurrentPassword: "Veuillez saisir votre mot de passe actuel.",
+				enterNewPassword: "Veuillez saisir un nouveau mot de passe.",
+				confirmPassword: "Veuillez confirmer votre nouveau mot de passe.",
+				incorrectCurrentPassword: "Le mot de passe actuel est incorrect.",
+				passwordRequirementsError: "Le mot de passe doit contenir au moins 8 caractères, une majuscule et un symbole.",
+				passwordMismatch: "Les mots de passe ne correspondent pas.",
+				googleOnlyWarning: "Google est votre seule méthode de connexion. Ajoutez un mot de passe avant de dissocier votre compte Google.",
+				connectGoogleTitle: "Connecter Google",
+				disconnectGoogleTitle: "Déconnecter Google",
+				connectGoogleDescription: "Simule la connexion de Google à ce compte. Aucune fenêtre de connexion Google ne s'ouvrira.",
+				disconnectGoogleDescription: "Vous pourrez toujours vous connecter avec votre mot de passe. Aucune connexion Google réelle ne sera supprimée.",
+				confirm: "Confirmer",
+				profilePhotoAlt: "Photo de profil"
+			},
+			notifications: {
+				notificationsTitle: "Préférences de notification",
+				notificationsDescription: "Choisissez comment SyndiLink vous tient informé concernant votre compte.",
+				inAppNotifications: "Notifications dans l'application",
+				inAppNotificationsDescription: "Consultez les mises à jour dans votre centre de notifications.",
+				browserNotifications: "Notifications du navigateur",
+				browserNotificationsDescription: "Affichez les mises à jour dans votre navigateur. Aucune autorisation du navigateur n'est demandée dans cet aperçu.",
+				emailNotifications: "Notifications par e-mail",
+				emailNotificationsDescription: "Recevez les mises à jour importantes par e-mail.",
+				notificationSounds: "Sons de notification",
+				notificationSoundsDescription: "Émettez un son lorsque de nouvelles notifications arrivent. Aucun son n'est émis dans cet aperçu.",
+				buildingPreferencesTitle: "Vous cherchez les préférences de votre immeuble ?",
+				buildingPreferencesDescription: "Gérez les annonces, les messages, les événements et les autres actualités de votre immeuble dans les paramètres de chaque immeuble."
+			},
+			account: {
+				generalPreferencesTitle: "Préférences générales",
+				generalPreferencesDescription: "Choisissez la langue avec laquelle vous vous sentez le plus à l'aise.",
+				preferredLanguage: "Langue préférée",
+				languageAppliedHint: "S'applique immédiatement à cet aperçu. Actualiser rétablit l'anglais.",
+				deleteAccount: "Supprimer le compte",
+				deleteAccountDescription: "Supprimez définitivement votre compte et quittez vos bâtiments. Cette action est irréversible sur un compte réel.",
+				residentDeletionNotice: "Vous êtes résident. Vous pouvez continuer vers l'aperçu de la suppression du compte.",
 
-			generalTitle: 'Informations générales',
-			generalIntro: 'Les informations qui permettent aux utilisateurs de reconnaître votre bâtiment.',
-			buildingDetails: 'Détails du bâtiment',
-			buildingCode: 'Code du bâtiment',
-			copyCode: 'Copier le code du bâtiment',
-			codeCopied: 'Code du bâtiment copié.',
-			codeSelected: 'Code du bâtiment sélectionné. Utilisez votre clavier pour le copier.',
-
-			cover: 'Image de couverture',
-			coverAlt: 'Image de couverture du bâtiment : {name}',
-			coverUnavailable: 'Image de couverture indisponible',
-			noCover: 'Aucune image de couverture',
-			coverHint: 'Choisissez une image JPEG, PNG ou WebP de 5 Mo maximum. Le choix d’une autre image remplacera la couverture actuelle. Aucun fichier ne sera envoyé.',
-			chooseCover: 'Choisir un fichier',
-			readingCover: 'Lecture de l’image...',
-			noFile: 'Aucun fichier sélectionné',
-			removeCover: 'Supprimer la couverture',
-			invalidCover: 'Choisissez une image JPEG, PNG ou WebP de 5 Mo maximum.',
-			unreadableCover: 'Impossible d’ouvrir cette image.',
-
-			name: 'Nom du bâtiment',
-			description: 'Description',
-			descriptionHint: 'Une brève présentation de votre bâtiment. 500 caractères maximum.',
-
-			addressTitle: 'Adresse du bâtiment',
-			addressIntro: 'Veillez à ce que l’adresse de votre bâtiment soit claire et à jour.',
-			city: 'Ville',
-			neighborhood: 'Quartier',
-			streetAddress: 'Adresse de la rue',
-			buildingNumber: 'Numéro du bâtiment',
-			postalCode: 'Code postal',
-
-			locationTitle: 'Localisation géographique',
-			locationIntro: 'Coordonnées facultatives pour localiser votre bâtiment.',
-			locationHint: 'Soyez physiquement dans le bâtiment avant d’utiliser votre position actuelle. Vous pouvez également saisir les coordonnées manuellement. Renseignez les deux coordonnées ou laissez les deux champs vides.',
-			useLocation: 'Utiliser ma position actuelle',
-			locating: 'Localisation en cours...',
-			clearCoordinates: 'Effacer les coordonnées',
-			latitude: 'Latitude',
-			longitude: 'Longitude',
-			locationUnavailable: 'Le service de géolocalisation est indisponible. Saisissez les coordonnées manuellement.',
-			locationError: 'Impossible d’obtenir votre position. Vérifiez les autorisations de votre navigateur ou saisissez les coordonnées manuellement.',
-			locationAdded: 'Les coordonnées de votre position actuelle ont été ajoutées au formulaire.',
-
-			required: 'Obligatoire',
-			optional: 'Facultatif',
-			fieldRequired: 'Ce champ est obligatoire.',
-			coordinatePair: 'Renseignez les deux coordonnées ou laissez les deux champs vides.',
-			coordinateRange: 'Saisissez un nombre compris entre {min} et {max}.',
-
-			updateLater: 'Vous pourrez modifier ces informations ultérieurement.',
-			previewOnly: 'Les modifications restent dans cet aperçu jusqu’au rechargement de la page.',
-			discard: 'Annuler les modifications',
-			discarded: 'Les modifications non enregistrées ont été annulées.',
-			save: 'Enregistrer les modifications',
-			saved: 'Les modifications ont été enregistrées dans cet aperçu.',
-
-			dangerTitle: 'Zone de danger',
-			dangerIntro: 'La suppression d’un bâtiment entraîne la suppression définitive de son espace de travail et des données associées. Seule la personne ayant créé ce bâtiment peut le supprimer.',
-			deleteBuilding: 'Supprimer le bâtiment',
-			deleteTitle: 'Supprimer ce bâtiment ?',
-			deleteDescription: 'Dans la version finale de l’application, cette action supprimerait définitivement {name} et les données associées. Rien ne sera supprimé dans cet aperçu.',
-			cancel: 'Annuler',
-			confirmDelete: 'Confirmer l’action de démonstration',
-			deleteSimulated: 'Action de démonstration confirmée. Aucun élément n’a été supprimé.',
-			selectedFile: 'Fichier sélectionné : {name}',
-			announcements: 'Annonces du bâtiment',
-			groupChat: 'Messages du groupe',
-			privateMessages: 'Messages privés',
-			events: 'Événements du calendrier',
-			payments: 'Paiements mensuels',
-			campaigns: 'Campagnes de collecte de fonds',
-			maintenance: 'Rapports de maintenance',
-			buildingUpdates: 'Mises à jour du bâtiment',
-			membershipUpdates: 'Mises à jour de l’adhésion',
-			notificationTitle: 'Préférences de notification',
-			notificationIntro: 'Choisissez les notifications que vous souhaitez recevoir concernant ce bâtiment.',
+				deletionBlockedTitle: "Transférez vos responsabilités d'abord",
+				deletionBlockedDescription: "Vous êtes le seul gestionnaire des immeubles ci-dessous. Transférez votre rôle ou supprimez ces immeubles avant de supprimer votre compte.",
+				onlyManager: "Seul gestionnaire",
+				deleteConfirmationTitle: "Supprimer le compte ?",
+				deleteConfirmationDescription: "Votre profil sera supprimé et vous perdrez l'accès à vos immeubles. Confirmez votre identité pour continuer cette simulation.",
+				confirmWithPassword: "Confirmez avec votre mot de passe de démonstration",
+				deletionPreviewNotice: "Les modifications restent dans cet aperçu et sont réinitialisées après actualisation. Aucun e-mail n'est envoyé et aucun compte réel n'est modifié.",
+				incorrectDeletePassword: "Mot de passe incorrect. Veuillez réessayer.",
+			},
+			accountDetailsNote: "Les informations de votre compte sont personnelles. Les rôles au sein des immeubles sont gérés séparément dans chaque espace de travail."
+		},
+		settings: {
+			title: "Paramètres du bâtiment",
+			intro: "Gérer les informations et l'adresse de votre bâtiment.",
+			previewRole: "Rôle dans l'aperçu",
+			roles: {
+				owner: "Propriétaire",
+				syndic: "Syndic",
+				resident: "Résident"
+			},
+			creator: "J'ai créé ce bâtiment",
+			generalTitle: "Informations générales",
+			generalIntro: "Les informations qui permettent aux utilisateurs de reconnaître votre bâtiment.",
+			buildingDetails: "Détails du bâtiment",
+			buildingCode: "Code du bâtiment",
+			copyCode: "Copier le code du bâtiment",
+			codeCopied: "Code du bâtiment copié.",
+			codeSelected: "Code du bâtiment sélectionné. Utilisez votre clavier pour le copier.",
+			cover: "Image de couverture",
+			coverAlt: "Image de couverture du bâtiment : {name}",
+			coverUnavailable: "Image de couverture indisponible",
+			noCover: "Aucune image de couverture",
+			coverHint: "Choisissez une image JPEG, PNG ou WebP de 5 Mo maximum. Le choix d'une autre image remplacera la couverture actuelle. Aucun fichier ne sera envoyé.",
+			chooseCover: "Choisir un fichier",
+			readingCover: "Lecture de l'image...",
+			noFile: "Aucun fichier sélectionné",
+			removeCover: "Supprimer la couverture",
+			invalidCover: "Choisissez une image JPEG, PNG ou WebP de 5 Mo maximum.",
+			unreadableCover: "Impossible d'ouvrir cette image.",
+			name: "Nom du bâtiment",
+			description: "Description",
+			descriptionHint: "Une brève présentation de votre bâtiment. 500 caractères maximum.",
+			addressTitle: "Adresse du bâtiment",
+			addressIntro: "Veillez à ce que l'adresse de votre bâtiment soit claire et à jour.",
+			city: "Ville",
+			neighborhood: "Quartier",
+			streetAddress: "Adresse de la rue",
+			buildingNumber: "Numéro du bâtiment",
+			postalCode: "Code postal",
+			locationTitle: "Localisation géographique",
+			locationIntro: "Coordonnées facultatives pour localiser votre bâtiment.",
+			locationHint: "Soyez physiquement dans le bâtiment avant d'utiliser votre position actuelle. Vous pouvez également saisir les coordonnées manuellement. Renseignez les deux coordonnées ou laissez les deux champs vides.",
+			useLocation: "Utiliser ma position actuelle",
+			locating: "Localisation en cours...",
+			clearCoordinates: "Effacer les coordonnées",
+			latitude: "Latitude",
+			longitude: "Longitude",
+			locationUnavailable: "Le service de géolocalisation est indisponible. Saisissez les coordonnées manuellement.",
+			locationError: "Impossible d'obtenir votre position. Vérifiez les autorisations de votre navigateur ou saisissez les coordonnées manuellement.",
+			locationAdded: "Les coordonnées de votre position actuelle ont été ajoutées au formulaire.",
+			required: "Obligatoire",
+			optional: "Facultatif",
+			fieldRequired: "Ce champ est obligatoire.",
+			coordinatePair: "Renseignez les deux coordonnées ou laissez les deux champs vides.",
+			coordinateRange: "Saisissez un nombre compris entre {min} et {max}.",
+			updateLater: "Vous pourrez modifier ces informations ultérieurement.",
+			previewOnly: "Les modifications restent dans cet aperçu jusqu'au rechargement de la page.",
+			discard: "Annuler les modifications",
+			discarded: "Les modifications non enregistrées ont été annulées.",
+			save: "Enregistrer les modifications",
+			saved: "Les modifications ont été enregistrées dans cet aperçu.",
+			dangerTitle: "Zone de danger",
+			dangerIntro: "La suppression d'un bâtiment entraîne la suppression définitive de son espace de travail et des données associées. Seule la personne ayant créé ce bâtiment peut le supprimer.",
+			deleteBuilding: "Supprimer le bâtiment",
+			deleteTitle: "Supprimer ce bâtiment ?",
+			deleteDescription: "Dans la version finale de l'application, cette action supprimerait définitivement {name} et les données associées. Rien ne sera supprimé dans cet aperçu.",
+			cancel: "Annuler",
+			confirmDelete: "Confirmer l'action de démonstration",
+			deleteSimulated: "Action de démonstration confirmée. Aucun élément n'a été supprimé.",
+			selectedFile: "Fichier sélectionné : {name}",
+			announcements: "Annonces du bâtiment",
+			groupChat: "Messages du groupe",
+			privateMessages: "Messages privés",
+			events: "Événements du calendrier",
+			payments: "Paiements mensuels",
+			campaigns: "Campagnes de collecte de fonds",
+			maintenance: "Rapports de maintenance",
+			buildingUpdates: "Mises à jour du bâtiment",
+			membershipUpdates: "Mises à jour de l'adhésion",
+			notificationTitle: "Préférences de notification",
+			notificationIntro: "Choisissez les notifications que vous souhaitez recevoir concernant ce bâtiment."
 		},
 		resident_settings: {
-			title: 'Paramètres du bâtiment',
-			intro: 'Consultez votre adhésion et choisissez les notifications que vous souhaitez recevoir de ce bâtiment.',
-
-			buildingInfoTitle: 'Informations sur le bâtiment',
-			buildingInfoIntro: 'Les informations du bâtiment sont gérées par les propriétaires et les syndics.',
-			coverUnavailable: 'Image de couverture indisponible',
-			noCover: 'Aucune image de couverture pour le moment',
-			buildingName: 'Nom du bâtiment',
-			buildingCode: 'Code du bâtiment',
-			address: 'Adresse',
-			addressUnavailable: 'Adresse indisponible',
-			notProvided: 'Non renseigné',
-
-			membershipTitle: 'Mon adhésion',
-			membershipIntro: 'Votre rôle et les appartements qui vous sont attribués dans ce bâtiment.',
-			membershipStatus: 'Statut de l’adhésion',
-			active: 'Actif',
-			inactive: 'Inactif',
-			role: 'Rôle',
-			resident: 'Résident',
-			assignedApartments: 'Appartements attribués',
-			apartment: 'Appartement',
-			memberSince: 'Membre depuis',
-
-			notificationTitle: 'Préférences de notification',
-			notificationIntro: 'Choisissez les mises à jour que vous souhaitez recevoir de ce bâtiment, notamment les nouveaux éléments, les modifications et les suppressions.',
-			on: 'Activé',
-			off: 'Désactivé',
-			notificationNote: 'Ces préférences s’appliquent uniquement à ce bâtiment. Les modifications sont conservées sur cette page et ne sont pas enregistrées dans votre compte.',
-
-			dangerTitle: 'Zone de danger',
-			dangerIntro: 'Quittez cette résidence sans supprimer le bâtiment.',
-			leaveResidence: 'Quitter la résidence',
-			leaveTitle: 'Quitter cette résidence ?',
-			leaveDescription: 'Ceci est un aperçu. La confirmation ne supprimera pas votre adhésion.',
-			cancel: 'Annuler',
-			confirmDeparture: 'Confirmer le départ',
-			departureSimulated: 'Départ simulé. Votre adhésion n’a pas été modifiée.',
-			announcements: 'Annonces du bâtiment',
-			groupChat: 'Messages du groupe',
-			privateMessages: 'Messages privés',
-			events: 'Événements du calendrier',
-			payments: 'Paiements mensuels',
-			campaigns: 'Campagnes de collecte de fonds',
-			maintenance: 'Rapports de maintenance',
-			buildingUpdates: 'Mises à jour du bâtiment',
-			membershipUpdates: 'Mises à jour de l’adhésion',
-			announcementsDescription: 'Recevez les annonces des propriétaires et des syndics dans le chat du bâtiment.',
-			groupChatDescription: 'Recevez des notifications concernant les nouveaux messages du groupe, leurs modifications et leurs suppressions.',
-			privateMessagesDescription: 'Recevez des notifications concernant les messages privés qui vous sont envoyés.',
-			eventsDescription: 'Soyez informé des nouveaux événements, des modifications et des annulations.',
-			paymentsDescription: 'Recevez les confirmations de paiement, les modifications et les rappels.',
-			campaignsDescription: 'Suivez les campagnes et les mises à jour concernant les contributions.',
-			maintenanceDescription: 'Recevez des notifications concernant les rapports de maintenance et les changements de statut.',
-			buildingUpdatesDescription: 'Soyez informé des modifications concernant les informations du bâtiment, les étages et les appartements.',
-			membershipUpdatesDescription: 'Recevez des notifications concernant votre adhésion et l’attribution des appartements.',
+			title: "Paramètres du bâtiment",
+			intro: "Consultez votre adhésion et choisissez les notifications que vous souhaitez recevoir de ce bâtiment.",
+			buildingInfoTitle: "Informations sur le bâtiment",
+			buildingInfoIntro: "Les informations du bâtiment sont gérées par les propriétaires et les syndics.",
+			coverUnavailable: "Image de couverture indisponible",
+			noCover: "Aucune image de couverture pour le moment",
+			buildingName: "Nom du bâtiment",
+			buildingCode: "Code du bâtiment",
+			address: "Adresse",
+			addressUnavailable: "Adresse indisponible",
+			notProvided: "Non renseigné",
+			membershipTitle: "Mon adhésion",
+			membershipIntro: "Votre rôle et les appartements qui vous sont attribués dans ce bâtiment.",
+			membershipStatus: "Statut de l'adhésion",
+			active: "Actif",
+			inactive: "Inactif",
+			role: "Rôle",
+			resident: "Résident",
+			assignedApartments: "Appartements attribués",
+			apartment: "Appartement",
+			memberSince: "Membre depuis",
+			notificationTitle: "Préférences de notification",
+			notificationIntro: "Choisissez les mises à jour que vous souhaitez recevoir de ce bâtiment, notamment les nouveaux éléments, les modifications et les suppressions.",
+			on: "Activé",
+			off: "Désactivé",
+			notificationNote: "Ces préférences s'appliquent uniquement à ce bâtiment. Les modifications sont conservées sur cette page et ne sont pas enregistrées dans votre compte.",
+			dangerTitle: "Zone de danger",
+			dangerIntro: "Quittez cette résidence sans supprimer le bâtiment.",
+			leaveResidence: "Quitter la résidence",
+			leaveTitle: "Quitter cette résidence ?",
+			leaveDescription: "Ceci est un aperçu. La confirmation ne supprimera pas votre adhésion.",
+			cancel: "Annuler",
+			confirmDeparture: "Confirmer le départ",
+			departureSimulated: "Départ simulé. Votre adhésion n'a pas été modifiée.",
+			announcements: "Annonces du bâtiment",
+			groupChat: "Messages du groupe",
+			privateMessages: "Messages privés",
+			events: "Événements du calendrier",
+			payments: "Paiements mensuels",
+			campaigns: "Campagnes de collecte de fonds",
+			maintenance: "Rapports de maintenance",
+			buildingUpdates: "Mises à jour du bâtiment",
+			membershipUpdates: "Mises à jour de l'adhésion",
+			announcementsDescription: "Recevez les annonces des propriétaires et des syndics dans le chat du bâtiment.",
+			groupChatDescription: "Recevez des notifications concernant les nouveaux messages du groupe, leurs modifications et leurs suppressions.",
+			privateMessagesDescription: "Recevez des notifications concernant les messages privés qui vous sont envoyés.",
+			eventsDescription: "Soyez informé des nouveaux événements, des modifications et des annulations.",
+			paymentsDescription: "Recevez les confirmations de paiement, les modifications et les rappels.",
+			campaignsDescription: "Suivez les campagnes et les mises à jour concernant les contributions.",
+			maintenanceDescription: "Recevez des notifications concernant les rapports de maintenance et les changements de statut.",
+			buildingUpdatesDescription: "Soyez informé des modifications concernant les informations du bâtiment, les étages et les appartements.",
+			membershipUpdatesDescription: "Recevez des notifications concernant votre adhésion et l'attribution des appartements."
 		},
 		createBuilding: {
 			skipLink: "Aller au formulaire de création",
-			breadcrumb: "Configuration de l’immeuble",
+			breadcrumb: "Configuration de l'immeuble",
 			breadcrumbCurrent: "Créer un immeuble",
 			title: "Créez votre immeuble",
 			intro: "Renseignez les informations essentielles, organisez les étages et vérifiez le récapitulatif avant de terminer.",
 			navigationLabel: "Sections du formulaire de création",
-
 			sections: {
 				details: {
 					nav: "Informations",
-					title: "Informations sur l’immeuble",
-					note: "Choisissez un nom que les résidents reconnaîtront.",
+					title: "Informations sur l'immeuble",
+					note: "Choisissez un nom que les résidents reconnaîtront."
 				},
 				location: {
 					nav: "Adresse",
-					title: "Adresse de l’immeuble",
-					note: "Aidez les résidents à trouver la bonne adresse.",
+					title: "Adresse de l'immeuble",
+					note: "Aidez les résidents à trouver la bonne adresse."
 				},
 				structure: {
 					nav: "Étages et appartements",
-					title: "Structure de l’immeuble",
-					note: "Indiquez les étages et les appartements de votre immeuble.",
+					title: "Structure de l'immeuble",
+					note: "Indiquez les étages et les appartements de votre immeuble."
 				},
 				contribution: {
 					nav: "Cotisation mensuelle",
 					title: "Cotisation mensuelle",
-					note: "Définissez la cotisation mensuelle de chaque appartement.",
-				},
+					note: "Définissez la cotisation mensuelle de chaque appartement."
+				}
 			},
-
 			required: "Obligatoire",
 			optional: "Facultatif",
-			name: "Nom de l’immeuble",
+			name: "Nom de l'immeuble",
 			namePlaceholder: "Ex. : Résidence Les Oliviers",
 			role: "Votre rôle",
 			owner: "Propriétaire",
@@ -1484,26 +2184,24 @@ export const messages = {
 			syndic: "Syndic",
 			syndicNote: "Je gère cet immeuble pour le compte de la copropriété.",
 			description: "Description",
-			descriptionPlaceholder: "Quelques mots sur l’immeuble ou ses résidents.",
-
-			cover: "Photo de l’immeuble",
+			descriptionPlaceholder: "Quelques mots sur l'immeuble ou ses résidents.",
+			cover: "Photo de l'immeuble",
 			coverIntro: "Une photo pour reconnaître votre immeuble",
 			coverFormats: "JPEG, PNG ou WebP · 5 Mo maximum",
-			coverAlt: "Aperçu de la photo de l’immeuble",
+			coverAlt: "Aperçu de la photo de l'immeuble",
 			chooseImage: "Choisir une image",
-			chooseCoverLabel: "Choisir une photo de l’immeuble",
-			replaceImage: "Remplacer l’image",
-			removeImage: "Supprimer l’image",
+			chooseCoverLabel: "Choisir une photo de l'immeuble",
+			replaceImage: "Remplacer l'image",
+			removeImage: "Supprimer l'image",
 			invalidImage: "Choisissez une image JPEG, PNG ou WebP de 5 Mo maximum.",
-			imagePreviewError: "Impossible d’afficher cette image.",
-
+			imagePreviewError: "Impossible d'afficher cette image.",
 			city: "Ville",
 			cityPlaceholder: "Sélectionnez ou saisissez une ville",
 			neighborhood: "Quartier",
 			neighborhoodPlaceholder: "Ex. : Hay Al Qods",
 			street: "Rue ou avenue",
 			streetPlaceholder: "Ex. : avenue Mohammed VI",
-			buildingNumber: "Numéro d’immeuble",
+			buildingNumber: "Numéro d'immeuble",
 			buildingNumberPlaceholder: "Ex. : 24B",
 			postalCode: "Code postal",
 			postalCodePlaceholder: "Ex. : 25000",
@@ -1516,52 +2214,464 @@ export const messages = {
 			gpsError: "Impossible de détecter votre position. Saisissez les coordonnées manuellement.",
 			latitude: "Latitude",
 			longitude: "Longitude",
-
 			structureCounts: "{floors} · {apartments}",
-			floorCount: { one: "{count} étage", other: "{count} étages" },
-			apartmentCount: { one: "{count} appartement", other: "{count} appartements" },
-			shortApartmentCount: { one: "{count} apt", other: "{count} apts" },
+			floorCount: {
+				one: "{count} étage",
+				other: "{count} étages"
+			},
+			apartmentCount: {
+				one: "{count} appartement",
+				other: "{count} appartements"
+			},
+			shortApartmentCount: {
+				one: "{count} apt",
+				other: "{count} apts"
+			},
 			groundFloorIncluded: "Rez-de-chaussée inclus",
 			groundFloor: "Rez-de-chaussée",
 			floorName: "Étage {number}",
-			apartmentCountLabel: "Nombre d’appartements",
-			apartmentCountForFloor: "Nombre d’appartements — {floor}",
+			apartmentCountLabel: "Nombre d'appartements",
+			apartmentCountForFloor: "Nombre d'appartements — {floor}",
 			apartmentLabel: "Appartement {number} — {floor}",
-			removeApartment: "Supprimer l’appartement {unit} — {floor}",
-			removeFloor: "Supprimer l’étage",
+			removeApartment: "Supprimer l'appartement {unit} — {floor}",
+			removeFloor: "Supprimer l'étage",
 			addFloor: "Ajouter un étage",
-			structureNote: "Jusqu’à 20 étages, rez-de-chaussée inclus, et 30 appartements par étage. Chaque numéro d’appartement doit être unique.",
-
+			structureNote: "Jusqu'à 20 étages, rez-de-chaussée inclus, et 30 appartements par étage. Chaque numéro d'appartement doit être unique.",
 			monthlyFee: "Cotisation mensuelle par appartement",
 			monthlyFeePlaceholder: "Ex. : 250",
 			expectedCollection: "Total mensuel estimé",
 			collectionEmpty: "Saisissez la cotisation mensuelle pour afficher le total estimé.",
 			collectionCalculation: "Cotisation mensuelle × {apartments}.",
-
-			sidebarLabel: "Récapitulatif et structure de l’immeuble",
-			summary: "Récapitulatif de l’immeuble",
+			sidebarLabel: "Récapitulatif et structure de l'immeuble",
+			summary: "Récapitulatif de l'immeuble",
 			newBuilding: "Votre nouvel immeuble",
-			missingLocation: "Ajoutez l’adresse de votre immeuble",
-			totalFloors: "Nombre d’étages",
+			missingLocation: "Ajoutez l'adresse de votre immeuble",
+			totalFloors: "Nombre d'étages",
 			apartments: "Appartements",
 			monthlyCollection: "Total mensuel",
-			previewTitle: "Votre immeuble en un coup d’œil",
-			previewIntro: "Les numéros d’appartement se mettent à jour pendant la saisie.",
-
-			demoNote: "Cette démo n’enregistre pas vos informations.",
+			previewTitle: "Votre immeuble en un coup d'œil",
+			previewIntro: "Les numéros d'appartement se mettent à jour pendant la saisie.",
+			demoNote: "Cette démo n'enregistre pas vos informations.",
 			cancel: "Annuler",
-			submit: "Créer l’immeuble",
+			submit: "Créer l'immeuble",
 			missingDetails: "Saisissez un nom, une ville, un quartier et une rue.",
 			invalidApartments: "Ajoutez au moins un appartement et attribuez un numéro unique à chacun.",
 			incompleteGps: "Saisissez les deux coordonnées GPS ou laissez les deux champs vides.",
-			validated: "Les informations de l’immeuble sont valides pour cette session. Rien n’a été enregistré sur un serveur.",
-
-			discardTitle: "Effacer les informations de l’immeuble ?",
-			discardDescription: "Le formulaire sera vidé et la structure de l’immeuble sera réinitialisée.",
+			validated: "Les informations de l'immeuble sont valides pour cette session. Rien n'a été enregistré sur un serveur.",
+			discardTitle: "Effacer les informations de l'immeuble ?",
+			discardDescription: "Le formulaire sera vidé et la structure de l'immeuble sera réinitialisée.",
 			keepEditing: "Continuer la saisie",
 			discard: "Effacer les informations",
-			footer: "SyndiLink · Gestion d’immeubles résidentiels",
+			footer: "SyndiLink · Gestion d'immeubles résidentiels"
 		},
+		members: {
+			members: "Membres",
+			title: "Membres",
+			intro: "Consultez les membres et gérez les accès à votre immeuble.",
+			stats: {
+				owner: "Propriétaire",
+				syndic: "Syndic",
+				residents: "Résidents"
+			},
+			tabs: {
+				members: "Membres",
+				requests: "Demandes d'adhésion",
+				invitations: "Invitations",
+				ariaLabel: "Vues des membres"
+			},
+			searchPlaceholder: "Rechercher par nom ou nom d'utilisateur",
+			filters: {
+				allRoles: "Tous les rôles",
+				owner: "Propriétaire",
+				syndic: "Syndic",
+				resident: "Résident"
+			},
+			table: {
+				member: "Membre",
+				role: "Rôle",
+				apartments: "Appartement(s)",
+				joined: "Date d'adhésion",
+				actions: "Actions",
+				noResults: "Aucun membre ne correspond à votre recherche."
+			},
+			badges: {
+				you: "Vous",
+				active: "Actif"
+			},
+			menu: {
+				viewDetails: "Voir les détails",
+				manageApartments: "Gérer les appartements",
+				replaceSyndic: "Remplacer le syndic",
+				transferOwner: "Transférer le rôle de propriétaire",
+				removeResident: "Supprimer le résident"
+			},
+			details: {
+				title: "Détails du membre",
+				close: "Fermer les détails",
+				membership: "Adhésion",
+				status: "Statut",
+				joined: "Date d'adhésion",
+				building: "Immeuble",
+				buildingCode: "Code de l'immeuble",
+				assignedApartments: "Appartements attribués",
+				apartmentsHint: "Appartements associés à cette adhésion.",
+				apartment: "Appartement",
+				groundFloor: "Rez-de-chaussée",
+				manageApartments: "Gérer les appartements",
+				roleAccess: "Rôle et accès",
+				accessDescription: "Peut consulter les informations de l'immeuble et participer à la vie de la communauté. Les actions administratives sont réservées aux propriétaires et aux syndics.",
+				replaceSyndic: "Remplacer le syndic",
+				transferOwner: "Transférer le rôle de propriétaire",
+				removeResident: "Supprimer le résident"
+			},
+			transfer: {
+				title: "Transférer le rôle de propriétaire",
+				description: "Envoyer une demande de transfert au résident sélectionné.",
+				currentHolder: "Titulaire actuel du rôle",
+				newHolder: "Nouveau titulaire du rôle",
+				ownerToResident: "Propriétaire → Résident",
+				residentToOwner: "Résident → Propriétaire",
+				acceptanceNotice: "doit accepter cette demande avant tout changement de rôle. Après acceptation, cette personne deviendra propriétaire et vous deviendrez résident.",
+				leaveBuilding: "Quitter l'immeuble après le transfert de mon rôle",
+				leaveHint: "Vous ne quitterez l'immeuble qu'après l'acceptation du transfert.",
+				cancel: "Annuler",
+				sendRequest: "Envoyer la demande de transfert"
+			},
+			requests: {
+				title: "Demandes en attente",
+				description: "Les membres approuvés rejoignent l'immeuble en tant que résidents.",
+				applicant: "Demandeur",
+				requestedApartments: "Appartement(s) demandé(s)",
+				requested: "Date de la demande",
+				actions: "Actions",
+				approve: "Approuver",
+				reject: "Refuser",
+				empty: "Aucune demande en attente."
+			},
+			invitations: {
+				title: "Invitez vos voisins",
+				description: "Partagez ce lien ou ce code QR afin que les résidents puissent demander à rejoindre votre immeuble.",
+				linkLabel: "Lien d'invitation de l'immeuble",
+				copyLink: "Copier le lien",
+				copied: "Copié !",
+				reviewNotice: "Les demandes d'adhésion sont examinées par le propriétaire ou le syndic.",
+				scan: "Scanner pour demander l'accès",
+				downloadQr: "Télécharger le code QR"
+			},
+			acceptanceNotice: "doit accepter cette demande avant tout changement de rôle. Après son acceptation, il deviendra propriétaire et vous deviendrez résident."
+		},
+		managerOverview: {
+			title: "Paiements des appartements",
+			description: "Sélectionnez un appartement pour consulter son historique complet, ou un mois pour afficher les détails.",
+			metrics: {
+				monthlyContribution: "Contribution mensuelle",
+				lastUpdated: "Dernière mise à jour le {date}",
+				noChange: "Aucune modification enregistrée pour le moment",
+				totalDue: "Total dû",
+				billedThrough: "{year} · facturé jusqu'au mois prévisionnel",
+				collectedAmount: "Montant encaissé",
+				allocatedToBilledMonths: "{year} · affecté aux mois facturés",
+				outstandingBalance: "Solde impayé",
+				futureMonthsExcluded: "{year} · mois futurs exclus",
+				advancePayments: "Paiements anticipés",
+				allocatedToFutureYears: "Affectés à toutes les années futures"
+			},
+			searchLabel: "Rechercher un appartement ou un étage",
+			searchPlaceholder: "Rechercher un appartement ou un étage",
+			filterLabel: "Filtrer les soldes sur toutes les années",
+			filters: {
+				all: "Tous les appartements",
+				outstanding: "Avec un solde impayé",
+				settled: "Entièrement réglé",
+				advance: "Avec des paiements anticipés"
+			},
+			tableLabel: "Tableau annuel des paiements des appartements",
+			apartment: "Appartement",
+			noResults: "Aucun appartement correspondant. Essayez une autre recherche ou un autre filtre.",
+			monthAriaLabel: "{apartment}, {month} : {status}. {paid} sur {fee} payés.",
+			statuses: {
+				paid: "Payé",
+				partial: "Partiellement payé",
+				unpaid: "Impayé",
+				upcoming: "À venir",
+				noContribution: "Aucune contribution due"
+			}
+		},
+		monthlyPayments: {
+			title: "Paiements mensuels",
+			description: "Suivez les contributions, les soldes et l'historique des paiements par appartement.",
+			previewAs: "Aperçu en tant que",
+			roles: {
+				manager: "Gestionnaire",
+				resident: "Résident"
+			},
+			sectionsLabel: "Rubriques des paiements",
+			tabs: {
+				overview: "Vue d'ensemble",
+				transactions: "Transactions",
+				settings: "Paramètres"
+			},
+			apartment: "Appartement",
+			recordPayment: "Enregistrer un paiement",
+			notConfigured: {
+				title: "Les contributions mensuelles ne sont pas configurées",
+				manager: "Configurez les contributions mensuelles avant d'enregistrer des paiements.",
+				resident: "Le propriétaire ou le syndic doit d'abord configurer les contributions mensuelles de votre immeuble.",
+				action: "Configurer les contributions mensuelles"
+			},
+			preview: {
+				note: "Aperçu interactif · situation au {date}. Les modifications sont perdues au rechargement de la page. Aucun paiement réel n'est traité. Les paiements peuvent être affectés à des mois jusqu'en décembre 2036 inclus.",
+				reset: "Réinitialiser l'aperçu :",
+				setup: "Tester la configuration des contributions",
+				sample: "Charger un exemple d'historique"
+			},
+			dialog: {
+				historyTitle: "{apartment} — Historique complet des paiements",
+				monthTitle: "{apartment} — {month}",
+				paymentTitle: "Paiement {id}"
+			},
+			details: {
+				monthlyContribution: "Contribution mensuelle",
+				paid: "Montant payé",
+				remaining: "Reste à payer",
+				monthTransactions: "Transactions couvrant ce mois",
+				noMonthPayments: "Aucun paiement n'a été affecté à ce mois.",
+				received: "Montant reçu",
+				paymentDate: "Date du paiement",
+				reversedOn: "Annulé le {date}",
+				reversedNote: "Ces affectations ne sont plus prises en compte dans le solde de l'appartement.",
+				originalAllocation: "Affectation enregistrée à l'origine",
+				coveredMonths: "Mois couverts",
+				apartmentHistory: "Historique de l'appartement"
+			},
+			reversal: {
+				title: "Annuler le paiement",
+				description: "Annulez le paiement {id} de l'appartement {apartment} ({amount}). Le reçu reste dans l'historique, mais ses affectations ne comptent plus dans le solde.",
+				reason: "Motif de l'annulation",
+				cancel: "Retour",
+				confirm: "Confirmer l'annulation"
+			},
+			notices: {
+				settingsUpdated: "Les paramètres des contributions ont été mis à jour.",
+				configured: "Les contributions mensuelles sont configurées. Vous pouvez maintenant enregistrer des paiements.",
+				recorded: "Le paiement {id} a été enregistré.",
+				reversed: "Le paiement {id} a été annulé."
+			}
+		},
+		recordForm: {
+			apartment: "Appartement",
+			amount: "Montant",
+			amountReceived: "Montant reçu (MAD)",
+			paymentDate: "Date du paiement",
+			startFrom: "Affecter le paiement à partir de",
+			startingPoint: "Début de l'affectation",
+			oldestUnpaid: "Mois impayé le plus ancien",
+			chooseStart: "Choisir un mois de départ",
+			startingMonth: "Mois de départ",
+			summary: "Récapitulatif du paiement",
+			coveredMonths: "Mois couverts",
+			totalAllocated: "Total affecté : {amount}",
+			emptyAllocation: "Saisissez un montant pour voir les mois qu'il couvre.",
+			unallocated: "Impossible d'affecter {amount} aux mois sélectionnés.",
+			back: "Retour",
+			cancel: "Annuler",
+			review: "Vérifier le paiement",
+			confirm: "Confirmer le paiement"
+		},
+		residentOverview: {
+			title: "{apartment} — Historique mensuel",
+			description: "Consultez les contributions mensuelles et les montants déjà réglés.",
+			viewAllYears: "Voir toutes les années",
+			monthDetails: "{month} : {status}. {paid} réglés sur {due}.",
+			metrics: {
+				monthlyContribution: "Contribution mensuelle",
+				lastUpdated: "Dernière mise à jour le {date}",
+				noChange: "Aucune modification enregistrée pour le moment",
+				allYearsOutstanding: "Solde impayé toutes années confondues",
+				openYearlySummary: "Ouvrir le récapitulatif annuel complet",
+				expected: "Contributions prévues en {year}",
+				expectedHint: "Contributions pour l'année entière",
+				allocated: "Montant affecté en {year}",
+				allocatedHint: "Inclut les paiements anticipés",
+				outstanding: "Solde impayé en {year}",
+				outstandingHint: "Mois futurs exclus"
+			}
+		},
+		contributionSettings: {
+			title: "Paramètres des contributions",
+			setupTitle: "Configurer les contributions mensuelles",
+			description: "Le nouveau montant s'applique à partir du mois prochain, y compris aux mois déjà payés à l'avance. Les contributions du mois en cours et des mois précédents restent inchangées.",
+			setupDescription: "Aucune contribution ne sera générée avant la confirmation de la configuration.",
+			monthlyContribution: "Contribution mensuelle (MAD)",
+			startMonth: "Mois de début des contributions",
+			startLocked: "Le mois de début ne peut pas être modifié, car des paiements ont déjà été enregistrés.",
+			reviewChanges: "Vérifier les modifications",
+			reviewSetup: "Vérifier la configuration",
+			confirmChangeTitle: "Confirmer la modification de la contribution",
+			confirmSetupTitle: "Confirmer la configuration des contributions",
+			newContribution: "Nouvelle contribution mensuelle",
+			effectiveMonth: "Mois d'entrée en vigueur",
+			prepaidNotice: "Tout excédent payé à l'avance est réaffecté aux mois impayés admissibles. Les montants des paiements d'origine restent inchangés.",
+			prepaidError: "Avec ce montant, une partie des avances ne pourrait pas être affectée sur la période couverte par l'aperçu. Essayez un montant plus élevé.",
+			cancel: "Annuler",
+			confirmChanges: "Confirmer les modifications",
+			confirmSetup: "Confirmer la configuration"
+		},
+		transactions: {
+			title: "Historique des paiements",
+			description: "Les reçus restent dans l'historique, y compris ceux des paiements annulés.",
+			apartmentFilter: "Filtrer les transactions par appartement",
+			allApartments: "Tous les appartements",
+			statusFilter: "Filtrer les transactions par statut",
+			filters: {
+				all: "Toutes les transactions",
+				active: "Non annulées",
+				reversed: "Annulées"
+			},
+			statuses: {
+				recorded: "Enregistré",
+				reversed: "Annulé"
+			},
+			coveredMonths: {
+				zero: "Aucun mois couvert",
+				one: "{count} mois couvert",
+				other: "{count} mois couverts"
+			},
+			details: "Détails",
+			reverse: "Annuler le paiement",
+			noResults: "Aucune transaction ne correspond à ces filtres."
+		},
+		paymentsUi: {
+			paymentYear: "Année de paiement",
+			closeDialog: "Fermer la fenêtre",
+			notBilled: "Non facturé",
+			fullyCovered: "Entièrement réglé",
+			remaining: "{amount} restant à payer"
+		},
+		paymentsData: {
+			groundFloor: "Rez-de-chaussée",
+			floor: "Étage {number}"
+		},
+		paymentHistory: {
+			title: "Récapitulatif des paiements toutes années confondues",
+			description: "Sélectionnez une année pour consulter son historique mensuel. Les mois à venir non réglés ne sont pas comptabilisés dans le solde impayé.",
+			tableLabel: "Récapitulatif annuel des paiements",
+			columns: {
+				year: "Année",
+				expected: "Montant prévu",
+				allocated: "Montant affecté",
+				outstanding: "Solde impayé"
+			},
+			monthlyContribution: "Contribution mensuelle",
+			allYearsOutstanding: "Solde impayé toutes années confondues"
+		},
+		pollCard: {
+			active: "En cours",
+			closed: "Clôturé",
+			managePoll: "Gérer le sondage : {question}",
+			closePoll: "Clôturer le sondage",
+			deletePoll: "Supprimer le sondage",
+			votingOptions: "Options de vote : {question}",
+			yourVote: "Votre vote",
+			voteCountOne: "{count} voix",
+			voteCountOther: "{count} voix",
+			membersVoted: "Membres ayant voté : {total} sur {members}",
+			participation: "{percent} de participation",
+			chooseForManager: "Choisissez une option pour voter.",
+			chooseForMember: "Choisissez une option. Les résultats s'afficheront après votre vote.",
+			submitVote: "Valider le vote",
+			voteIncluded: "Votre vote est pris en compte dans les résultats.",
+			votingEnded: "Le vote est terminé. Les résultats sont définitifs.",
+			cancelVote: "Annuler le vote",
+			created: "Créé le",
+			closes: "Clôture le",
+			closedOn: "Clôturé le",
+			roles: {
+				owner: "Propriétaire"
+			}
+		},
+		polls: {
+			title: "Sondages",
+			description: "Donnez votre avis et participez aux décisions de votre immeuble.",
+			previewAs: "Aperçu en tant que",
+			createPoll: "Créer un sondage",
+			activePolls: "Sondages en cours",
+			closedPolls: "Sondages clôturés",
+			myVotes: "Mes votes",
+			filterPolls: "Filtrer les sondages",
+			filters: {
+				all: "Tous les sondages",
+				active: "En cours",
+				closed: "Clôturés"
+			},
+			pollCountOne: "{count} sondage",
+			pollCountOther: "{count} sondages",
+			buildingPolls: "Sondages de l'immeuble",
+			empty: {
+				all: "Aucun sondage pour le moment",
+				active: "Aucun sondage en cours",
+				closed: "Aucun sondage clôturé",
+				managerHint: "Créez un sondage pour recueillir l'avis des résidents sur une décision concernant l'immeuble.",
+				memberHint: "Les nouveaux sondages publiés par les responsables de l'immeuble s'afficheront ici."
+			},
+			viewAllPolls: "Voir tous les sondages",
+			roles: {
+				owner: "Propriétaire",
+				syndic: "Syndic",
+				resident: "Résident"
+			},
+			notices: {
+				voteCancelled: "Votre vote a été annulé dans cet aperçu.",
+				voteAdded: "Votre vote a été enregistré dans cet aperçu.",
+				voteUpdated: "Votre vote a été modifié dans cet aperçu.",
+				pollPublished: "Le sondage a été publié dans cet aperçu.",
+				pollClosed: "Le sondage est clôturé. Les membres peuvent consulter les résultats définitifs.",
+				pollDeleted: "Le sondage a été supprimé de cet aperçu."
+			},
+			errors: {
+				voteClosed: "Ce sondage est clôturé. Il n'est plus possible de modifier les votes.",
+				invalidOption: "Choisissez l'une des options proposées.",
+				noVoteToCancel: "Vous n'avez pas voté dans ce sondage. Il n'y a donc aucun vote à annuler.",
+				manageDenied: "Seuls le propriétaire et le syndic peuvent gérer les sondages.",
+				closingDateInPast: "Choisissez une date et une heure de clôture à venir.",
+				alreadyClosed: "Ce sondage est déjà clôturé.",
+				deleteWithVotes: "Seuls les sondages n'ayant jamais reçu de vote peuvent être supprimés."
+			},
+			dialog: {
+				closeTitle: "Clôturer ce sondage ?",
+				deleteTitle: "Supprimer ce sondage ?",
+				closeDescription: "Le vote prendra fin immédiatement. Les votes enregistrés seront conservés et tous les membres pourront consulter les résultats définitifs.",
+				deleteDescription: "Ce sondage n'a reçu aucun vote. Il sera supprimé de cet aperçu.",
+				cancel: "Annuler",
+				closePoll: "Clôturer le sondage",
+				deletePoll: "Supprimer le sondage",
+				closeDialog: "Fermer la boîte de dialogue"
+			}
+		},
+		pollForm: {
+			question: "Question (obligatoire)",
+			questionPlaceholder: "Sur quoi souhaitez-vous consulter les résidents ?",
+			description: "Description (facultative)",
+			descriptionPlaceholder: "Donnez un peu de contexte à vos voisins.",
+			votingOptions: "Options de vote",
+			optionsHint: "Ajoutez 2 à 10 options différentes, de 100 caractères maximum chacune.",
+			optionLabel: "Option {number}",
+			removeOption: "Supprimer l'option {number}",
+			addOption: "Ajouter une option",
+			optionCount: "{count} / {max} options",
+			closingDate: "Date et heure de clôture",
+			closingHint: "Utilisez le fuseau horaire de votre appareil. Le vote se clôture automatiquement.",
+			cancel: "Annuler",
+			saveChanges: "Enregistrer les modifications",
+			publish: "Publier le sondage",
+			errors: {
+				question: "Saisissez une question de 240 caractères maximum.",
+				description: "La description ne doit pas dépasser 1 000 caractères.",
+				options: "Saisissez 2 à 10 options différentes, de 100 caractères maximum chacune.",
+				closing: "Choisissez une date et une heure de clôture valides et à venir.",
+				fallback: "Vérifiez les informations du sondage, puis réessayez."
+			}
+		}
 	},
 	ar: {
 		apartments: {
@@ -1592,7 +2702,11 @@ export const messages = {
 			filterHint: "جرّب عرض جميع الشقق.",
 			showAll: "عرض جميع الشقق",
 			all: "الكل",
-			statuses: { registered: "على SyndiLink", unregistered: "غير مسجل", vacant: "شاغرة" },
+			statuses: {
+				registered: "على SyndiLink",
+				unregistered: "غير مسجل",
+				vacant: "شاغرة"
+			},
 			owner: "مالك الشقة",
 			ownerUnknown: "لم يُحدد مالك الشقة",
 			ownerPhoto: "صورة الملف الشخصي لـ {name}",
@@ -1626,7 +2740,7 @@ export const messages = {
 			deleteFloorPrompt: "هل تريد حذف {floor} من البناية؟ لا يحتوي هذا الطابق على شقق.",
 			floorDeletedPreview: "حُذف الطابق {number} من المعاينة.",
 			chooseOwner: "اختر المالك",
-			vacantHint: "الشقة الشاغرة دون مالك مرتبط. حفظ هذه الحالة يمسح بيانات المالك السابقة.",
+			vacantHint: "الشقة الشاغرة دون مالك مرتبط. حفظ هذه الحالة يمسح بيانات المالك السابقة."
 		},
 		calendar: {
 			title: "تقويم البناية",
@@ -1646,7 +2760,11 @@ export const messages = {
 			startTime: "وقت البداية",
 			endTime: "وقت النهاية",
 			categories: "أنواع المواعيد",
-			types: { meeting: "اجتماع", maintenance: "صيانة", announcement: "إعلان" },
+			types: {
+				meeting: "اجتماع",
+				maintenance: "صيانة",
+				announcement: "إعلان"
+			},
 			upcoming: "المواعيد القادمة",
 			emptyTitle: "لا توجد مواعيد قادمة",
 			emptyManage: "أضف اجتماعًا أو موعد صيانة لإبلاغ سكان البناية.",
@@ -1667,7 +2785,7 @@ export const messages = {
 			deleteHint: "سيُحذف هذا الموعد نهائيًا من تقويم البناية.",
 			eventAdded: "تمت إضافة الموعد إلى التقويم.",
 			eventUpdated: "تم تحديث الموعد.",
-			eventDeleted: "تم حذف الموعد.",
+			eventDeleted: "تم حذف الموعد."
 		},
 		chat: {
 			title: "محادثات البناية",
@@ -1709,6 +2827,18 @@ export const messages = {
 			fileReadError: "تعذّرت قراءة الملف. حاول اختياره مرة أخرى.",
 			readingFile: "جارٍ تجهيز المرفق…",
 			documentPreview: "معاينة PDF",
+			announcements: "الإعلانات",
+			emptyAnnouncements: "لا توجد إعلانات بعد",
+			emptyAnnouncementsHint: "ستظهر هنا مستجدات البناية التي ينشرها المالك أو السنديك.",
+			announcementsReadOnly: "يمكن للمالك والسنديك فقط نشر الإعلانات.",
+			unreadMessages: "رسائل غير مقروءة",
+			messageActions: "خيارات الرسالة",
+			deleteMessage: "حذف الرسالة",
+			deleteMessageTitle: "هل تريد حذف هذه الرسالة؟",
+			deleteMessageHint: "سيُستبدل محتوى الرسالة ومرفقاتها بإشعار يفيد بحذفها.",
+			cancelDelete: "إلغاء",
+			messageDeleted: "تم حذف هذه الرسالة",
+			messageDeletedFromPreview: "حُذفت الرسالة من معاينة المحادثة"
 		},
 		overview: {
 			title: "نظرة عامة على البناية",
@@ -1748,7 +2878,7 @@ export const messages = {
 			statuses: {
 				open: "مفتوح",
 				inProgress: "قيد المعالجة",
-				resolved: "تم الحل",
+				resolved: "تم الحل"
 			},
 			upcomingEvents: "المواعيد القادمة",
 			viewCalendar: "عرض التقويم",
@@ -1767,10 +2897,16 @@ export const messages = {
 				payment: "تم تسجيل دفعة شهرية.",
 				report: "تم إنشاء بلاغ صيانة.",
 				member: "انضم ساكن جديد إلى البناية.",
-				event: "تم تحديد موعد لاجتماع السكان.",
-			},
+				event: "تم تحديد موعد لاجتماع السكان."
+			}
 		},
-		nav: ["المميزات", "كيف تعمل المنصة", "لمجتمع بنايتك", "أسئلة شائعة", "استكشاف البنايات"],
+		nav: [
+			"المميزات",
+			"كيف تعمل المنصة",
+			"لمجتمع بنايتك",
+			"أسئلة شائعة",
+			"استكشاف البنايات"
+		],
 		language: "اللغة",
 		signIn: "تسجيل الدخول",
 		createAccount: "إنشاء حساب",
@@ -1780,14 +2916,21 @@ export const messages = {
 			label: "خطأ 404",
 			title: "لم نجد هذه الصفحة",
 			description: "قد يكون الرابط قديمًا أو العنوان غير صحيح. يمكنك العودة إلى الرئيسية أو البحث عن بنايتك.",
-			home: "العودة إلى الرئيسية",
+			home: "العودة إلى الرئيسية"
 		},
 		eyebrow: "إدارة البنايات السكنية",
-		title: ["بنايتك.", "مجتمع أكثر ترابطًا."],
+		title: [
+			"بنايتك.",
+			"مجتمع أكثر ترابطًا."
+		],
 		intro: "وقت أقل في البحث عن الأخبار، وحياة مشتركة أفضل. مساحة تجمع السنديك والملاك والسكان لتنظيم شؤون بنايتهم بكل وضوح.",
 		start: "ابدأ الآن",
 		watch: "اكتشف كيف تعمل",
-		benefits: ["تواصل أوضح", "شفافية أكبر", "حياة يومية أفضل"],
+		benefits: [
+			"تواصل أوضح",
+			"شفافية أكبر",
+			"حياة يومية أفضل"
+		],
 		photoAlt: "بناية سكنية عصرية مضاءة بالشمس، بشرفات خضراء وحديقة تحيط بها أشجار الزيتون",
 		photoLabel: "مكان يجمعنا",
 		photoCaption: "مجتمع أفضل يبدأ بالتواصل.",
@@ -1799,65 +2942,81 @@ export const messages = {
 		features: [
 			{
 				title: "المجتمع والمحادثات",
-				text: "تواصل مع السنديك وجيرانك، واجعل الحوار جزءًا بسيطًا من يومك.",
+				text: "تواصل مع السنديك وجيرانك، واجعل الحوار جزءًا بسيطًا من يومك."
 			},
 			{
 				title: "مساهمات واضحة",
-				text: "تابع المساهمات الشهرية والدفعات المسجلة والمصاريف المشتركة المسموح بها.",
+				text: "تابع المساهمات الشهرية والدفعات المسجلة والمصاريف المشتركة المسموح بها."
 			},
 			{
 				title: "صيانة منظمة",
-				text: "بلّغ عن مشكلة وتابع تطورها للمحافظة على المساحات المشتركة.",
+				text: "بلّغ عن مشكلة وتابع تطورها للمحافظة على المساحات المشتركة."
 			},
 			{
 				title: "المواعيد والفعاليات",
-				text: "اجمع مواعيد الاجتماعات والصيانة والأحداث المهمة في تقويم مشترك.",
+				text: "اجمع مواعيد الاجتماعات والصيانة والأحداث المهمة في تقويم مشترك."
 			},
 			{
 				title: "مساحة لكل رأي",
-				text: "شارك رأيك عبر استطلاعات المجتمع وافتح المجال لحوار أفضل.",
+				text: "شارك رأيك عبر استطلاعات المجتمع وافتح المجال لحوار أفضل."
 			},
 			{
 				title: "إعلانات تصل إليك",
-				text: "اعثر على أخبار البناية المهمة بسهولة، بعيدًا عن ازدحام المحادثات.",
-			},
+				text: "اعثر على أخبار البناية المهمة بسهولة، بعيدًا عن ازدحام المحادثات."
+			}
 		],
 		stepsTag: "كيف تعمل المنصة",
 		stepsTitle: "مجتمع بنايتك مترابط بثلاث خطوات.",
 		steps: [
 			{
 				title: "تعرّف على SyndiLink",
-				text: "اكتشف أدوات تنظيم شؤون بنايتك ومتابعة أخبارها.",
+				text: "اكتشف أدوات تنظيم شؤون بنايتك ومتابعة أخبارها."
 			},
 			{
 				title: "اعثر على بنايتك",
-				text: "أنشئ بناية أو أرسل طلب انضمام إلى مجتمعك.",
+				text: "أنشئ بناية أو أرسل طلب انضمام إلى مجتمعك."
 			},
 			{
 				title: "اهتموا ببنايتكم معًا",
-				text: "تبادلوا الأخبار ونظموا شؤون البناية وابقوا على تواصل.",
-			},
+				text: "تبادلوا الأخبار ونظموا شؤون البناية وابقوا على تواصل."
+			}
 		],
 		rolesTag: "مصممة حول الناس",
 		rolesTitle: "أدوار مختلفة. مكان يجمعنا.",
 		rolesIntro: "مساحة مناسبة لكل من يساهم في حياة البناية ومجتمعها.",
-		roleNames: ["السنديك", "ملاك الشقق", "السكان"],
+		roleNames: [
+			"السنديك",
+			"ملاك الشقق",
+			"السكان"
+		],
 		roles: [
 			{
 				title: "أوراق أقل. راحة بال أكبر.",
 				text: "اجمع أعمال إدارة البناية اليومية في مساحة واضحة ومنظمة.",
-				items: ["إدارة الشقق ومراجعة طلبات الانضمام", "تسجيل المساهمات والمصاريف المشتركة", "إيصال المستجدات إلى السكان في وقتها"],
+				items: [
+					"إدارة الشقق ومراجعة طلبات الانضمام",
+					"تسجيل المساهمات والمصاريف المشتركة",
+					"إيصال المستجدات إلى السكان في وقتها"
+				]
 			},
 			{
 				title: "ابقَ على اطلاع بشؤون شقتك.",
 				text: "تابع المعلومات والمشاريع التي تهم بنايتك والمكان الذي تملكه.",
-				items: ["متابعة سجل مساهمات شقتك", "الاطلاع على المعلومات المشتركة المصرح بها", "المشاركة في النقاشات ومتابعة مشاريع البناية"],
+				items: [
+					"متابعة سجل مساهمات شقتك",
+					"الاطلاع على المعلومات المشتركة المصرح بها",
+					"المشاركة في النقاشات ومتابعة مشاريع البناية"
+				]
 			},
 			{
 				title: "كن جزءًا من المكان الذي تعيش فيه.",
 				text: "اعثر على المعلومات والأشخاص الذين تحتاجهم دون البحث بين الرسائل.",
-				items: ["التواصل مع السنديك والجيران", "الإبلاغ عن مشاكل الصيانة ومتابعة المستجدات", "متابعة الإعلانات والمواعيد المهمة"],
-			},
+				items: [
+					"التواصل مع السنديك والجيران",
+					"الإبلاغ عن مشاكل الصيانة ومتابعة المستجدات",
+					"متابعة الإعلانات والمواعيد المهمة"
+				]
+			}
 		],
 		together: "بناية واحدة. مجتمع متكامل.",
 		togetherText: "الأشخاص والحوارات والتفاصيل الصغيرة التي تجعل الحياة اليومية أفضل.",
@@ -1867,24 +3026,24 @@ export const messages = {
 		faqs: [
 			{
 				question: "لمن صُممت SyndiLink؟",
-				answer: "صُممت للسنديك وملاك الشقق وسكان البنايات السكنية. يصل كل مستخدم إلى المعلومات والأدوات المسموح بها حسب دوره وعضويته.",
+				answer: "صُممت للسنديك وملاك الشقق وسكان البنايات السكنية. يصل كل مستخدم إلى المعلومات والأدوات المسموح بها حسب دوره وعضويته."
 			},
 			{
 				question: "هل يمكنني الانضمام إلى أكثر من بناية؟",
-				answer: "نعم. يمكن لحسابك الانضمام إلى عدة بنايات. قد تكون سنديكًا في بناية ومالكًا أو ساكنًا في أخرى، بدور مستقل في كل بناية.",
+				answer: "نعم. يمكن لحسابك الانضمام إلى عدة بنايات. قد تكون سنديكًا في بناية ومالكًا أو ساكنًا في أخرى، بدور مستقل في كل بناية."
 			},
 			{
 				question: "هل تستقبل المنصة المساهمات الشهرية؟",
-				answer: "لا. تدفع المساهمات مباشرة إلى السنديك خارج المنصة. يسجل السنديك الدفعات المستلمة ليتمكن الأعضاء المخولون من متابعة السجل والملخصات المناسبة.",
+				answer: "لا. تدفع المساهمات مباشرة إلى السنديك خارج المنصة. يسجل السنديك الدفعات المستلمة ليتمكن الأعضاء المخولون من متابعة السجل والملخصات المناسبة."
 			},
 			{
 				question: "كيف أنضم إلى بنايتي؟",
-				answer: "ابحث عن بنايتك أو استخدم رمز الدعوة، ثم قدم معلومات شقتك وطلب الانضمام. يراجع السنديك الطلب قبل السماح بالوصول إلى بيانات البناية الخاصة.",
+				answer: "ابحث عن بنايتك أو استخدم رمز الدعوة، ثم قدم معلومات شقتك وطلب الانضمام. يراجع السنديك الطلب قبل السماح بالوصول إلى بيانات البناية الخاصة."
 			},
 			{
 				question: "ما اللغات التي ستدعمها المنصة؟",
-				answer: "تُطوّر SyndiLink بالإنجليزية والفرنسية والعربية، مع تخطيط مناسب من اليمين إلى اليسار للعربية. يمكنك الآن تغيير لغة هذه الصفحة من القائمة في الأعلى.",
-			},
+				answer: "تُطوّر SyndiLink بالإنجليزية والفرنسية والعربية، مع تخطيط مناسب من اليمين إلى اليسار للعربية. يمكنك الآن تغيير لغة هذه الصفحة من القائمة في الأعلى."
+			}
 		],
 		ctaTag: "أفضل معًا",
 		ctaTitle: "مجتمع أكثر ترابطًا يبدأ من هنا.",
@@ -1922,7 +3081,7 @@ export const messages = {
 			emptyHint: "جرّب اسمًا أو معرّفًا آخر، أو اختر مدينة مختلفة.",
 			clear: "إعادة ضبط الفلاتر",
 			create: "إنشاء بناية",
-			createPreview: "عند توفر ميزة الإنشاء، ستتمكن من إضافة بنايتك ودعوة سكانها. هذه المعاينة لا تنشئ أي بناية.",
+			createPreview: "عند توفر ميزة الإنشاء، ستتمكن من إضافة بنايتك ودعوة سكانها. هذه المعاينة لا تنشئ أي بناية."
 		},
 		workspace: {
 			description: "مساحة العمل المشتركة لبنايتك.",
@@ -1943,8 +3102,8 @@ export const messages = {
 				polls: "استطلاعات الرأي",
 				apartments: "الشقق",
 				members: "الأعضاء",
-				settings: "الإعدادات",
-			},
+				settings: "الإعدادات"
+			}
 		},
 		myBuildings: {
 			title: "بناياتي",
@@ -1954,7 +3113,11 @@ export const messages = {
 			searchPlaceholder: "اسم البناية أو المدينة أو الحي",
 			filterLabel: "تصفية البنايات حسب دورك فيها",
 			allBuildings: "كل البنايات",
-			roles: { owner: "مالك", syndic: "سنديك", resident: "ساكن" },
+			roles: {
+				owner: "مالك",
+				syndic: "سنديك",
+				resident: "ساكن"
+			},
 			workspaceUnavailable: "مساحة العمل غير متاحة بعد",
 			createUnavailable: "إنشاء البنايات غير متاح بعد.",
 			pendingTitle: "طلبات الانضمام المعلّقة",
@@ -1964,7 +3127,7 @@ export const messages = {
 			emptyHint: "لم تنضم إلى أي بناية أو تنشئ بناية بعد. ابحث عن بنايتك للبدء، أو أنشئ واحدة عند توفر هذا الخيار.",
 			pendingOnlyHint: "طلبات انضمامك ما زالت قيد المراجعة. ستظهر بناياتك هنا بعد قبولها.",
 			noResults: "لا توجد بنايات مطابقة",
-			noResultsHint: "جرّب اسمًا أو موقعًا آخر، أو أعد ضبط الفلاتر لعرض جميع بناياتك.",
+			noResultsHint: "جرّب اسمًا أو موقعًا آخر، أو أعد ضبط الفلاتر لعرض جميع بناياتك."
 		},
 		buildingDetails: {
 			back: "العودة إلى استكشاف البنايات",
@@ -1990,14 +3153,13 @@ export const messages = {
 			notFoundHint: "تحقق من معرّف البناية أو ابحث عنها في الدليل.",
 			mapUnavailable: "موقع البناية غير متوفر",
 			mapLocationDisclaimer: "الموقع على الخريطة تقريبي وقد لا يعكس الموقع الفعلي للبناية",
-			showMap: "عرض الخريطة",
+			showMap: "عرض الخريطة"
 		},
 		auth: {
 			heroTitle: "مكان يجمعك بجيرانك.",
 			restheroTitle: "",
 			heroDescription: "مساحة أبسط للسكان والملاك والسنديك للاهتمام بشؤون",
 			restheroDescription: "بنايتهم معًا.",
-
 			backToHome: "العودة للرئيسية",
 			createAccount: "أنشئ حسابك",
 			subtitle: "خطوتك الأولى للتواصل مع مجتمع بنايتك.",
@@ -2012,23 +3174,20 @@ export const messages = {
 			createAccountButton: "إنشاء حساب",
 			alreadyHaveAccount: "لديك حساب بالفعل؟",
 			signIn: "تسجيل الدخول",
-
 			welcomeBack: "مرحبًا بعودتك",
 			signInDescription: "سجّل دخولك لتتابع شؤون بنايتك.",
 			forgotPassword: "نسيت كلمة المرور؟",
 			newAccount: "جديد على SyndiLink؟",
 			Register: "إنشاء حساب",
 			signInButton: "تسجيل الدخول",
-
 			passwordError: "يرجى إدخال كلمة مرور صالحة.",
-			confirmPasswordError: "كلمتا المرور غير متطابقتين. حاول مرة أخرى.",
+			confirmPasswordError: "كلمتا المرور غير متطابقتين. حاول مرة أخرى."
 		},
 		forgotPassword: {
 			forgotPasswordTitle: "هل نسيت كلمة المرور؟",
 			forgotPasswordDescription: "أدخل عنوان بريدك الإلكتروني وسنرسل إليك رابطًا لإعادة تعيين كلمة المرور.",
 			emailError: "يرجى إدخال عنوان بريد إلكتروني صالح.",
 			sendResetLink: "إرسال رابط إعادة التعيين",
-
 			title: "إعادة تعيين كلمة المرور",
 			description: "اختر كلمة مرور جديدة لحسابك على SyndiLink.",
 			newPassword: "كلمة المرور الجديدة",
@@ -2036,8 +3195,7 @@ export const messages = {
 			confirmPassword: "تأكيد كلمة المرور الجديدة",
 			confirmPasswordPlaceholder: "أعد إدخال كلمة المرور الجديدة",
 			resetPassword: "إعادة تعيين كلمة المرور",
-
-			backToSignIn: "العودة إلى تسجيل الدخول",
+			backToSignIn: "العودة إلى تسجيل الدخول"
 		},
 		verifyEmail: {
 			title: "تأكيد بريدك الإلكتروني",
@@ -2048,7 +3206,7 @@ export const messages = {
 			verifyButton: "تأكيد البريد الإلكتروني",
 			noCode: "لم يصلك الرمز؟",
 			resendCode: "إعادة إرسال الرمز",
-			backToSignIn: "العودة إلى تسجيل الدخول",
+			backToSignIn: "العودة إلى تسجيل الدخول"
 		},
 		completeProfile: {
 			title: "أكمل ملفك الشخصي",
@@ -2066,160 +3224,258 @@ export const messages = {
 			phoneNumber: "رقم الهاتف",
 			phoneNumberPlaceholder: "رقم الهاتف",
 			completeProfileButton: "إكمال الملف الشخصي",
-
 			usernameRequired: "اسم المستخدم مطلوب",
 			firstNameRequired: "الاسم الشخصي مطلوب",
 			lastNameRequired: "اسم العائلة مطلوب",
+			photoError: "اختر صورة بصيغة JPEG أو PNG أو WebP بحجم لا يتجاوز 5 ميغابايت."
 		},
-
-		settings: {
-			title: 'إعدادات المبنى',
-			intro: 'إدارة تفاصيل المبنى وعنوانه.',
-			previewRole: 'الدور في المعاينة',
-			roles: {
-				owner: 'المالك',
-				syndic: 'وكيل اتحاد الملاك',
-				resident: 'الساكن',
+		account: {
+			title: "حسابي",
+			description: "قم بإدارة معلوماتك الشخصية وأمان حسابك وتفضيلاتك.",
+			tabs: {
+				profile: "الملف الشخصي",
+				security: "الأمان",
+				notifications: "الإشعارات",
+				account: "الحساب"
 			},
-			creator: 'أنا من أنشأ هذا المبنى',
-			// residentNotice: 'يمكن للسكان عرض هذه الإعدادات دون تعديلها.',
+			saved: "تم حفظ التغييرات في هذه المعاينة.",
+			saveChanges: "حفظ التغييرات",
+			cancel: "إلغاء",
+			profile: {
+				title: "المعلومات الشخصية",
+				description: "حافظ على تحديث معلوماتك حتى يتمكن أفراد مجتمعك من التعرف عليك.",
+				profilePicture: "الصورة الشخصية",
+				photoHint: "JPG أو PNG أو WebP. حتى 5 ميغابايت.",
+				photoError: "اختر صورة بصيغة JPEG أو PNG أو WebP بحجم لا يتجاوز 5 ميغابايت.",
+				uploadPhoto: "رفع صورة",
+				firstName: "الاسم الشخصي",
+				lastName: "اسم العائلة",
+				username: "اسم المستخدم",
+				phoneNumber: "رقم الهاتف",
+				optional: "(اختياري)",
+				firstNamePlaceholder: "أدخل اسمك الشخصي",
+				lastNamePlaceholder: "أدخل اسم العائلة",
+				usernamePlaceholder: "أدخل اسم المستخدم",
+				memberSince: "عضو منذ",
+				cancelButtom: "إلغاء",
+				saveButtom: "حفظ التغييرات"
+			},
+			security: {
+				emailAddress: "البريد الإلكتروني",
+				emailDescription: "يُستخدم لتحديثات الحساب وتسجيل الدخول.",
+				emailVerified: "تم التحقق",
+				emailNotVerified: "غير مؤكّد",
+				changeEmail: "تغيير البريد الإلكتروني",
+				continueButton: "متابعة",
+				passwordTitle: "كلمة المرور",
+				passwordDescription: "اختر كلمة مرور قوية لا تستخدمها في أي مكان آخر.",
+				passwordSet: "تم تعيين كلمة المرور",
+				noPasswordSet: "لم يتم تعيين كلمة مرور",
+				changePassword: "تغيير كلمة المرور",
+				addPassword: "إضافة كلمة مرور",
+				twoFactorTitle: "المصادقة الثنائية",
+				twoFactorDescription: "أضف خطوة تحقق ثانية عند تسجيل الدخول.",
+				disabled: "غير مفعّلة",
+				enabled: "تفعيل",
+				enable2FA: "تفعيل المصادقة الثنائية",
+				disable2FA: "تعطيل المصادقة الثنائية",
+				connectedAccounts: "الحسابات المرتبطة",
+				connectedAccountsDescription: "استخدم حساب Google كطريقة أخرى لتسجيل الدخول.",
+				google: "Google",
+				googleConnected: "متصل",
+				googleDisconnected: "غير متصل",
+				disconnectGoogle: "إلغاء ربط Google",
+				connectGoogle: "ربط حساب Google",
+				newEmailAddress: "عنوان البريد الإلكتروني الجديد",
+				changePasswordTitle: "تغيير كلمة المرور",
+				addPasswordTitle: "إضافة كلمة المرور",
+				passwordModalDescription: "اختر كلمة مرور قوية لا تستخدمها في أي مكان آخر.",
+				currentPassword: "كلمة المرور الحالية",
+				newPassword: "كلمة المرور الجديدة",
+				confirmNewPassword: "تأكيد كلمة المرور الجديدة",
+				passwordHint: "يجب أن تتكون من 8 أحرف على الأقل، وتتضمن حرفًا كبيرًا ورمزًا واحدًا.",
+				enterCurrentPassword: "يرجى إدخال كلمة المرور الحالية.",
+				enterNewPassword: "يرجى إدخال كلمة مرور جديدة.",
+				confirmPassword: "يرجى تأكيد كلمة المرور الجديدة.",
+				incorrectCurrentPassword: "كلمة المرور الحالية غير صحيحة.",
+				passwordRequirementsError: "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل، وتتضمن حرفًا كبيرًا ورمزًا واحدًا.",
+				passwordMismatch: "كلمتا المرور غير متطابقتين.",
+				googleOnlyWarning: "Google هي طريقة تسجيل الدخول الوحيدة لديك. أضف كلمة مرور قبل إلغاء ربط حساب Google.",
+				connectGoogleTitle: "ربط حساب Google",
+				disconnectGoogleTitle: "إلغاء ربط Google",
+				connectGoogleDescription: "هذه معاينة لمحاكاة ربط حساب Google بهذا الحساب. لن تُفتح نافذة تسجيل الدخول إلى Google.",
+				disconnectGoogleDescription: "يمكنك الاستمرار في تسجيل الدخول باستخدام كلمة المرور. لن يتم إلغاء أي ربط حقيقي بحساب Google.",
+				confirm: "تأكيد",
+				profilePhotoAlt: "الصورة الشخصية"
+			},
+			notifications: {
+				notificationsTitle: "تفضيلات الإشعارات",
+				notificationsDescription: "اختر كيف يُبقيك SyndiLink على اطلاع بكل ما يتعلق بحسابك.",
+				inAppNotifications: "إشعارات التطبيق",
+				inAppNotificationsDescription: "اطّلع على التحديثات في مركز الإشعارات.",
+				browserNotifications: "إشعارات المتصفح",
+				browserNotificationsDescription: "اعرض التحديثات في متصفحك. لا يتم طلب إذن المتصفح في هذه المعاينة.",
+				emailNotifications: "إشعارات البريد الإلكتروني",
+				emailNotificationsDescription: "استقبل التحديثات المهمة عبر البريد الإلكتروني.",
+				notificationSounds: "أصوات الإشعارات",
+				notificationSoundsDescription: "شغّل صوتًا عند وصول إشعارات جديدة. لا يتم تشغيل أي صوت في هذه المعاينة.",
+				buildingPreferencesTitle: "هل تبحث عن تفضيلات المبنى؟",
+				buildingPreferencesDescription: "يمكنك إدارة الإعلانات والرسائل والفعاليات والتحديثات الأخرى الخاصة بمبناك من إعدادات كل مبنى."
+			},
+			account: {
+				generalPreferencesTitle: "التفضيلات العامة",
+				generalPreferencesDescription: "اختر اللغة التي تشعر براحة أكبر عند استخدامها.",
+				preferredLanguage: "اللغة المفضلة",
+				languageAppliedHint: "يتم تطبيق التغيير فورًا في هذه المعاينة. تؤدي إعادة تحميل الصفحة إلى استعادة اللغة الإنجليزية.",
+				deleteAccount: "حذف الحساب",
+				deleteAccountDescription: "احذف حسابك نهائيًا وغادر مبانيك. لا يمكن التراجع عن هذا الإجراء في الحساب الحقيقي.",
+				residentDeletionNotice: "أنت مقيم. يمكنك المتابعة إلى معاينة حذف الحساب.",
 
-			generalTitle: 'معلومات عامة',
-			generalIntro: 'تفاصيل تساعد الآخرين على التعرّف على المبنى.',
-			buildingDetails: 'تفاصيل المبنى',
-			buildingCode: 'رمز المبنى',
-			copyCode: 'نسخ رمز المبنى',
-			codeCopied: 'تم نسخ رمز المبنى.',
-			codeSelected: 'تم تحديد رمز المبنى. استخدم لوحة المفاتيح لنسخه.',
-
-			cover: 'صورة الغلاف',
-			coverAlt: 'صورة غلاف المبنى: {name}',
-			coverUnavailable: 'صورة الغلاف غير متاحة',
-			noCover: 'لا توجد صورة غلاف',
-			coverHint: 'اختر صورة بصيغة JPEG أو PNG أو WebP بحجم لا يتجاوز ٥ ميغابايت. اختيار صورة أخرى يستبدل الغلاف الحالي. لا تُرفع أي ملفات إلى الخادم.',
-			chooseCover: 'اختيار ملف',
-			readingCover: 'جارٍ فتح الصورة...',
-			noFile: 'لم يُحدَّد أي ملف',
-			removeCover: 'إزالة الغلاف',
-			invalidCover: 'اختر صورة بصيغة JPEG أو PNG أو WebP بحجم لا يتجاوز ٥ ميغابايت.',
-			unreadableCover: 'تعذّر فتح هذه الصورة.',
-
-			name: 'اسم المبنى',
-			description: 'الوصف',
-			descriptionHint: 'نبذة قصيرة عن المبنى، لا تتجاوز ٥٠٠ حرف.',
-
-			addressTitle: 'عنوان المبنى',
-			addressIntro: 'احرص على أن يكون عنوان المبنى واضحًا ومحدّثًا.',
-			city: 'المدينة',
-			neighborhood: 'الحي',
-			streetAddress: 'عنوان الشارع',
-			buildingNumber: 'رقم المبنى',
-			postalCode: 'الرمز البريدي',
-
-			locationTitle: 'الموقع الجغرافي',
-			locationIntro: 'إحداثيات اختيارية تساعد على تحديد موقع المبنى.',
-			locationHint: 'تأكّد من وجودك في المبنى قبل استخدام موقعك الحالي. يمكنك أيضًا إدخال الإحداثيات يدويًا. أدخل الإحداثيين معًا أو اترك الحقلين فارغين.',
-			useLocation: 'استخدام موقعي الحالي',
-			locating: 'جارٍ تحديد الموقع...',
-			clearCoordinates: 'مسح الإحداثيات',
-			latitude: 'خط العرض',
-			longitude: 'خط الطول',
-			locationUnavailable: 'خدمة تحديد الموقع غير متاحة. أدخل الإحداثيات يدويًا.',
-			locationError: 'تعذّر تحديد موقعك. تحقّق من أذونات المتصفح أو أدخل الإحداثيات يدويًا.',
-			locationAdded: 'أُضيفت إحداثيات موقعك الحالي إلى النموذج.',
-
-			required: 'مطلوب',
-			optional: 'اختياري',
-			fieldRequired: 'هذا الحقل مطلوب.',
-			coordinatePair: 'أدخل الإحداثيين معًا أو اترك الحقلين فارغين.',
-			coordinateRange: 'أدخل رقمًا بين {min} و{max}.',
-
-			updateLater: 'يمكنك تعديل هذه التفاصيل لاحقًا.',
-			previewOnly: 'تبقى التغييرات في هذه المعاينة حتى تعيد تحميل الصفحة.',
-			discard: 'إلغاء التغييرات',
-			discarded: 'تم إلغاء التغييرات غير المحفوظة.',
-			save: 'حفظ التغييرات',
-			saved: 'تم حفظ التغييرات في هذه المعاينة.',
-
-			dangerTitle: 'منطقة الخطر',
-			dangerIntro: 'يؤدي حذف المبنى إلى إزالة مساحة عمله والسجلات المرتبطة به نهائيًا. لا يستطيع حذفه إلا الشخص الذي أنشأه.',
-			deleteBuilding: 'حذف المبنى',
-			deleteTitle: 'هل تريد حذف هذا المبنى؟',
-			deleteDescription: 'في التطبيق النهائي، سيؤدي هذا الإجراء إلى حذف {name} والسجلات المرتبطة به نهائيًا. لن يُحذف شيء في هذه المعاينة.',
-			cancel: 'إلغاء',
-			confirmDelete: 'تأكيد الإجراء التجريبي',
-			deleteSimulated: 'تم تأكيد الإجراء التجريبي. لم يُحذف أي شيء.',
-			selectedFile: 'الملف المحدد: {name}',
-			announcements: 'إعلانات المبنى',
-			groupChat: 'رسائل المجموعة',
-			privateMessages: 'الرسائل الخاصة',
-			events: 'أحداث التقويم',
-			payments: 'الدفعات الشهرية',
-			campaigns: 'حملات جمع التبرعات',
-			maintenance: 'تقارير الصيانة',
-			buildingUpdates: 'تحديثات المبنى',
-			membershipUpdates: 'تحديثات العضوية',
-			notificationTitle: 'تفضيلات الإشعارات',
-			notificationIntro: 'اختر التحديثات التي ترغب في تلقيها بشأن هذا المبنى.',
-
+				deletionBlockedTitle: "انقل مسؤولياتك أولاً",
+				deletionBlockedDescription: "أنت المدير الوحيد للمباني التالية. انقل صلاحياتك إلى مدير آخر أو احذف هذه المباني قبل حذف حسابك.",
+				onlyManager: "المدير الوحيد",
+				deleteConfirmationTitle: "هل تريد حذف الحساب؟",
+				deleteConfirmationDescription: "سيتم حذف ملفك الشخصي وستفقد إمكانية الوصول إلى مبانيك. أكّد هويتك لمتابعة هذه المحاكاة.",
+				confirmWithPassword: "أكّد هويتك باستخدام كلمة مرور المعاينة",
+				deletionPreviewNotice: "تظل التغييرات ضمن هذه المعاينة ويتم إلغاؤها عند تحديث الصفحة. لن يتم إرسال أي رسائل بريد إلكتروني ولن يتم تغيير أي حساب حقيقي.",
+				incorrectDeletePassword: "كلمة المرور غير صحيحة. حاول مرة أخرى.",
+			},
+			accountDetailsNote: "تفاصيل حسابك شخصية. تتم إدارة الأدوار داخل المباني بشكل منفصل في كل مساحة عمل."
+		},
+		settings: {
+			title: "إعدادات المبنى",
+			intro: "إدارة تفاصيل المبنى وعنوانه.",
+			previewRole: "الدور في المعاينة",
+			roles: {
+				owner: "المالك",
+				syndic: "وكيل اتحاد الملاك",
+				resident: "الساكن"
+			},
+			creator: "أنا من أنشأ هذا المبنى",
+			generalTitle: "معلومات عامة",
+			generalIntro: "تفاصيل تساعد الآخرين على التعرّف على المبنى.",
+			buildingDetails: "تفاصيل المبنى",
+			buildingCode: "رمز المبنى",
+			copyCode: "نسخ رمز المبنى",
+			codeCopied: "تم نسخ رمز المبنى.",
+			codeSelected: "تم تحديد رمز المبنى. استخدم لوحة المفاتيح لنسخه.",
+			cover: "صورة الغلاف",
+			coverAlt: "صورة غلاف المبنى: {name}",
+			coverUnavailable: "صورة الغلاف غير متاحة",
+			noCover: "لا توجد صورة غلاف",
+			coverHint: "اختر صورة بصيغة JPEG أو PNG أو WebP بحجم لا يتجاوز ٥ ميغابايت. اختيار صورة أخرى يستبدل الغلاف الحالي. لا تُرفع أي ملفات إلى الخادم.",
+			chooseCover: "اختيار ملف",
+			readingCover: "جارٍ فتح الصورة...",
+			noFile: "لم يُحدَّد أي ملف",
+			removeCover: "إزالة الغلاف",
+			invalidCover: "اختر صورة بصيغة JPEG أو PNG أو WebP بحجم لا يتجاوز ٥ ميغابايت.",
+			unreadableCover: "تعذّر فتح هذه الصورة.",
+			name: "اسم المبنى",
+			description: "الوصف",
+			descriptionHint: "نبذة قصيرة عن المبنى، لا تتجاوز ٥٠٠ حرف.",
+			addressTitle: "عنوان المبنى",
+			addressIntro: "احرص على أن يكون عنوان المبنى واضحًا ومحدّثًا.",
+			city: "المدينة",
+			neighborhood: "الحي",
+			streetAddress: "عنوان الشارع",
+			buildingNumber: "رقم المبنى",
+			postalCode: "الرمز البريدي",
+			locationTitle: "الموقع الجغرافي",
+			locationIntro: "إحداثيات اختيارية تساعد على تحديد موقع المبنى.",
+			locationHint: "تأكّد من وجودك في المبنى قبل استخدام موقعك الحالي. يمكنك أيضًا إدخال الإحداثيات يدويًا. أدخل الإحداثيين معًا أو اترك الحقلين فارغين.",
+			useLocation: "استخدام موقعي الحالي",
+			locating: "جارٍ تحديد الموقع...",
+			clearCoordinates: "مسح الإحداثيات",
+			latitude: "خط العرض",
+			longitude: "خط الطول",
+			locationUnavailable: "خدمة تحديد الموقع غير متاحة. أدخل الإحداثيات يدويًا.",
+			locationError: "تعذّر تحديد موقعك. تحقّق من أذونات المتصفح أو أدخل الإحداثيات يدويًا.",
+			locationAdded: "أُضيفت إحداثيات موقعك الحالي إلى النموذج.",
+			required: "مطلوب",
+			optional: "اختياري",
+			fieldRequired: "هذا الحقل مطلوب.",
+			coordinatePair: "أدخل الإحداثيين معًا أو اترك الحقلين فارغين.",
+			coordinateRange: "أدخل رقمًا بين {min} و{max}.",
+			updateLater: "يمكنك تعديل هذه التفاصيل لاحقًا.",
+			previewOnly: "تبقى التغييرات في هذه المعاينة حتى تعيد تحميل الصفحة.",
+			discard: "إلغاء التغييرات",
+			discarded: "تم إلغاء التغييرات غير المحفوظة.",
+			save: "حفظ التغييرات",
+			saved: "تم حفظ التغييرات في هذه المعاينة.",
+			dangerTitle: "منطقة الخطر",
+			dangerIntro: "يؤدي حذف المبنى إلى إزالة مساحة عمله والسجلات المرتبطة به نهائيًا. لا يستطيع حذفه إلا الشخص الذي أنشأه.",
+			deleteBuilding: "حذف المبنى",
+			deleteTitle: "هل تريد حذف هذا المبنى؟",
+			deleteDescription: "في التطبيق النهائي، سيؤدي هذا الإجراء إلى حذف {name} والسجلات المرتبطة به نهائيًا. لن يُحذف شيء في هذه المعاينة.",
+			cancel: "إلغاء",
+			confirmDelete: "تأكيد الإجراء التجريبي",
+			deleteSimulated: "تم تأكيد الإجراء التجريبي. لم يُحذف أي شيء.",
+			selectedFile: "الملف المحدد: {name}",
+			announcements: "إعلانات المبنى",
+			groupChat: "رسائل المجموعة",
+			privateMessages: "الرسائل الخاصة",
+			events: "أحداث التقويم",
+			payments: "الدفعات الشهرية",
+			campaigns: "حملات جمع التبرعات",
+			maintenance: "تقارير الصيانة",
+			buildingUpdates: "تحديثات المبنى",
+			membershipUpdates: "تحديثات العضوية",
+			notificationTitle: "تفضيلات الإشعارات",
+			notificationIntro: "اختر التحديثات التي ترغب في تلقيها بشأن هذا المبنى."
 		},
 		resident_settings: {
-			title: 'إعدادات المبنى',
-			intro: 'اطّلع على عضويتك واختر الإشعارات والتحديثات التي ترغب في تلقيها من هذا المبنى.',
-
-			buildingInfoTitle: 'معلومات المبنى',
-			buildingInfoIntro: 'تتم إدارة معلومات المبنى من طرف المُلّاك والسنديك.',
-			coverUnavailable: 'صورة الغلاف غير متاحة',
-			noCover: 'لا توجد صورة غلاف حاليًا',
-			buildingName: 'اسم المبنى',
-			buildingCode: 'رمز المبنى',
-			address: 'العنوان',
-			addressUnavailable: 'العنوان غير متاح',
-			notProvided: 'غير محدد',
-
-			membershipTitle: 'عضويتي',
-			membershipIntro: 'دورك والشقق المخصصة لك في هذا المبنى.',
-			membershipStatus: 'حالة العضوية',
-			active: 'نشطة',
-			inactive: 'غير نشطة',
-			role: 'الدور',
-			resident: 'ساكن',
-			assignedApartments: 'الشقق المخصصة',
-			apartment: 'شقة',
-			memberSince: 'عضو منذ',
-
-			notificationTitle: 'تفضيلات الإشعارات',
-			notificationIntro: 'اختر التحديثات التي ترغب في تلقيها من هذا المبنى، بما في ذلك العناصر الجديدة والتعديلات وعمليات الحذف.',
-			on: 'مفعّل',
-			off: 'معطّل',
-			notificationNote: 'تنطبق هذه الاختيارات على هذا المبنى فقط. يتم الاحتفاظ بالتغييرات في هذه الصفحة ولا يتم حفظها في حسابك.',
-
-			dangerTitle: 'منطقة الخطر',
-			dangerIntro: 'غادر هذه الإقامة دون حذف المبنى.',
-			leaveResidence: 'مغادرة الإقامة',
-			leaveTitle: 'هل تريد مغادرة هذه الإقامة؟',
-			leaveDescription: 'هذه مجرد معاينة. لن يؤدي التأكيد إلى حذف عضويتك.',
-			cancel: 'إلغاء',
-			confirmDeparture: 'تأكيد المغادرة',
-			departureSimulated: 'تمت محاكاة المغادرة. لم يتم تغيير عضويتك.',
-			announcements: 'إعلانات المبنى',
-			groupChat: 'رسائل المجموعة',
-			privateMessages: 'الرسائل الخاصة',
-			events: 'أحداث التقويم',
-			payments: 'الدفعات الشهرية',
-			campaigns: 'حملات جمع التبرعات',
-			maintenance: 'تقارير الصيانة',
-			buildingUpdates: 'تحديثات المبنى',
-			membershipUpdates: 'تحديثات العضوية',
-			announcementsDescription: 'تلقَّ إعلانات المُلّاك والسنديك في دردشة المبنى.',
-			groupChatDescription: 'تلقَّ إشعارات بالرسائل الجديدة في المجموعة أو الرسائل المعدّلة أو المحذوفة.',
-			privateMessagesDescription: 'تلقَّ إشعارات بالرسائل الخاصة المرسلة إليك.',
-			eventsDescription: 'تعرّف على الأحداث الجديدة والتعديلات والإلغاءات.',
-			paymentsDescription: 'تلقَّ تأكيدات الدفع والتغييرات والتذكيرات.',
-			campaignsDescription: 'تابع حملات جمع التبرعات والتحديثات المتعلقة بالمساهمات.',
-			maintenanceDescription: 'تلقَّ تحديثات حول تقارير الصيانة والتغييرات في حالتها.',
-			buildingUpdatesDescription: 'تعرّف على التغييرات المتعلقة بمعلومات المبنى والطوابق والشقق.',
-			membershipUpdatesDescription: 'تلقَّ تحديثات حول العضوية والشقق المخصصة لك.',
+			title: "إعدادات المبنى",
+			intro: "اطّلع على عضويتك واختر الإشعارات والتحديثات التي ترغب في تلقيها من هذا المبنى.",
+			buildingInfoTitle: "معلومات المبنى",
+			buildingInfoIntro: "تتم إدارة معلومات المبنى من طرف المُلّاك والسنديك.",
+			coverUnavailable: "صورة الغلاف غير متاحة",
+			noCover: "لا توجد صورة غلاف حاليًا",
+			buildingName: "اسم المبنى",
+			buildingCode: "رمز المبنى",
+			address: "العنوان",
+			addressUnavailable: "العنوان غير متاح",
+			notProvided: "غير محدد",
+			membershipTitle: "عضويتي",
+			membershipIntro: "دورك والشقق المخصصة لك في هذا المبنى.",
+			membershipStatus: "حالة العضوية",
+			active: "نشطة",
+			inactive: "غير نشطة",
+			role: "الدور",
+			resident: "ساكن",
+			assignedApartments: "الشقق المخصصة",
+			apartment: "شقة",
+			memberSince: "عضو منذ",
+			notificationTitle: "تفضيلات الإشعارات",
+			notificationIntro: "اختر التحديثات التي ترغب في تلقيها من هذا المبنى، بما في ذلك العناصر الجديدة والتعديلات وعمليات الحذف.",
+			on: "مفعّل",
+			off: "معطّل",
+			notificationNote: "تنطبق هذه الاختيارات على هذا المبنى فقط. يتم الاحتفاظ بالتغييرات في هذه الصفحة ولا يتم حفظها في حسابك.",
+			dangerTitle: "منطقة الخطر",
+			dangerIntro: "غادر هذه الإقامة دون حذف المبنى.",
+			leaveResidence: "مغادرة الإقامة",
+			leaveTitle: "هل تريد مغادرة هذه الإقامة؟",
+			leaveDescription: "هذه مجرد معاينة. لن يؤدي التأكيد إلى حذف عضويتك.",
+			cancel: "إلغاء",
+			confirmDeparture: "تأكيد المغادرة",
+			departureSimulated: "تمت محاكاة المغادرة. لم يتم تغيير عضويتك.",
+			announcements: "إعلانات المبنى",
+			groupChat: "رسائل المجموعة",
+			privateMessages: "الرسائل الخاصة",
+			events: "أحداث التقويم",
+			payments: "الدفعات الشهرية",
+			campaigns: "حملات جمع التبرعات",
+			maintenance: "تقارير الصيانة",
+			buildingUpdates: "تحديثات المبنى",
+			membershipUpdates: "تحديثات العضوية",
+			announcementsDescription: "تلقَّ إعلانات المُلّاك والسنديك في دردشة المبنى.",
+			groupChatDescription: "تلقَّ إشعارات بالرسائل الجديدة في المجموعة أو الرسائل المعدّلة أو المحذوفة.",
+			privateMessagesDescription: "تلقَّ إشعارات بالرسائل الخاصة المرسلة إليك.",
+			eventsDescription: "تعرّف على الأحداث الجديدة والتعديلات والإلغاءات.",
+			paymentsDescription: "تلقَّ تأكيدات الدفع والتغييرات والتذكيرات.",
+			campaignsDescription: "تابع حملات جمع التبرعات والتحديثات المتعلقة بالمساهمات.",
+			maintenanceDescription: "تلقَّ تحديثات حول تقارير الصيانة والتغييرات في حالتها.",
+			buildingUpdatesDescription: "تعرّف على التغييرات المتعلقة بمعلومات المبنى والطوابق والشقق.",
+			membershipUpdatesDescription: "تلقَّ تحديثات حول العضوية والشقق المخصصة لك."
 		},
 		createBuilding: {
 			skipLink: "الانتقال إلى نموذج إنشاء المبنى",
@@ -2228,30 +3484,28 @@ export const messages = {
 			title: "أنشئ مبناك",
 			intro: "أدخل المعلومات الأساسية، ونظّم الطوابق، وراجع ملخّص المبنى قبل الانتهاء.",
 			navigationLabel: "أقسام نموذج إنشاء المبنى",
-
 			sections: {
 				details: {
 					nav: "معلومات المبنى",
 					title: "معلومات المبنى",
-					note: "اختر اسمًا يسهل على السكان التعرّف عليه.",
+					note: "اختر اسمًا يسهل على السكان التعرّف عليه."
 				},
 				location: {
 					nav: "الموقع",
 					title: "موقع المبنى",
-					note: "ساعد السكان في العثور على العنوان الصحيح.",
+					note: "ساعد السكان في العثور على العنوان الصحيح."
 				},
 				structure: {
 					nav: "الطوابق والشقق",
 					title: "هيكل المبنى",
-					note: "حدّد طوابق المبنى والشقق الموجودة في كل طابق.",
+					note: "حدّد طوابق المبنى والشقق الموجودة في كل طابق."
 				},
 				contribution: {
 					nav: "المساهمة الشهرية",
 					title: "المساهمة الشهرية",
-					note: "حدّد مبلغ المساهمة الشهرية لكل شقة.",
-				},
+					note: "حدّد مبلغ المساهمة الشهرية لكل شقة."
+				}
 			},
-
 			required: "إلزامي",
 			optional: "اختياري",
 			name: "اسم المبنى",
@@ -2263,7 +3517,6 @@ export const messages = {
 			syndicNote: "أتولى إدارة المبنى نيابةً عن اتحاد الملاك.",
 			description: "الوصف",
 			descriptionPlaceholder: "نبذة عن المبنى أو سكانه.",
-
 			cover: "صورة المبنى",
 			coverIntro: "صورة تساعد على التعرّف على المبنى",
 			coverFormats: "JPEG أو PNG أو WebP · الحد الأقصى 5 ميغابايت",
@@ -2274,7 +3527,6 @@ export const messages = {
 			removeImage: "إزالة الصورة",
 			invalidImage: "اختر صورة بصيغة JPEG أو PNG أو WebP لا يتجاوز حجمها 5 ميغابايت.",
 			imagePreviewError: "تعذّر عرض هذه الصورة.",
-
 			city: "المدينة",
 			cityPlaceholder: "اختر مدينة أو اكتب اسمها",
 			neighborhood: "الحي",
@@ -2294,7 +3546,6 @@ export const messages = {
 			gpsError: "تعذّر تحديد موقعك. أدخل الإحداثيات يدويًا.",
 			latitude: "خط العرض",
 			longitude: "خط الطول",
-
 			structureCounts: "{floors} · {apartments}",
 			floorCount: {
 				zero: "لا طوابق",
@@ -2302,7 +3553,7 @@ export const messages = {
 				two: "طابقان",
 				few: "{count} طوابق",
 				many: "{count} طابقًا",
-				other: "{count} طابق",
+				other: "{count} طابق"
 			},
 			apartmentCount: {
 				zero: "لا شقق",
@@ -2310,7 +3561,7 @@ export const messages = {
 				two: "شقتان",
 				few: "{count} شقق",
 				many: "{count} شقة",
-				other: "{count} شقة",
+				other: "{count} شقة"
 			},
 			shortApartmentCount: {
 				zero: "لا شقق",
@@ -2318,7 +3569,7 @@ export const messages = {
 				two: "شقتان",
 				few: "{count} شقق",
 				many: "{count} شقة",
-				other: "{count} شقة",
+				other: "{count} شقة"
 			},
 			groundFloorIncluded: "يشمل الطابق الأرضي",
 			groundFloor: "الطابق الأرضي",
@@ -2330,13 +3581,11 @@ export const messages = {
 			removeFloor: "إزالة الطابق",
 			addFloor: "إضافة طابق آخر",
 			structureNote: "يمكن إضافة ما يصل إلى 20 طابقًا بما في ذلك الطابق الأرضي، و30 شقة لكل طابق. يجب أن يكون لكل شقة رقم مختلف.",
-
 			monthlyFee: "المساهمة الشهرية لكل شقة",
 			monthlyFeePlaceholder: "مثال: 250",
 			expectedCollection: "إجمالي المساهمات الشهرية المتوقع",
 			collectionEmpty: "أدخل مبلغ المساهمة الشهرية لعرض الإجمالي المتوقع.",
 			collectionCalculation: "المساهمة الشهرية × عدد الشقق ({apartments}).",
-
 			sidebarLabel: "ملخّص المبنى وهيكله",
 			summary: "ملخّص المبنى",
 			newBuilding: "مبناك الجديد",
@@ -2346,7 +3595,6 @@ export const messages = {
 			monthlyCollection: "إجمالي المساهمات الشهرية",
 			previewTitle: "مبناك في لمحة",
 			previewIntro: "تتحدّث أرقام الشقق أثناء التعديل.",
-
 			demoNote: "هذه النسخة التجريبية لا تحفظ معلوماتك.",
 			cancel: "إلغاء",
 			submit: "إنشاء المبنى",
@@ -2354,14 +3602,424 @@ export const messages = {
 			invalidApartments: "أضف شقة واحدة على الأقل وخصّص رقمًا مختلفًا لكل شقة.",
 			incompleteGps: "أدخل الإحداثيَّين معًا أو اترك الحقلين فارغين.",
 			validated: "تم التحقق من معلومات المبنى لهذه الجلسة. لم تُحفظ أي معلومات على الخادم.",
-
 			discardTitle: "هل تريد مسح معلومات المبنى؟",
 			discardDescription: "سيتم مسح النموذج وإعادة هيكل المبنى إلى حالته الأولية.",
 			keepEditing: "متابعة التعديل",
 			discard: "مسح المعلومات",
-			footer: "SyndiLink · إدارة المباني السكنية",
+			footer: "SyndiLink · إدارة المباني السكنية"
 		},
-	},
+		members: {
+			members: "الأعضاء",
+			title: "الأعضاء",
+			intro: "اطّلع على أعضاء المبنى وقم بإدارة صلاحيات الوصول.",
+			stats: {
+				owner: "المالك",
+				syndic: "السانديك",
+				residents: "السكان"
+			},
+			tabs: {
+				members: "الأعضاء",
+				requests: "طلبات الانضمام",
+				invitations: "الدعوات",
+				ariaLabel: "عرض الأعضاء"
+			},
+			searchPlaceholder: "البحث بالاسم أو اسم المستخدم",
+			filters: {
+				allRoles: "جميع الأدوار",
+				owner: "المالك",
+				syndic: "السانديك",
+				resident: "ساكن"
+			},
+			table: {
+				member: "العضو",
+				role: "الدور",
+				apartments: "الشقق",
+				joined: "تاريخ الانضمام",
+				actions: "الإجراءات",
+				noResults: "لا يوجد أي عضو يطابق بحثك."
+			},
+			badges: {
+				you: "أنت",
+				active: "نشط"
+			},
+			menu: {
+				viewDetails: "عرض التفاصيل",
+				manageApartments: "إدارة الشقق",
+				replaceSyndic: "استبدال السانديك",
+				transferOwner: "نقل دور المالك",
+				removeResident: "إزالة الساكن"
+			},
+			details: {
+				title: "تفاصيل العضو",
+				close: "إغلاق التفاصيل",
+				membership: "العضوية",
+				status: "الحالة",
+				joined: "تاريخ الانضمام",
+				building: "المبنى",
+				buildingCode: "رمز المبنى",
+				assignedApartments: "الشقق المخصصة",
+				apartmentsHint: "الشقق المرتبطة بهذه العضوية.",
+				apartment: "الشقة",
+				groundFloor: "الطابق الأرضي",
+				manageApartments: "إدارة الشقق",
+				roleAccess: "الدور والصلاحيات",
+				accessDescription: "يمكنه الاطلاع على معلومات المبنى والمشاركة في أنشطة المجتمع. تقتصر الإجراءات الإدارية على المالك والسانديك.",
+				replaceSyndic: "استبدال السانديك",
+				transferOwner: "نقل دور المالك",
+				removeResident: "إزالة الساكن"
+			},
+			transfer: {
+				title: "نقل دور المالك",
+				description: "إرسال طلب نقل الملكية إلى الساكن المحدد.",
+				currentHolder: "صاحب الدور الحالي",
+				newHolder: "صاحب الدور الجديد",
+				ownerToResident: "مالك ← ساكن",
+				residentToOwner: "ساكن ← مالك",
+				acceptanceNotice: "يجب عليه قبول هذا الطلب قبل تغيير الأدوار. بعد الموافقة، سيصبح هو المالك وستصبح أنت ساكناً.",
+				leaveBuilding: "مغادرة المبنى بعد نقل دوري",
+				leaveHint: "لن تغادر المبنى إلا بعد قبول طلب النقل.",
+				cancel: "إلغاء",
+				sendRequest: "إرسال طلب النقل"
+			},
+			requests: {
+				title: "الطلبات المعلقة",
+				description: "ينضم الأعضاء الذين تتم الموافقة عليهم بصفتهم سكاناً.",
+				applicant: "مقدم الطلب",
+				requestedApartments: "الشقق المطلوبة",
+				requested: "تاريخ الطلب",
+				actions: "الإجراءات",
+				approve: "قبول",
+				reject: "رفض",
+				empty: "لا توجد طلبات معلقة."
+			},
+			invitations: {
+				title: "ادعُ جيرانك",
+				description: "شارك هذا الرابط أو رمز QR حتى يتمكن السكان من طلب الانضمام إلى المبنى.",
+				linkLabel: "رابط دعوة المبنى",
+				copyLink: "نسخ الرابط",
+				copied: "تم النسخ!",
+				reviewNotice: "تتم مراجعة طلبات الانضمام من طرف المالك أو السانديك.",
+				scan: "امسح الرمز لطلب الوصول",
+				downloadQr: "تحميل رمز QR"
+			},
+			acceptanceNotice: "يجب أن يوافق على هذا الطلب قبل تغيير أي دور. بعد الموافقة، سيصبح مالك المبنى وستصبح أنت ساكنًا."
+		},
+		managerOverview: {
+			title: "مدفوعات الشقق",
+			description: "اختر شقة للاطلاع على سجل مدفوعاتها الكامل، أو اختر شهراً لعرض التفاصيل.",
+			metrics: {
+				monthlyContribution: "المساهمة الشهرية",
+				lastUpdated: "آخر تحديث بتاريخ {date}",
+				noChange: "لم يتم تسجيل أي تغيير حتى الآن",
+				totalDue: "إجمالي المستحقات",
+				billedThrough: "{year} · الفواتير حتى الشهر المتوقع",
+				collectedAmount: "المبلغ المحصل",
+				allocatedToBilledMonths: "{year} · المبالغ المخصصة للأشهر المفوترة",
+				outstandingBalance: "الرصيد غير المؤدى",
+				futureMonthsExcluded: "{year} · الأشهر المستقبلية غير مشمولة",
+				advancePayments: "الدفعات المسبقة",
+				allocatedToFutureYears: "مخصصة لجميع السنوات القادمة"
+			},
+			searchLabel: "البحث عن شقة أو طابق",
+			searchPlaceholder: "البحث عن شقة أو طابق",
+			filterLabel: "تصفية الأرصدة حسب جميع السنوات",
+			filters: {
+				all: "جميع الشقق",
+				outstanding: "تتوفر على رصيد غير مؤدى",
+				settled: "مؤداة بالكامل",
+				advance: "تتوفر على دفعات مسبقة"
+			},
+			tableLabel: "جدول المدفوعات السنوية للشقق",
+			apartment: "الشقة",
+			noResults: "لم يتم العثور على شقق مطابقة. حاول تغيير البحث أو عامل التصفية.",
+			monthAriaLabel: "{apartment}، {month}: {status}. تم أداء {paid} من أصل {fee}.",
+			statuses: {
+				paid: "مؤدى",
+				partial: "مؤدى جزئياً",
+				unpaid: "غير مؤدى",
+				upcoming: "قادم",
+				noContribution: "لا توجد مساهمة مستحقة"
+			}
+		},
+		monthlyPayments: {
+			title: "المدفوعات الشهرية",
+			description: "تابع مساهمات الشقق وأرصدتها وسجلات مدفوعاتها.",
+			previewAs: "المعاينة بصفة",
+			roles: {
+				manager: "المسيّر",
+				resident: "الساكن"
+			},
+			sectionsLabel: "أقسام المدفوعات",
+			tabs: {
+				overview: "نظرة عامة",
+				transactions: "المعاملات",
+				settings: "الإعدادات"
+			},
+			apartment: "الشقة",
+			recordPayment: "تسجيل دفعة",
+			notConfigured: {
+				title: "لم يتم إعداد المساهمات الشهرية",
+				manager: "أعدّ المساهمات الشهرية قبل تسجيل المدفوعات.",
+				resident: "يجب على المالك أو وكيل اتحاد الملاّك إعداد المساهمات الشهرية للمبنى أولاً.",
+				action: "إعداد المساهمات الشهرية"
+			},
+			preview: {
+				note: "معاينة تفاعلية · الوضع بتاريخ {date}. تُفقد التغييرات عند إعادة تحميل الصفحة. لا تتم معالجة أي مدفوعات فعلية. يمكن تخصيص الدفعات للأشهر حتى ديسمبر 2036 ضمناً.",
+				reset: "إعادة ضبط المعاينة:",
+				setup: "تجربة إعداد المساهمات",
+				sample: "تحميل نموذج لسجل المدفوعات"
+			},
+			dialog: {
+				historyTitle: "سجل المدفوعات الكامل للشقة {apartment}",
+				monthTitle: "الشقة {apartment} — {month}",
+				paymentTitle: "الدفعة {id}"
+			},
+			details: {
+				monthlyContribution: "المساهمة الشهرية",
+				paid: "المبلغ المؤدى",
+				remaining: "المبلغ المتبقي",
+				monthTransactions: "المعاملات التي تغطي هذا الشهر",
+				noMonthPayments: "لم تُخصَّص أي دفعات لهذا الشهر.",
+				received: "المبلغ المستلم",
+				paymentDate: "تاريخ الدفع",
+				reversedOn: "أُلغيت بتاريخ {date}",
+				reversedNote: "لم تعد هذه التخصيصات تُحتسب ضمن رصيد الشقة.",
+				originalAllocation: "التخصيص الأصلي المسجّل",
+				coveredMonths: "الأشهر المشمولة",
+				apartmentHistory: "سجل مدفوعات الشقة"
+			},
+			reversal: {
+				title: "إلغاء الدفعة",
+				description: "سيؤدي إلغاء الدفعة {id} للشقة {apartment} ({amount}) إلى استبعاد تخصيصاتها من الرصيد، مع الاحتفاظ بالإيصال في السجل.",
+				reason: "سبب الإلغاء",
+				cancel: "رجوع",
+				confirm: "تأكيد الإلغاء"
+			},
+			notices: {
+				settingsUpdated: "تم تحديث إعدادات المساهمات.",
+				configured: "تم إعداد المساهمات الشهرية. يمكنك الآن تسجيل المدفوعات.",
+				recorded: "تم تسجيل الدفعة {id}.",
+				reversed: "تم إلغاء الدفعة {id}."
+			}
+		},
+		recordForm: {
+			apartment: "الشقة",
+			amount: "المبلغ",
+			amountReceived: "المبلغ المستلم (بالدرهم المغربي)",
+			paymentDate: "تاريخ الدفع",
+			startFrom: "تخصيص الدفعة ابتداءً من",
+			startingPoint: "بداية التخصيص",
+			oldestUnpaid: "أقدم شهر غير مؤدى",
+			chooseStart: "اختيار شهر البداية",
+			startingMonth: "شهر البداية",
+			summary: "ملخص الدفعة",
+			coveredMonths: "الأشهر المشمولة",
+			totalAllocated: "إجمالي المبلغ المخصّص: {amount}",
+			emptyAllocation: "أدخل مبلغاً لعرض الأشهر التي يغطيها.",
+			unallocated: "لا يمكن تخصيص مبلغ {amount} ضمن الأشهر المحددة.",
+			back: "رجوع",
+			cancel: "إلغاء",
+			review: "مراجعة الدفعة",
+			confirm: "تأكيد الدفعة"
+		},
+		residentOverview: {
+			title: "السجل الشهري للشقة {apartment}",
+			description: "اطّلع على المساهمات الشهرية والمبالغ التي تم أداؤها.",
+			viewAllYears: "عرض جميع السنوات",
+			monthDetails: "{month}، {status}. تم أداء {paid} من أصل {due}.",
+			metrics: {
+				monthlyContribution: "المساهمة الشهرية",
+				lastUpdated: "آخر تحديث بتاريخ {date}",
+				noChange: "لم يتم تسجيل أي تغيير حتى الآن",
+				allYearsOutstanding: "الرصيد غير المؤدى لجميع السنوات",
+				openYearlySummary: "عرض الملخص السنوي الكامل",
+				expected: "المساهمات المتوقعة لسنة {year}",
+				expectedHint: "مساهمات السنة كاملة",
+				allocated: "المبالغ المخصّصة لسنة {year}",
+				allocatedHint: "تشمل الدفعات المسبقة",
+				outstanding: "الرصيد غير المؤدى لسنة {year}",
+				outstandingHint: "لا يشمل الأشهر المقبلة"
+			}
+		},
+		contributionSettings: {
+			title: "إعدادات المساهمات",
+			setupTitle: "إعداد المساهمات الشهرية",
+			description: "يسري المبلغ الجديد ابتداءً من الشهر المقبل، بما في ذلك الأشهر المؤداة مسبقاً. وتبقى مساهمات الشهر الحالي والأشهر السابقة دون تغيير.",
+			setupDescription: "لن تُحتسب أي مساهمات قبل تأكيد الإعداد.",
+			monthlyContribution: "المساهمة الشهرية (بالدرهم المغربي)",
+			startMonth: "شهر بدء المساهمات",
+			startLocked: "لا يمكن تغيير شهر البداية لأن هناك دفعات مسجّلة بالفعل.",
+			reviewChanges: "مراجعة التغييرات",
+			reviewSetup: "مراجعة الإعداد",
+			confirmChangeTitle: "تأكيد تعديل المساهمة",
+			confirmSetupTitle: "تأكيد إعداد المساهمات",
+			newContribution: "المساهمة الشهرية الجديدة",
+			effectiveMonth: "شهر بدء سريان المبلغ",
+			prepaidNotice: "يُعاد تخصيص أي مبلغ زائد من الدفعات المسبقة للأشهر غير المؤداة التي يمكن تغطيتها. وتبقى مبالغ الدفعات الأصلية دون تغيير.",
+			prepaidError: "سيبقى جزء من الدفعات المسبقة غير مخصّص خلال فترة المعاينة بهذا المبلغ. جرّب مبلغاً أعلى.",
+			cancel: "إلغاء",
+			confirmChanges: "تأكيد التغييرات",
+			confirmSetup: "تأكيد الإعداد"
+		},
+		transactions: {
+			title: "سجل المدفوعات",
+			description: "تظل الإيصالات محفوظة في السجل، بما فيها إيصالات الدفعات الملغاة.",
+			apartmentFilter: "تصفية المعاملات حسب الشقة",
+			allApartments: "جميع الشقق",
+			statusFilter: "تصفية المعاملات حسب الحالة",
+			filters: {
+				all: "جميع المعاملات",
+				active: "غير الملغاة",
+				reversed: "الملغاة"
+			},
+			statuses: {
+				recorded: "مسجّلة",
+				reversed: "ملغاة"
+			},
+			coveredMonths: {
+				zero: "لا تغطي الدفعة أي شهر",
+				one: "تغطي الدفعة شهراً واحداً",
+				two: "تغطي الدفعة شهرين",
+				few: "تغطي الدفعة {count} أشهر",
+				many: "تغطي الدفعة {count} شهراً",
+				other: "تغطي الدفعة {count} شهر"
+			},
+			details: "التفاصيل",
+			reverse: "إلغاء الدفعة",
+			noResults: "لا توجد معاملات تطابق عوامل التصفية المحددة."
+		},
+		paymentsUi: {
+			paymentYear: "سنة الدفع",
+			closeDialog: "إغلاق النافذة",
+			notBilled: "لم تُصدر فاتورة",
+			fullyCovered: "مؤدى بالكامل",
+			remaining: "المبلغ المتبقي: {amount}"
+		},
+		paymentsData: {
+			groundFloor: "الطابق الأرضي",
+			floor: "الطابق {number}"
+		},
+		paymentHistory: {
+			title: "ملخص المدفوعات لجميع السنوات",
+			description: "اختر سنة للاطلاع على سجلها الشهري. لا تُحتسب الأشهر المقبلة غير المؤداة ضمن الرصيد المستحق.",
+			tableLabel: "ملخص المدفوعات السنوية",
+			columns: {
+				year: "السنة",
+				expected: "المبلغ المتوقع",
+				allocated: "المبلغ المخصّص",
+				outstanding: "الرصيد غير المؤدى"
+			},
+			monthlyContribution: "المساهمة الشهرية",
+			allYearsOutstanding: "الرصيد غير المؤدى لجميع السنوات"
+		},
+		pollCard: {
+			active: "جارٍ",
+			closed: "مغلق",
+			managePoll: "إدارة الاستطلاع: {question}",
+			closePoll: "إغلاق الاستطلاع",
+			deletePoll: "حذف الاستطلاع",
+			votingOptions: "خيارات التصويت: {question}",
+			yourVote: "صوتك",
+			voteCountOne: "{count} صوت",
+			voteCountOther: "عدد الأصوات: {count}",
+			membersVoted: "عدد الأعضاء الذين صوّتوا: {total} من {members}",
+			participation: "نسبة المشاركة: {percent}",
+			chooseForManager: "اختر خيارًا واحدًا للإدلاء بصوتك.",
+			chooseForMember: "اختر خيارًا واحدًا. ستظهر النتائج بعد تصويتك.",
+			submitVote: "تأكيد التصويت",
+			voteIncluded: "تم احتساب صوتك ضمن النتائج.",
+			votingEnded: "انتهى التصويت. النتائج نهائية.",
+			cancelVote: "إلغاء تصويتك",
+			created: "تاريخ الإنشاء",
+			closes: "موعد الإغلاق",
+			closedOn: "تاريخ الإغلاق",
+			roles: {
+				owner: "المالك"
+			}
+		},
+		polls: {
+			title: "الاستطلاعات",
+			description: "شارك برأيك وساهم في اتخاذ القرارات المتعلقة بمبناك.",
+			previewAs: "المعاينة بصفة",
+			createPoll: "إنشاء استطلاع",
+			activePolls: "الاستطلاعات الجارية",
+			closedPolls: "الاستطلاعات المغلقة",
+			myVotes: "أصواتي",
+			filterPolls: "تصفية الاستطلاعات",
+			filters: {
+				all: "كل الاستطلاعات",
+				active: "الجارية",
+				closed: "المغلقة"
+			},
+			pollCountOne: "عدد الاستطلاعات: {count}",
+			pollCountOther: "عدد الاستطلاعات: {count}",
+			buildingPolls: "استطلاعات المبنى",
+			empty: {
+				all: "لا توجد استطلاعات بعد",
+				active: "لا توجد استطلاعات جارية",
+				closed: "لا توجد استطلاعات مغلقة",
+				managerHint: "أنشئ استطلاعًا عندما تريد معرفة رأي السكان في قرار يخص المبنى.",
+				memberHint: "ستظهر هنا الاستطلاعات الجديدة التي تنشرها إدارة المبنى."
+			},
+			viewAllPolls: "عرض كل الاستطلاعات",
+			roles: {
+				owner: "المالك",
+				syndic: "مسؤول إدارة المبنى",
+				resident: "الساكن"
+			},
+			notices: {
+				voteCancelled: "تم إلغاء صوتك في هذه المعاينة.",
+				voteAdded: "تم تسجيل صوتك في هذه المعاينة.",
+				voteUpdated: "تم تحديث صوتك في هذه المعاينة.",
+				pollPublished: "تم نشر الاستطلاع في هذه المعاينة.",
+				pollClosed: "أُغلق الاستطلاع. يمكن للأعضاء الاطّلاع على النتائج النهائية.",
+				pollDeleted: "تم حذف الاستطلاع من هذه المعاينة."
+			},
+			errors: {
+				voteClosed: "أُغلق هذا الاستطلاع. لم يعد بإمكانك تغيير تصويتك.",
+				invalidOption: "اختر أحد الخيارات المتاحة.",
+				noVoteToCancel: "لم تصوّت في هذا الاستطلاع، لذا لا يوجد صوت لإلغائه.",
+				manageDenied: "لا يمكن إدارة الاستطلاعات إلا للمالك ومسؤول إدارة المبنى.",
+				closingDateInPast: "اختر تاريخًا ووقتًا للإغلاق لم يحلّا بعد.",
+				alreadyClosed: "هذا الاستطلاع مغلق بالفعل.",
+				deleteWithVotes: "لا يمكن حذف استطلاع سبق أن تلقّى أصواتًا."
+			},
+			dialog: {
+				closeTitle: "هل تريد إغلاق هذا الاستطلاع؟",
+				deleteTitle: "هل تريد حذف هذا الاستطلاع؟",
+				closeDescription: "سينتهي التصويت فورًا. ستُحفظ الأصوات المسجّلة، وستظهر النتائج النهائية لجميع الأعضاء.",
+				deleteDescription: "لم يتلقَّ هذا الاستطلاع أي أصوات. سيُحذف من هذه المعاينة.",
+				cancel: "إلغاء",
+				closePoll: "إغلاق الاستطلاع",
+				deletePoll: "حذف الاستطلاع",
+				closeDialog: "إغلاق مربع الحوار"
+			}
+		},
+		pollForm: {
+			question: "السؤال (إلزامي)",
+			questionPlaceholder: "ما القرار الذي تودّ أن يشارك سكان المبنى في اتخاذه؟",
+			description: "الوصف (اختياري)",
+			descriptionPlaceholder: "أضف بعض التفاصيل لتوضيح الموضوع لجيرانك.",
+			votingOptions: "خيارات التصويت",
+			optionsHint: "أضف من ٢ إلى ١٠ خيارات مختلفة، بحد أقصى ١٠٠ حرف لكل خيار.",
+			optionLabel: "الخيار {number}",
+			removeOption: "إزالة الخيار {number}",
+			addOption: "إضافة خيار",
+			optionCount: "الخيارات: {count} من {max}",
+			closingDate: "تاريخ ووقت الإغلاق",
+			closingHint: "استخدم المنطقة الزمنية لجهازك. ينتهي التصويت تلقائيًا.",
+			cancel: "إلغاء",
+			saveChanges: "حفظ التغييرات",
+			publish: "نشر الاستطلاع",
+			errors: {
+				question: "أدخل سؤالًا لا يتجاوز ٢٤٠ حرفًا.",
+				description: "يجب ألا يتجاوز الوصف ١٠٠٠ حرف.",
+				options: "أدخل من ٢ إلى ١٠ خيارات مختلفة، بحد أقصى ١٠٠ حرف لكل خيار.",
+				closing: "اختر تاريخًا ووقتًا صالحين للإغلاق في المستقبل.",
+				fallback: "تحقّق من تفاصيل الاستطلاع ثم حاول مرة أخرى."
+			}
+		}
+	}
 };
 
 export const languages = ["en", "fr", "ar"] as const;

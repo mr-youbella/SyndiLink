@@ -5,16 +5,24 @@ import { searchText } from "@/components/workspace/my-buildings";
 import type { ChatDialog, ChatMember } from "@/lib/chat/mock-chat";
 import { useLanguage } from "@/lib/langs/language-provider";
 
-export function ChatDialogs({ dialog, members, currentUserId, buildingId, onClose, onStart, }: { dialog: ChatDialog | null; members: ChatMember[]; currentUserId: string; buildingId: string; onClose: () => void; onStart: (memberId: string) => void; }) {
+export function ChatDialogs({ dialog, members, currentUserId, buildingId, onClose, onStart, onDelete }: { dialog: ChatDialog | null; members: ChatMember[]; currentUserId: string; buildingId: string; onClose: () => void; onStart: (memberId: string) => void; onDelete: () => void; }) {
 	const { t } = useLanguage();
 	const chat = t.chat;
 	const modal = useRef<HTMLDialogElement>(null);
+	const cancelDelete = useRef<HTMLButtonElement>(null);
 	const [query, setQuery] = useState("");
 	const terms = searchText(query).trim().split(/\s+/).filter(Boolean);
 	const eligibleMembers = members.filter(
 		(member) => member.id !== currentUserId && terms.every((term) => searchText(`${member.name} ${member.apartment ?? ""}`).includes(term)),
 	);
 	const titleId = `chat-dialog-${buildingId}`;
+	let title = chat.newMessage;
+	if (dialog?.type === "members")
+		title = chat.groupInfo;
+	else if (dialog?.type === "attachment")
+		title = dialog.attachment.type === "pdf" ? chat.documentPreview : chat.imagePreview;
+	else if (dialog?.type === "delete")
+		title = chat.deleteMessageTitle;
 
 	useEffect(() => {
 		const element = modal.current;
@@ -25,12 +33,24 @@ export function ChatDialogs({ dialog, members, currentUserId, buildingId, onClos
 				element.close();
 			return;
 		}
+		const previousFocus = document.activeElement;
 		if (!element.open)
 			element.showModal();
+		if (dialog.type === "delete")
+			cancelDelete.current?.focus();
 		const previousOverflow = document.body.style.overflow;
 		document.body.style.overflow = "hidden";
 		return () => {
+			if (element.open)
+				element.close();
 			document.body.style.overflow = previousOverflow;
+			if (dialog.type === "delete") {
+				const target =
+					document.getElementById(`chat-actions-${dialog.conversationId}-${dialog.messageId}`) ??
+					document.getElementById(`chat-message-${dialog.conversationId}-${dialog.messageId}`);
+				target?.focus();
+			} else if (previousFocus instanceof HTMLElement && previousFocus.isConnected)
+				previousFocus.focus();
 		};
 	}, [dialog]);
 
@@ -38,6 +58,11 @@ export function ChatDialogs({ dialog, members, currentUserId, buildingId, onClos
 		<dialog
 			ref={modal}
 			aria-labelledby={titleId}
+			aria-describedby={dialog?.type === "delete" ? `${titleId}-description` : undefined}
+			onCancel={(event) => {
+				event.preventDefault();
+				onClose();
+			}}
 			onClose={onClose}
 			onClick={(event) => {
 				if (event.target === event.currentTarget)
@@ -49,7 +74,7 @@ export function ChatDialogs({ dialog, members, currentUserId, buildingId, onClos
 				<div className="p-5 sm:p-6">
 					<div className="mb-4 flex items-center justify-between gap-3">
 						<h2 id={titleId} className="min-w-0 text-lg font-extrabold text-[#183d35]">
-							{dialog.type === "new" ? chat.newMessage : dialog.type === "members" ? chat.groupInfo : dialog.type === "attachment" && dialog.attachment.type === "pdf" ? chat.documentPreview : chat.imagePreview}
+							{title}
 						</h2>
 						<button
 							type="button"
@@ -60,7 +85,30 @@ export function ChatDialogs({ dialog, members, currentUserId, buildingId, onClos
 							<X aria-hidden="true" className="size-5" />
 						</button>
 					</div>
-					{dialog.type === "attachment" ? (
+					{dialog.type === "delete" ? (
+						<>
+							<p id={`${titleId}-description`} className="text-sm leading-relaxed text-[#5b6961]">
+								{chat.deleteMessageHint}
+							</p>
+							<div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+								<button
+									ref={cancelDelete}
+									type="button"
+									onClick={onClose}
+									className="min-h-11 cursor-pointer rounded-xl border border-[#7b8c81] px-4 py-2.5 text-sm font-bold text-[#183d35] hover:bg-[#f7f8f4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"
+								>
+									{chat.cancelDelete}
+								</button>
+								<button
+									type="button"
+									onClick={onDelete}
+									className="min-h-11 cursor-pointer rounded-xl bg-[#873d2d] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#6e3024] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#873d2d]"
+								>
+									{chat.deleteMessage}
+								</button>
+							</div>
+						</>
+					) : dialog.type === "attachment" ? (
 						dialog.attachment.type === "image" ? (
 							<Image
 								src={dialog.attachment.url}

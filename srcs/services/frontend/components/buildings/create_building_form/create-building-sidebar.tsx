@@ -20,7 +20,6 @@ type CreateBuildingSidebarProps = {
 
 export default function CreateBuildingSidebar({
 	t,
-	direction,
 	data,
 	role,
 	floors,
@@ -33,7 +32,6 @@ export default function CreateBuildingSidebar({
 }: CreateBuildingSidebarProps) {
 	return (
 		<aside
-			dir={direction}
 			aria-label={t.sidebarLabel}
 			className="min-w-0 space-y-5 text-start lg:sticky lg:top-6"
 		>

@@ -64,7 +64,7 @@ export default function BuildingSettings({
 			aria-labelledby={`${id}-title`}
 			className={page}
 		>
-			<div className="mx-auto max-w-5xl space-y-5">
+			<div className="mx-auto max-w-7xl space-y-5">
 				<header>
 					<h1 id={`${id}-title`} className="text-2xl leading-snug font-extrabold sm:text-3xl">
 						{text.title}
