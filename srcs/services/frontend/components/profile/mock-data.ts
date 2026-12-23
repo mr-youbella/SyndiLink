@@ -51,6 +51,6 @@ export const membershipScenarios: Record<DeletionScenario, BuildingMembership[]>
     blocked: [
         { id: "SL-KHO-001", name: "Résidence Les Oliviers", role: "owner", otherManagers: 0 },
         { id: "SL-MAR-003", name: "Résidence Atlas", role: "syndic", otherManagers: 0 },
-        { id: "SL-CAS-002", name: "Résidence Al Waha", role: "resident", otherManagers: 2 },
+        { id: "SL-CAS-002", name: "Résidence Al Waha", role: "resident", otherManagers: 2},
     ],
 };
