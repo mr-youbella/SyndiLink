@@ -5,6 +5,7 @@ import NotificationSettings from "./NotificationSettings";
 import {
 	Heading, formatMemberSince, muted, page, surface, type BuildingDetails, type Locale,
 } from "./shared";
+import Image from "next/image";
 
 type Props = {
 	details: BuildingDetails;
@@ -49,7 +50,7 @@ export default function ResidentSettings({ details, locale, buildingCode, member
 					<Heading id={`${id}-building`} title={text.buildingInfoTitle} description={text.buildingInfoIntro} />
 					<div className="mt-5 grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
 						{details.cover && failedCover !== details.cover ? (
-							<img
+							<Image
 								src={details.cover}
 								alt=""
 								onError={() => setFailedCover(details.cover)}
@@ -116,7 +117,6 @@ export default function ResidentSettings({ details, locale, buildingCode, member
 					}}
 					onLabel={text.on}
 					offLabel={text.off}
-					note={text.notificationNote}
 				/>
 
 				<section aria-labelledby={`${id}-danger`} className={surface}>

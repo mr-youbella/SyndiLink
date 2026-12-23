@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useParams } from "next/navigation";
 import { ReactQRCode } from "@lglab/react-qr-code";
 import { messages } from "@/lib/langs/messages";
+import { useRef } from "react";
 
 import {
 	ArrowDown,
@@ -632,22 +633,19 @@ function TransferModal({
 // 	);
 // }
 
-function QrCode({ value }: { value: string }) {
+function QrCode({
+	value,
+	qrRef,
+}: {
+	value: string;
+	qrRef: React.RefObject<HTMLDivElement | null>;
+}) {
 	return (
-		<div className="rounded-xl bg-white p-3 shadow-[0_0_0_1px_#e2e2e2]">
-			<ReactQRCode
-				imageSettings={{
-					src: "/images/syndilink-logo.svg",
-					width: 60,
-					height: 60,
-					excavate: true,
-					opacity: 1,
-				}}
-				value={value}
-				size={260}
-				marginSize={4}
-				level="H"
-			/>
+		<div
+			ref={qrRef}
+			className="rounded-xl bg-white p-3 shadow-[0_0_0_1px_#e2e2e2]"
+		>
+			<ReactQRCode value={value} size={260} marginSize={4} level="H" />
 		</div>
 	);
 }
@@ -713,6 +711,48 @@ export default function Members() {
 
 	const myRole = members.find((value) => value.isYou === true)?.role;
 	const isManager = myRole === "Owner" || myRole === "Syndic";
+	const qrRef = useRef<HTMLDivElement>(null);
+
+	const downloadQr = () => {
+		const svg = qrRef.current?.querySelector("svg");
+		if (!svg) return;
+
+		const svgData = new XMLSerializer().serializeToString(svg);
+		const svgBlob = new Blob([svgData], {
+			type: "image/svg+xml;charset=utf-8",
+		});
+
+		const url = URL.createObjectURL(svgBlob);
+		const img = new Image();
+
+		img.onload = () => {
+			const canvas = document.createElement("canvas");
+			const size = 1024;
+
+			canvas.width = size;
+			canvas.height = size;
+
+			const ctx = canvas.getContext("2d");
+			if (!ctx) return;
+
+			ctx.fillStyle = "#ffffff";
+			ctx.fillRect(0, 0, size, size);
+
+			ctx.drawImage(img, 0, 0, size, size);
+
+			const pngUrl = canvas.toDataURL("image/png");
+
+			const link = document.createElement("a");
+			link.href = pngUrl;
+			link.download = "SyndiLink-QR.png";
+			link.click();
+
+			URL.revokeObjectURL(url);
+		};
+
+		img.onerror = () => URL.revokeObjectURL(url);
+		img.src = url;
+	};
 
 	return (
 		<main className="min-h-screen bg-[#f6f9f6] text-[#101713]">
@@ -1211,12 +1251,13 @@ export default function Members() {
 							</h3>
 
 							<div className="mt-5">
-								<QrCode value={invitationLink} />
+								<QrCode value={invitationLink} qrRef={qrRef} />
 							</div>
 
 							<button
 								type="button"
 								className="mt-6 flex w-full max-w-[290px] items-center justify-center gap-3 rounded-xl border border-[#bec4bf] py-3 font-semibold"
+								onClick={downloadQr}
 							>
 								<Download className="h-5 w-5" />
 								{t.invitations.downloadQr}
