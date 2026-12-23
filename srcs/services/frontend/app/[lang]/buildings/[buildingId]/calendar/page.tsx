@@ -28,8 +28,8 @@ export default async function BuildingCalendarPage({ params }: CalendarPageProps
 		notFound();
 	await connection();
 
-	const asOf = Temporal.Now.zonedDateTimeISO(calendarTimeZone);
-	const today = asOf.toPlainDate().toString();
+	const asOf = Temporal.Now.instant();
+	const today = asOf.toZonedDateTimeISO(calendarTimeZone).toPlainDate().toString();
 
 	return (
 		<BuildingCalendar
