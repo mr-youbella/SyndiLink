@@ -7,10 +7,10 @@
   "scripts": {
 	"generate": "prisma generate",
 	"build": "tsc",
-	"start": "node dist/create-buildings/server.js",
+	"start": "node dist/building/server.js",
 	"migrate": "prisma migrate deploy",
 	"typecheck": "tsc --noEmit",
-	"dev": "nodemon --watch src --ext ts --exec tsx src/create-buildings/server.ts"
+	"dev": "nodemon --watch src --ext ts --exec tsx src/building/server.ts"
   },
   "dependencies": {
     "@fastify/multipart": "^9.0.3",
