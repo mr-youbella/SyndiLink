@@ -1,6 +1,9 @@
 services:
   frontend:
-    build: ./services/frontend
+    build:
+      context: ./services/frontend
+      args:
+        NEXT_PUBLIC_BUILDINGS_WS_ORIGIN: ${NEXT_PUBLIC_BUILDINGS_WS_ORIGIN}
     container_name: syndilink-frontend
     networks:
       - syndilink-network
@@ -62,6 +65,58 @@ services:
       retries: 10
       start_period: 10s
 
+  buildings:
+    build: ./services/building
+    container_name: syndilink-buildings
+
+    environment:
+      DATABASE_URL: ${BUILDINGS_DATABASE_URL:?Set BUILDINGS_DATABASE_URL in srcs/.env}
+      NODE_ENV: ${BUILDINGS_NODE_ENV:-production}
+      BUILDINGS_DEV_AUTH: ${BUILDINGS_DEV_AUTH:-false}
+      UPLOAD_DIRECTORY: /app/uploads/buildings
+      PUBLIC_API_URL: ""
+
+    volumes:
+      - buildings-uploads:/app/uploads/buildings
+
+    networks:
+      - syndilink-network
+
+    depends_on:
+      buildings-db:
+        condition: service_healthy
+
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:5000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  buildings-db:
+    image: postgres:17-bookworm
+    container_name: syndilink-buildings-db
+    environment:
+      POSTGRES_DB: buildings_db
+      POSTGRES_USER: ${BUILDINGS_DB_USER:?Set BUILDINGS_DB_USER in srcs/.env}
+      POSTGRES_PASSWORD: ${BUILDINGS_DB_PASSWORD:?Set BUILDINGS_DB_PASSWORD in srcs/.env}
+    networks:
+      - syndilink-network
+    volumes:
+      - buildings-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
 networks:
   syndilink-network:
     name: syndilink-network
@@ -70,3 +125,7 @@ networks:
 volumes:
   calendar-data:
     name: calendar-data
+  buildings-data:
+    name: buildings-data
+  buildings-uploads:
+    name: buildings-uploads

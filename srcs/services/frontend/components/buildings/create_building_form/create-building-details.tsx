@@ -69,8 +69,8 @@ export default function CreateBuildingDetails({
 								<label
 									key={option}
 									className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 ${role === option
-											? 'border-[#245f51] bg-[#eef4ee]'
-											: 'border-[#dce5dd]'
+										? 'border-[#245f51] bg-[#eef4ee]'
+										: 'border-[#dce5dd]'
 										}`}
 								>
 									<input
@@ -151,7 +151,9 @@ export default function CreateBuildingDetails({
 							<Image
 								src={url}
 								alt={t.coverAlt}
-								className="max-h-48 rounded-lg object-contain"
+								width={800}
+								height={600}
+								className="max-h-48 w-auto rounded-lg object-contain"
 								onError={() => {
 									setPhoto(null);
 									setImageError(

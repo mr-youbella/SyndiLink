@@ -49,6 +49,7 @@ export default function CreateBuildingForm() {
 		chooseCover,
 		locate,
 		submit,
+		submitting,
 		removeFloor,
 		addFloor,
 		clearMessage,
@@ -152,6 +153,7 @@ export default function CreateBuildingForm() {
 							message={message}
 							dialog={dialog}
 							discard={discard}
+							submitting={submitting}
 						/>
 					</form>
 
