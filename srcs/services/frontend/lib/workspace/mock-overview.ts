@@ -1,4 +1,4 @@
-import type { BuildingMembership } from "./mock-memberships";
+import type { WorkspaceMembership } from "@/lib/buildings/buildings";
 
 export type OverviewApartment = {
 	id: string;
@@ -72,7 +72,7 @@ export function summarizeMonthlyPayments(apartments: OverviewApartment[]): Month
 	return { expected, collected, paidApartments, unpaidApartments, percentage: expected > 0 ? collected / expected * 100 : 0 };
 }
 
-export function getMockBuildingOverview({ building, role }: BuildingMembership, now: Date): BuildingOverviewData {
+export function getMockBuildingOverview({ building, role }: WorkspaceMembership, now: Date): BuildingOverviewData {
 	const profile = mockOverviewProfiles[building.id] ?? { apartments: 24, occupied: 21, paid: 17, members: 32, activePoll: false, ownApartment: null };
 	const totalApartments = building.totalApartments ?? profile.apartments;
 	const apartments: OverviewApartment[] = Array.from({ length: totalApartments }, (_, index) => ({

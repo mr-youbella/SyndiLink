@@ -6,7 +6,6 @@ import { BuildingLogo } from "@/components/ui/building-logo";
 import { searchText } from "@/components/workspace/my-buildings";
 import { canDeleteMessage, canSendMessages, deleteMessage, getUnreadCount, markMessagesRead } from "@/lib/chat/chat-state";
 import type { ChatAttachment, ChatConversation, ChatData, ChatDialog, ChatDraft } from "@/lib/chat/mock-chat";
-import type { MockBuilding } from "@/lib/explore/mock-buildings";
 import { useLanguage } from "@/lib/langs/language-provider";
 import { ChatComposer } from "./chat-composer";
 import { ChatDialogs } from "./chat-dialogs";
@@ -15,7 +14,7 @@ import { ChatMessages } from "./chat-messages";
 const emptyDraft: ChatDraft = { text: "", attachment: null };
 const imageTypes = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
 
-export function BuildingChat({ building, data }: { building: MockBuilding; data: ChatData }) {
+export function BuildingChat({ building, data }: { building: { id: string; name: string }; data: ChatData }) {
 	const { lang, t } = useLanguage();
 	const chat = t.chat;
 	const [conversations, setConversations] = useState(data.conversations);

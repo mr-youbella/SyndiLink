@@ -287,6 +287,7 @@ export default function GeneralSettings({
 										"{name}",
 										() => draft.name || saved.name,
 									)}
+									unoptimized
 									width={1200}
 									height={675}
 									onError={() => setBrokenCover(draft.cover)}

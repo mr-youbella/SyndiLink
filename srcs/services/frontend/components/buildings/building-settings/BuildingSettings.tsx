@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { messages } from "@/lib/langs/messages";
-import { mockMemberships } from "@/lib/workspace/mock-memberships";
+import { mockMemberships, type BuildingMembership } from "@/lib/workspace/mock-memberships";
 import GeneralSettings from "./GeneralSettings";
 import PersonalSettings from "./PersonalSettings";
 import ResidentSettings from "./ResidentSettings";
@@ -23,6 +23,7 @@ type BuildingSettingsProps = {
 		creatorBuilding: "syndic" | "owner" | "unassigned";
 	};
 	building: { createdByUserId: string };
+	membership?: BuildingMembership;
 };
 
 const views = [
@@ -30,15 +31,13 @@ const views = [
 	["personal", "Membership & notifications"],
 ] as const;
 
-export default function BuildingSettings({
-	initialDetails, buildingCode, lang, viewer,
-}: BuildingSettingsProps) {
+export default function BuildingSettings({ initialDetails, buildingCode, lang, viewer, membership }: BuildingSettingsProps) {
 	const locale = resolveLocale(lang);
 	const text = messages[locale].settings;
-	const found = mockMemberships.find((item) => item.building.id === buildingCode);
+	const found = membership ?? mockMemberships.find((item) => item.building.id === buildingCode);
 	const role = found?.role;
 	const editable = role === "owner" || role === "syndic";
-	const canDelete = viewer.creatorBuilding === "syndic" || role === "owner";
+	const canDelete = found?.building.createdByUserId ? viewer.id === found.building.createdByUserId : viewer.creatorBuilding === "syndic" || role === "owner";
 	const canLeave = Boolean(found) && role !== "resident";
 
 	const id = useId();
@@ -52,7 +51,7 @@ export default function BuildingSettings({
 				details={initialDetails}
 				locale={locale}
 				buildingCode={buildingCode}
-				membership={{ memberSince: found?.membership?.memberSince }}
+				membership={found?.membership}
 			/>
 		);
 	}

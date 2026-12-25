@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { BuildingChat } from "@/components/chat/building-chat";
 import { getMockBuildingChat } from "@/lib/chat/mock-chat";
 import { isLang, messages } from "@/lib/langs/messages";
-import { mockMemberships } from "@/lib/workspace/mock-memberships";
+import { getBuildingWorkspace } from "@/lib/buildings/workspace";
 
 type ChatPageProps = { params: Promise<{ lang: string; buildingId: string }> };
 
@@ -11,7 +11,7 @@ export const instant = false;
 
 export async function generateMetadata({ params }: ChatPageProps): Promise<Metadata> {
 	const { lang, buildingId } = await params;
-	const membership = mockMemberships.find(({ building }) => building.id === buildingId);
+	const { membership } = await getBuildingWorkspace(buildingId);
 
 	if (!isLang(lang) || !membership)
 		notFound();
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: ChatPageProps): Promise<Metad
 
 export default async function BuildingChatPage({ params }: ChatPageProps) {
 	const { lang, buildingId } = await params;
-	const membership = mockMemberships.find(({ building }) => building.id === buildingId);
+	const { membership } = await getBuildingWorkspace(buildingId);
 
 	if (!isLang(lang) || !membership)
 		notFound();

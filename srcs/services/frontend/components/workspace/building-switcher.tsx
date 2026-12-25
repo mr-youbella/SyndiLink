@@ -6,9 +6,9 @@ import { BuildingLogo } from "@/components/ui/building-logo";
 import Link from "next/link";
 import { useState } from "react";
 import { useLanguage } from "@/lib/langs/language-provider";
-import type { BuildingMembership } from "@/lib/workspace/mock-memberships";
+import type { WorkspaceMembership } from "@/lib/buildings/buildings";
 
-export function BuildingSwitcher({ membership, memberships, onNavigate }: { membership: BuildingMembership; memberships: BuildingMembership[]; onNavigate?: () => void }) {
+export function BuildingSwitcher({ membership, memberships, onNavigate }: { membership: WorkspaceMembership; memberships: WorkspaceMembership[]; onNavigate?: () => void }) {
 	const { lang, t } = useLanguage();
 	const workspace = t.workspace;
 	const [open, setOpen] = useState(false);

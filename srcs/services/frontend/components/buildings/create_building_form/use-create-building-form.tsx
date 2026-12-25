@@ -8,6 +8,8 @@ import {
 	type ChangeEvent,
 	type FormEvent,
 } from "react";
+import { useRouter } from "next/navigation";
+import { developmentUserId } from "@/lib/buildings/buildings";
 import { messages } from "@/lib/langs/messages";
 import { useLanguage } from "@/lib/langs/language-provider";
 import {
@@ -24,7 +26,7 @@ import {
 
 export default function useCreateBuildingForm() {
 	const [submitting, setSubmitting] = useState(false);
-	const userId = "3145bcd7-e9f4-452d-afa9-6dd8e251256b";
+	const router = useRouter();
 	const { lang: locale } = useLanguage();
 	const t = messages[locale].createBuilding;
 	const direction: "ltr" | "rtl" = locale === "ar" ? "rtl" : "ltr";
@@ -147,7 +149,7 @@ export default function useCreateBuildingForm() {
 			{
 				method: "POST",
 				headers: {
-					"x-user-id": userId,
+					"x-user-id": developmentUserId,
 				},
 				body: formData,
 			}
@@ -341,12 +343,13 @@ export default function useCreateBuildingForm() {
 				method: "POST",
 				headers: {
 					"Content-Type": "application/json",
-					"x-user-id": userId,
+					"x-user-id": developmentUserId,
 				},
 				body: JSON.stringify(payload),
 			});
-			await readResponse(response);
+			const result: { data: { code: string } } = await readResponse(response);
 			setMessage("validated");
+			router.push(`/${locale}/buildings/${result.data.code}`);
 
 		} catch (error) {
 			console.error("Create building error:", error);

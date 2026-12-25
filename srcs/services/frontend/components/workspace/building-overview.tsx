@@ -2,7 +2,7 @@ import { ArrowRight, CalendarDays, CheckCircle2, Clock3, CreditCard, DoorOpen, F
 import Link from "next/link";
 import { cities } from "@/lib/explore/mock-buildings";
 import { messages, type Lang } from "@/lib/langs/messages";
-import type { BuildingMembership } from "@/lib/workspace/mock-memberships";
+import type { WorkspaceMembership } from "@/lib/buildings/buildings";
 import type { BuildingOverviewData } from "@/lib/workspace/mock-overview";
 import { OverviewPayments } from "./overview-payments";
 
@@ -15,10 +15,11 @@ const statusStyles = {
 const statusIcons = { open: Info, inProgress: Clock3, resolved: CheckCircle2 };
 const activityIcons = { payment: CreditCard, report: FileText, member: UserPlus, event: CalendarDays };
 
-export function BuildingOverview({ membership, data, lang }: { membership: BuildingMembership; data: BuildingOverviewData; lang: Lang }) {
+export function BuildingOverview({ membership, data, lang }: { membership: WorkspaceMembership; data: BuildingOverviewData; lang: Lang }) {
 	const t = messages[lang];
 	const overview = t.overview;
 	const { building, role } = membership;
+	const city = Object.entries(cities).find(([key]) => key === building.city)?.[1][lang] ?? building.city;
 	const buildingPath = `/${lang}/buildings/${building.id}`;
 	const canManage = role === "owner" || role === "syndic";
 	const number = new Intl.NumberFormat(lang);
@@ -48,7 +49,7 @@ export function BuildingOverview({ membership, data, lang }: { membership: Build
 					<h2 id="overview-title" className="text-2xl font-extrabold leading-snug text-[#183d35] sm:text-3xl">{overview.title}</h2>
 					<p className="mt-2 text-sm leading-relaxed text-[#5b6961]">{canManage ? overview.intro : overview.residentIntro}</p>
 					<p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-relaxed text-[#5b6961]">
-						<MapPin aria-hidden="true" className="size-3.5 shrink-0" /><bdi>{building.name}</bdi><span aria-hidden="true">·</span><bdi>{building.district}</bdi><span>· {cities[building.city][lang]}</span><span className="rounded-md bg-[#dce5dd] px-2 py-1 font-bold text-[#183d35]">{t.myBuildings.roles[role]}</span>
+						<MapPin aria-hidden="true" className="size-3.5 shrink-0" /><bdi>{building.name}</bdi><span aria-hidden="true">·</span><bdi>{building.district}</bdi><span>· {city}</span><span className="rounded-md bg-[#dce5dd] px-2 py-1 font-bold text-[#183d35]">{t.myBuildings.roles[role]}</span>
 					</p>
 				</div>
 				{canManage && <Link href={`${buildingPath}/settings`} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#dce5dd] bg-white px-4 py-3 text-sm font-bold text-[#245f51] hover:bg-[#dce5dd] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#245f51]"><Settings aria-hidden="true" className="size-4 shrink-0" />{overview.manage}</Link>}

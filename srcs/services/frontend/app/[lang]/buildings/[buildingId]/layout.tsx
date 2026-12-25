@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { WorkspaceShell } from "@/components/workspace/workspace-shell";
 import { isLang, messages } from "@/lib/langs/messages";
-import { mockMemberships } from "@/lib/workspace/mock-memberships";
+import { getBuildingWorkspace } from "@/lib/buildings/workspace";
 
 type WorkspaceParams = { lang: string; buildingId: string };
 
@@ -11,7 +11,7 @@ export const instant = false;
 
 export async function generateMetadata({ params }: { params: Promise<WorkspaceParams> }): Promise<Metadata> {
 	const { lang, buildingId } = await params;
-	const membership = mockMemberships.find(({ building }) => building.id === buildingId);
+	const { membership } = await getBuildingWorkspace(buildingId);
 
 	if (!isLang(lang) || !membership)
 		notFound();
@@ -21,10 +21,10 @@ export async function generateMetadata({ params }: { params: Promise<WorkspacePa
 
 export default async function BuildingWorkspaceLayout({ children, params }: { children: ReactNode; params: Promise<WorkspaceParams> }) {
 	const { lang, buildingId } = await params;
-	const membership = mockMemberships.find(({ building }) => building.id === buildingId);
+	const { membership, memberships } = await getBuildingWorkspace(buildingId);
 
 	if (!isLang(lang) || !membership)
 		notFound();
 
-	return <WorkspaceShell key={buildingId} membership={membership} memberships={mockMemberships}>{children}</WorkspaceShell>;
+	return <WorkspaceShell key={buildingId} membership={membership} memberships={memberships}>{children}</WorkspaceShell>;
 }

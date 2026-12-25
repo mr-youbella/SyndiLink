@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { BuildingCalendar } from "@/components/calendar/building-calendar";
 import { calendarTimeZone } from "@/lib/calendar/building-calendar";
 import { isLang, messages } from "@/lib/langs/messages";
-import { mockMemberships } from "@/lib/workspace/mock-memberships";
+import { getBuildingWorkspace } from "@/lib/buildings/workspace";
 
 type CalendarPageProps = { params: Promise<{ lang: string; buildingId: string }> };
 
@@ -12,7 +12,7 @@ export const instant = false;
 
 export async function generateMetadata({ params }: CalendarPageProps): Promise<Metadata> {
 	const { lang, buildingId } = await params;
-	const membership = mockMemberships.find(({ building }) => building.id === buildingId);
+	const { membership } = await getBuildingWorkspace(buildingId);
 
 	if (!isLang(lang) || !membership)
 		notFound();
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: CalendarPageProps): Promise<M
 
 export default async function BuildingCalendarPage({ params }: CalendarPageProps) {
 	const { lang, buildingId } = await params;
-	const membership = mockMemberships.find(({ building }) => building.id === buildingId);
+	const { membership } = await getBuildingWorkspace(buildingId);
 
 	if (!isLang(lang) || !membership)
 		notFound();

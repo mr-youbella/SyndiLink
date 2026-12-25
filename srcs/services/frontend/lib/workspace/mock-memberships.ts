@@ -1,9 +1,10 @@
 import { mockBuildings, type MockBuilding } from "@/lib/explore/mock-buildings";
 
 export type BuildingRole = "owner" | "syndic" | "resident";
+export type WorkspaceBuilding = Omit<MockBuilding, "city"> & { city: string; createdByUserId?: string };
 // export type BuildingMembership = { building: MockBuilding; role: BuildingRole;  };
 export type BuildingMembership = {
-  building: MockBuilding;
+  building: WorkspaceBuilding;
   role: BuildingRole;
   membership?: {
     status?: "active" | "inactive";
@@ -11,7 +12,6 @@ export type BuildingMembership = {
     memberSince?: string;
   };
 };
-export type PendingJoinRequest = { building: Pick<MockBuilding, "id" | "name" | "city">; status: "pending" };
 
 
 const mockRoles: Record<string, BuildingRole> = {
@@ -33,9 +33,3 @@ export const mockMemberships: BuildingMembership[] =
         memberSince: "2026-09-15",
       },
     }));
-export const mockPendingRequests: PendingJoinRequest[] = [
-	{
-		building: { id: "SL-CAS-004", name: "Résidence Al Amal", city: "casablanca" },
-		status: "pending",
-	},
-];

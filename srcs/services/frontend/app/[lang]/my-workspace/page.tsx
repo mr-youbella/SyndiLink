@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import { Clock3, MapPin, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { notFound } from "next/navigation";
 import { ExploreHeader } from "@/components/explore/explore-header";
 import { MyBuildings } from "@/components/workspace/my-buildings";
-import { cities } from "@/lib/explore/mock-buildings";
 import { isLang, messages } from "@/lib/langs/messages";
-import { mockMemberships, mockPendingRequests } from "@/lib/workspace/mock-memberships";
-import Link from 'next/link';
+import Link from "next/link";
 
 type PageProps = { params: Promise<{ lang: string }> };
 
@@ -51,28 +49,7 @@ export default async function MyWorkspacePage({ params }: PageProps) {
 					</div>
 				</section>
 
-				<MyBuildings memberships={mockMemberships} hasPendingRequests={mockPendingRequests.length > 0} />
-
-				{mockPendingRequests.length > 0 && (
-					<section aria-labelledby="pending-requests-title" className="mt-9 rounded-2xl border border-[#dce5dd] bg-white p-5 sm:p-6">
-						<div className="flex items-center gap-3">
-							<div className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#f6e8df] text-[#794b37]"><Clock3 aria-hidden="true" className="size-5" /></div>
-							<h2 id="pending-requests-title" className="text-xl font-extrabold text-[#183d35]">{copy.pendingTitle}</h2>
-						</div>
-						<p className="mt-3 text-sm leading-relaxed text-[#5b6961]">{copy.pendingHint}</p>
-						<ul className="mt-5 space-y-4">
-							{mockPendingRequests.map(({ building, status }) => (
-								<li key={building.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-[#dce5dd] pt-4">
-									<div>
-										<h3 className="font-bold text-[#183d35]"><bdi>{building.name}</bdi></h3>
-										<p className="mt-1 flex items-center gap-1.5 text-sm text-[#5b6961]"><MapPin aria-hidden="true" className="size-3.5" />{cities[building.city][lang]}</p>
-									</div>
-									<span className="flex items-center gap-1.5 rounded-lg bg-[#f6e8df] px-3 py-2 text-xs font-bold text-[#794b37]"><Clock3 aria-hidden="true" className="size-3.5" />{copy[status]}</span>
-								</li>
-							))}
-						</ul>
-					</section>
-				)}
+				<MyBuildings />
 			</main>
 		</>
 	);

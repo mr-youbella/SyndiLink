@@ -3,10 +3,10 @@
 import { Compass, Plus, Search, SearchX } from "lucide-react";
 import { BuildingLogo } from "@/components/ui/building-logo";
 import Link from "next/link";
-import { useState } from "react";
-import { cities } from "@/lib/explore/mock-buildings";
+import { useEffect, useState } from "react";
+import { fetchUserBuildings, type UserBuilding } from "@/lib/buildings/buildings";
 import { useLanguage } from "@/lib/langs/language-provider";
-import type { BuildingMembership, BuildingRole } from "@/lib/workspace/mock-memberships";
+import type { BuildingRole } from "@/lib/workspace/mock-memberships";
 import { MembershipCard } from "./membership-card";
 
 const filters = ["all", "owner", "syndic", "resident"] as const;
@@ -15,9 +15,12 @@ export function searchText(text: string) {
 	return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f]/g, "").replace(/ى/g, "ي").replace(/[^a-z0-9\u0621-\u064a]/g, " ");
 }
 
-export function MyBuildings({ memberships, hasPendingRequests }: { memberships: BuildingMembership[]; hasPendingRequests: boolean }) {
+export function MyBuildings() {
 	const { lang, t } = useLanguage();
 	const copy = t.myBuildings;
+	const [memberships, setMemberships] = useState<UserBuilding[]>([]);
+	const [isLoading, setIsLoading] = useState(true);
+	const [hasError, setHasError] = useState(false);
 	const [query, setQuery] = useState("");
 	const [role, setRole] = useState<BuildingRole | "all">("all");
 	const terms = searchText(query).trim().split(/\s+/).filter(Boolean);
@@ -25,17 +28,45 @@ export function MyBuildings({ memberships, hasPendingRequests }: { memberships: 
 		if (role !== "all" && buildingRole !== role)
 			return false;
 
-		const text = searchText([building.name, building.district, ...Object.values(cities[building.city])].join(" "));
+		const text = searchText([building.name, building.code, building.neighborhood, building.city, building.street_address].join(" "));
 
 		return terms.every((term) => text.includes(term));
 	});
 	const resultCount = visibleMemberships.length === 1 ? t.explore.oneResult : t.explore.resultCount.replace("{count}", visibleMemberships.length.toString());
+
+	useEffect(() => {
+		const controller = new AbortController();
+
+		fetchUserBuildings(controller.signal)
+			.then(setMemberships)
+			.catch(() => {
+				if (!controller.signal.aborted)
+					setHasError(true);
+			})
+			.finally(() => {
+				if (!controller.signal.aborted)
+					setIsLoading(false);
+			});
+
+		return () => controller.abort();
+	}, []);
 
 	function clearFilters() {
 		setQuery("");
 		setRole("all");
 		document.getElementById("my-buildings-search")?.focus();
 	}
+
+	if (isLoading)
+		return <p role="status" className="mt-8 rounded-2xl border border-[#dce5dd] bg-white p-6 text-sm text-[#5b6961]">{copy.loading}</p>;
+
+	if (hasError)
+		return (
+			<div className="mt-8 rounded-2xl border border-[#dce5dd] bg-white p-6">
+				<p role="alert" className="text-sm text-[#5b6961]">{copy.loadError}</p>
+				<button type="button" onClick={() => window.location.reload()} className="mt-4 min-h-11 cursor-pointer rounded-xl border border-[#7b8c81] px-4 py-2 text-sm font-bold text-[#245f51] hover:bg-[#f0f4ef] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]">{t.calendar.retry}</button>
+			</div>
+		);
 
 	return (
 		<section aria-labelledby="my-buildings-list-title" className="mt-8">
@@ -77,12 +108,12 @@ export function MyBuildings({ memberships, hasPendingRequests }: { memberships: 
 						{memberships.length === 0 ? <BuildingLogo aria-hidden="true" className="size-6" /> : <SearchX aria-hidden="true" className="size-6" />}
 					</div>
 					<h3 className="mt-5 text-xl font-extrabold text-[#183d35]">{memberships.length === 0 ? copy.empty : copy.noResults}</h3>
-					<p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#5b6961]">{memberships.length === 0 ? (hasPendingRequests ? copy.pendingOnlyHint : copy.emptyHint) : copy.noResultsHint}</p>
+					<p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#5b6961]">{memberships.length === 0 ? copy.emptyHint : copy.noResultsHint}</p>
 					<div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
 						{memberships.length === 0 ? (
 							<>
 								<Link href={`/${lang}/explore-buildings`} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#183d35] px-5 py-3 text-sm font-extrabold text-white hover:bg-[#245f51] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"><Compass aria-hidden="true" className="size-4" />{t.explore.navigation}</Link>
-								<button type="button" disabled aria-describedby="create-building-hint" className="flex min-h-12 cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-[#dce5dd] bg-[#e8efe7] px-5 py-3 text-sm font-bold text-[#5b6961]"><Plus aria-hidden="true" className="size-4" />{t.explore.create}</button>
+								<Link href={`/${lang}/buildings/create`} className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#dce5dd] bg-[#e8efe7] px-5 py-3 text-sm font-bold text-[#245f51] hover:bg-[#dce5dd] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"><Plus aria-hidden="true" className="size-4" />{t.explore.create}</Link>
 							</>
 						) : (
 							<button type="button" onClick={clearFilters} className="min-h-12 cursor-pointer rounded-xl border border-[#7b8c81] px-5 py-3 text-sm font-extrabold text-[#245f51] hover:bg-[#f0f4ef] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]">{t.explore.clear}</button>

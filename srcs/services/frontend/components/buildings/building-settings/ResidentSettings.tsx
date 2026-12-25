@@ -53,6 +53,9 @@ export default function ResidentSettings({ details, locale, buildingCode, member
 							<Image
 								src={details.cover}
 								alt=""
+								width={400}
+								height={400}
+								unoptimized
 								onError={() => setFailedCover(details.cover)}
 								className="aspect-square w-full rounded-xl object-cover"
 							/>

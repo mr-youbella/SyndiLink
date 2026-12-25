@@ -8,18 +8,19 @@ import { Brand } from "@/components/ui/brand";
 import LanguageSwitcher from "@/components/ui/language-switcher";
 import { cities } from "@/lib/explore/mock-buildings";
 import { useLanguage } from "@/lib/langs/language-provider";
-import type { BuildingMembership } from "@/lib/workspace/mock-memberships";
+import type { WorkspaceMembership } from "@/lib/buildings/buildings";
 import { BuildingSwitcher } from "./building-switcher";
 import { WorkspaceNavigation } from "./workspace-navigation";
 
-function SidebarContent({ membership, memberships, onNavigate }: { membership: BuildingMembership; memberships: BuildingMembership[]; onNavigate?: () => void }) {
+function SidebarContent({ membership, memberships, onNavigate }: { membership: WorkspaceMembership; memberships: WorkspaceMembership[]; onNavigate?: () => void }) {
 	const { lang, t } = useLanguage();
+	const city = Object.entries(cities).find(([key]) => key === membership.building.city)?.[1][lang] ?? membership.building.city;
 
 	return (
 		<>
 			<Brand compact href={`/${lang}`} />
 			<div className="mt-6"><BuildingSwitcher membership={membership} memberships={memberships} onNavigate={onNavigate} /></div>
-			<p className="mb-6 mt-2 flex items-center gap-1.5 px-1 text-xs text-[#5b6961]"><MapPin aria-hidden="true" className="size-3.5 shrink-0" />{cities[membership.building.city][lang]}</p>
+			<p className="mb-6 mt-2 flex items-center gap-1.5 px-1 text-xs text-[#5b6961]"><MapPin aria-hidden="true" className="size-3.5 shrink-0" /><bdi>{city}</bdi></p>
 			<WorkspaceNavigation buildingId={membership.building.id} onNavigate={onNavigate} />
 			<div className="mt-auto border-t border-[#dce5dd] pt-4">
 				<Link href={`/${lang}/my-workspace`} onClick={onNavigate} className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-[#245f51] hover:bg-[#f7f8f4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"><LayoutGrid aria-hidden="true" className="size-5" />{t.myBuildings.title}</Link>
@@ -28,10 +29,11 @@ function SidebarContent({ membership, memberships, onNavigate }: { membership: B
 	);
 }
 
-export function WorkspaceShell({ membership, memberships, children }: { membership: BuildingMembership; memberships: BuildingMembership[]; children: ReactNode }) {
+export function WorkspaceShell({ membership, memberships, children }: { membership: WorkspaceMembership; memberships: WorkspaceMembership[]; children: ReactNode }) {
 	const { lang, t } = useLanguage();
 	const workspace = t.workspace;
 	const { building, role } = membership;
+	const city = Object.entries(cities).find(([key]) => key === building.city)?.[1][lang] ?? building.city;
 	const contentId = `workspace-content-${lang}-${building.id}`;
 	const [navigationOpen, setNavigationOpen] = useState(false);
 
@@ -64,7 +66,7 @@ export function WorkspaceShell({ membership, memberships, children }: { membersh
 								<h1 className="text-base font-extrabold leading-relaxed text-[#183d35] wrap-break-word sm:text-lg"><bdi>{building.name}</bdi></h1>
 								<div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-[#5b6961]">
 									<span className="rounded-md bg-[#e8efe7] px-2 py-1 font-bold text-[#183d35]">{t.myBuildings.roles[role]}</span>
-									<span><bdi>{building.district}</bdi> · {cities[building.city][lang]}</span>
+									<span><bdi>{building.district}</bdi> · <bdi>{city}</bdi></span>
 								</div>
 							</div>
 						</div>
