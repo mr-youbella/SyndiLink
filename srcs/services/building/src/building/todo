@@ -1,0 +1,26 @@
+auth.ts
+Protection des routes
+Vérifie l'utilisateur et son UUID avant d'autoriser l'accès.
+
+multipart.ts
+Gestion des fichiers
+Permet de recevoir les images et impose des limites de sécurité.
+
+
+app_.ts
+Prépare l'application
+- Configure Fastify.
+- Enregistre les plugins.
+- Crée le dossier des images.
+- Déclare les routes.
+- Configure le health check.
+
+
+server.ts
+Lance l'application
+- Charge les variables d'environnement.
+- Construit l'application.
+- Connecte PostgreSQL.
+- Démarre le serveur sur le port 5000.
+- Gère son arrêt propre.
+

@@ -1,0 +1,132 @@
+generator client {
+    provider = "prisma-client"
+    output   = "../src/generated/prisma"
+}
+
+datasource db {
+    provider = "postgresql"
+}
+
+// ===============================
+// ENUMS
+// ===============================
+
+enum BuildingRole {
+    owner
+    syndic
+    resident
+}
+
+enum MembershipStatus {
+    active
+    inactive
+}
+
+// ===============================
+// BUILDINGS
+// ===============================
+
+model Building {
+    id              String  @id @default(uuid()) @db.Uuid
+    code            String  @unique @db.VarChar(20)
+    name            String  @db.VarChar(150)
+    description     String? @db.Text
+    cover_image_url String? @db.Text
+
+    city            String  @db.VarChar(100)
+    neighborhood    String  @db.VarChar(150)
+    street_address  String  @db.VarChar(255)
+    building_number String? @db.VarChar(50)
+    postal_code     String? @db.VarChar(20)
+
+    latitude  Decimal? @db.Decimal(9, 6)
+    longitude Decimal? @db.Decimal(9, 6)
+
+    monthly_fee Decimal @db.Decimal(10, 2)
+
+    created_by String   @db.Uuid
+    created_at DateTime @default(now()) @db.Timestamptz(3)
+    updated_at DateTime @updatedAt @db.Timestamptz(3)
+
+    members    BuildingMember[]
+    apartments Apartment[]
+
+    @@map("buildings")
+}
+
+// ===============================
+// BUILDING MEMBERS
+// ===============================
+
+model BuildingMember {
+    id          String           @id @default(uuid()) @db.Uuid
+    building_id String           @db.Uuid
+    user_id     String           @db.Uuid
+    role        BuildingRole
+    status      MembershipStatus @default(active)
+    joined_at   DateTime         @default(now()) @db.Timestamptz(3)
+
+    building   Building          @relation(fields: [building_id], references: [id], onDelete: Cascade)
+    apartments ApartmentMember[]
+
+    notificationPreference NotificationPreference?
+
+    @@unique([building_id, user_id])
+    @@map("building_members")
+}
+
+// ===============================
+// APARTMENTS
+// ===============================
+
+model Apartment {
+    id           String @id @default(uuid()) @db.Uuid
+    building_id  String @db.Uuid
+    number       String @db.VarChar(50)
+    floor_number Int    @default(0)
+
+    building Building          @relation(fields: [building_id], references: [id], onDelete: Cascade)
+    members  ApartmentMember[]
+
+    @@unique([building_id, number])
+    @@map("apartments")
+}
+
+// ===============================
+// APARTMENT MEMBERS
+// ===============================
+
+model ApartmentMember {
+    apartment_id       String   @db.Uuid
+    building_member_id String   @db.Uuid
+    assigned_at        DateTime @default(now()) @db.Timestamptz(3)
+
+    apartment      Apartment      @relation(fields: [apartment_id], references: [id], onDelete: Cascade)
+    buildingMember BuildingMember @relation(fields: [building_member_id], references: [id], onDelete: Cascade)
+
+    @@id([apartment_id, building_member_id])
+    @@map("apartment_members")
+}
+
+// ===============================
+// NOTIFICATION PREFERENCES
+// ===============================
+
+model NotificationPreference {
+    id                 String @id @default(uuid()) @db.Uuid
+    building_member_id String @unique @db.Uuid
+
+    announcements      Boolean @default(true)
+    group_chat         Boolean @default(true)
+    private_messages   Boolean @default(true)
+    events             Boolean @default(true)
+    payments           Boolean @default(true)
+    campaigns          Boolean @default(true)
+    maintenance        Boolean @default(true)
+    building_updates   Boolean @default(true)
+    membership_updates Boolean @default(true)
+
+    building_member BuildingMember @relation(fields: [building_member_id], references: [id], onDelete: Cascade)
+
+    @@map("notification_preferences")
+}

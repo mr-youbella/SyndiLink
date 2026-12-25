@@ -23,6 +23,8 @@ import {
 } from "./create-building-shared";
 
 export default function useCreateBuildingForm() {
+	const [submitting, setSubmitting] = useState(false);
+	const userId = "3145bcd7-e9f4-452d-afa9-6dd8e251256b";
 	const { lang: locale } = useLanguage();
 	const t = messages[locale].createBuilding;
 	const direction: "ltr" | "rtl" = locale === "ar" ? "rtl" : "ltr";
@@ -77,8 +79,8 @@ export default function useCreateBuildingForm() {
 		index === 0
 			? t.groundFloor
 			: interpolate(t.floorName, {
-					number: numbers.format(index),
-				});
+				number: numbers.format(index),
+			});
 
 	const bind = (key: keyof typeof initial) => ({
 		value: data[key],
@@ -111,6 +113,51 @@ export default function useCreateBuildingForm() {
 		.filter(Boolean)
 		.join(locale === "ar" ? "، " : ", ");
 
+	async function readResponse(response: Response) {
+		const text = await response.text();
+
+		let result;
+
+		try {
+			result = text ? JSON.parse(text) : {};
+		} catch {
+			throw new Error(
+				`Réponse serveur invalide (${response.status}): ${text}`
+			);
+		}
+
+		if (!response.ok) {
+			throw new Error(result.message || `Erreur HTTP ${response.status}`);
+		}
+
+		return result;
+	}
+	async function uploadCover(file: File): Promise<string> {
+		const API_URL = process.env.NEXT_PUBLIC_BUILDINGS_WS_ORIGIN;
+
+		if (!API_URL) {
+			throw new Error("BUILDINGS API URL is not configured");
+		}
+
+		const formData = new FormData();
+		formData.append("file", file);
+
+		const response = await fetch(
+			`${API_URL}/api/buildings/upload-cover`,
+			{
+				method: "POST",
+				headers: {
+					"x-user-id": userId,
+				},
+				body: formData,
+			}
+		);
+
+		const result = await readResponse(response);
+
+		return result.data.url;
+	}
+
 	function updateUnits(id: number, units: string[]) {
 		setMessage(null);
 
@@ -118,9 +165,9 @@ export default function useCreateBuildingForm() {
 			items.map((floor) =>
 				floor.id === id
 					? {
-							...floor,
-							units,
-						}
+						...floor,
+						units,
+					}
 					: floor,
 			),
 		);
@@ -212,17 +259,18 @@ export default function useCreateBuildingForm() {
 		);
 	}
 
-	function submit(event: FormEvent<HTMLFormElement>) {
+	async function submit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
+
+		if (submitting) return;
 
 		const units = floors.flatMap((floor) =>
 			floor.units.map((unit) => unit.trim().toLowerCase()),
 		);
 
 		if (
-			![data.name, data.city, data.neighborhood, data.street].every(
-				(value) => value.trim(),
-			)
+			![data.name, data.city, data.neighborhood, data.street]
+				.every((value) => value.trim())
 		) {
 			setMessage("missingDetails");
 			return;
@@ -242,7 +290,69 @@ export default function useCreateBuildingForm() {
 			return;
 		}
 
-		setMessage("validated");
+		if (
+			!data.fee.trim() ||
+			!Number.isFinite(Number(data.fee)) ||
+			Number(data.fee) < 0
+		) {
+			setMessage("missingDetails");
+			return;
+		}
+
+		setSubmitting(true);
+
+		try {
+			const API_URL = process.env.NEXT_PUBLIC_BUILDINGS_WS_ORIGIN;
+
+			if (!API_URL) {
+				throw new Error("BUILDINGS API URL is not configured");
+			}
+			let coverImageUrl: string | undefined;
+
+			if (photo) {
+				coverImageUrl = await uploadCover(photo);
+			}
+
+			const payload = {
+				name: data.name.trim(),
+				description: data.description.trim(),
+				role,
+
+				city: data.city.trim(),
+				neighborhood: data.neighborhood.trim(),
+				street: data.street.trim(),
+
+				building_number: data.number.trim() || undefined,
+				postal_code: data.postal.trim() || undefined,
+
+				latitude: data.lat ? Number(data.lat) : undefined,
+				longitude: data.lng ? Number(data.lng) : undefined,
+
+				monthly_fee: Number(data.fee),
+				cover_image_url: coverImageUrl,
+
+				floors: floors.map((floor, index) => ({
+					floor_number: index,
+					apartments: floor.units.map((unit) => unit.trim()),
+				})),
+			};
+
+			const response = await fetch(`${API_URL}/api/buildings/`, {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+					"x-user-id": userId,
+				},
+				body: JSON.stringify(payload),
+			});
+			await readResponse(response);
+			setMessage("validated");
+
+		} catch (error) {
+			console.error("Create building error:", error);
+		} finally {
+			setSubmitting(false);
+		}
 	}
 
 	function removeFloor(id: number) {
@@ -324,5 +434,6 @@ export default function useCreateBuildingForm() {
 		addFloor,
 		clearMessage,
 		discard,
+		submitting,
 	};
 }

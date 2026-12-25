@@ -1,0 +1,34 @@
+{
+  "name": "building",
+  "version": "1.0.0",
+  "description": "SyndiLink Buildings API",
+  "main": "dist/server.js",
+  "type": "module",
+  "scripts": {
+	"generate": "prisma generate",
+	"build": "tsc",
+	"start": "node dist/building/server.js",
+	"migrate": "prisma migrate deploy",
+	"typecheck": "tsc --noEmit",
+	"dev": "nodemon --watch src --ext ts --exec tsx src/building/server.ts"
+  },
+  "dependencies": {
+    "@fastify/multipart": "^9.0.3",
+    "@fastify/static": "^8.3.0",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "dotenv": "^18.0.10",
+    "fastify": "^5.12.10",
+    "fastify-swagger": "^5.1.1",
+    "nodemon": "^3.1.14",
+    "pg": "^8.23.1",
+    "uuid": "^14.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "prisma": "^7.10.1",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}
