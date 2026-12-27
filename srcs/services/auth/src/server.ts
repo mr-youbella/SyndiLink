@@ -8,10 +8,10 @@ dotenv.config({
 import Fastify from "fastify";
 import { prisma } from "./lib/prisma.js";
 import { verifyPassword, hashPassword } from "./utils/password.js";
-import { registerSchema, verifyEmailSchema, resendVerificationSchema, loginSchema } from "./schemas/auth.schema.js";
+import { registerSchema, verifyEmailSchema, resendVerificationSchema, loginSchema, forgotPasswordSchema, resetPasswordSchema } from "./schemas/auth.schema.js";
 import { Prisma } from "./generated/prisma/client.js";
-import { randomInt, createHash } from "node:crypto";
-import { sendVerificationEmail } from "./lib/mailer.js";
+import { randomInt, createHash, randomBytes } from "node:crypto";
+import { sendVerificationEmail, sendPasswordResetEmail } from "./lib/mailer.js";
 
 const app = Fastify({
     logger: true,
@@ -250,6 +250,96 @@ app.post("/api/auth/login", async (req, reply) => {
 	}
 	return( reply.code(200).send({
 		message: "Login successful",
+	}));
+});
+
+app.post("/api/auth/forgot-password", async (req, reply) => {
+	const result = forgotPasswordSchema.safeParse(req.body);
+	if (!result.success){
+		return(reply.code(400).send({
+			message: "Invalid email",
+		}));
+	}
+	const { email } = result.data;
+	const user = await prisma.user.findUnique({
+		where: { email },
+	});
+	if (!user){
+		return(reply.code(200).send({
+			message: "If the email exists, a password reset link will be sent.",
+		}));
+	}
+	const resetToken = randomBytes(32).toString("hex");
+	const tokenHash = createHash("sha256").update(resetToken).digest("hex");
+	await prisma.$transaction([
+		prisma.passwordResetToken.updateMany({
+			where: {
+				userId: user.id,
+				usedAt: null,
+			},
+			data: {
+				usedAt: new Date(),
+			},
+		}),
+		prisma.passwordResetToken.create({
+			data: {
+				userId: user.id,
+				tokenHash,
+				expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+			},
+		}),
+	]);
+	const resetLink = `${process.env.FRONTEND_URL}/en/reset-password?token=${resetToken}`;
+	await sendPasswordResetEmail(user.email, resetLink);
+		return reply.code(200).send({
+			message: "If the email exists, a password reset link will be sent.",
+		});
+})
+
+app.post("/api/auth/reset-password", async (req, reply) => {
+	const result = resetPasswordSchema.safeParse(req.body);
+	if (!result.success)
+		return(reply.code(400).send({
+			message: "Invalid token or password",
+		}));
+	const { token, password } = result.data;
+	const tokenHash = createHash("sha256").update(token).digest("hex");
+	const resetToken = await prisma.passwordResetToken.findUnique({
+		where: { tokenHash },
+	});
+	if (!resetToken || resetToken.usedAt || resetToken.expiresAt <= new Date()) {
+		return reply.code(400).send({
+			message: "Invalid or expired reset link",
+		});
+	}
+	const hashPass = await hashPassword(password);
+	const consumed = await prisma.passwordResetToken.updateMany({
+		where: {
+			id: resetToken.id,
+			usedAt: null,
+			expiresAt: {
+				gt: new Date(),
+			},
+		},
+		data: {
+			usedAt: new Date(),
+		},
+	});
+	if (consumed.count !== 1) {
+		return reply.code(400).send({
+			message: "Invalid or expired reset link",
+		});
+	}
+	await prisma.user.update({
+		where: {
+			id: resetToken.userId,
+		},
+		data: {
+			passwordHash: hashPass,
+		},
+	});
+	return(reply.code(200).send({
+		message: "Password reset successfully",
 	}));
 });
 

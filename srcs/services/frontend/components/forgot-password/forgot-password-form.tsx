@@ -3,14 +3,14 @@
 import Header from "@/components/header/header";
 import { useLanguage } from "@/lib/langs/language-provider";
 import { useState, type SubmitEvent } from "react";
+import { useRouter } from "next/navigation";
 import { House, Eye, EyeOff, ArrowLeft, ArrowRight, Mail, KeyRound } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 
 type PageType = "forgot_password" | "new_password";
 
-export default function ForgotPasswordForm( {type}: {type: PageType})
+export default function ForgotPasswordForm( {type, token}: {type: PageType, token?: string | undefined})
 {
 	const [password, setPassword] = useState("");
 	const [passwordError, setPasswordError] = useState("");
@@ -19,6 +19,9 @@ export default function ForgotPasswordForm( {type}: {type: PageType})
 	const [confirmPasswordError, setConfirmPasswordError] = useState("");
 	const [email, setEmail] = useState("");
 	const [emailError, setEmailError] = useState("");
+	const [serverError, setServerError] = useState("");
+	const [isLoading, setIsLoading] = useState(false);
+	const [successMessage, setSuccessMessage] = useState("");
 	const router = useRouter();
 
 	function validEmail()
@@ -66,14 +69,45 @@ export default function ForgotPasswordForm( {type}: {type: PageType})
 		}
 		return false;
 	}
-	function handleSubmit(e: SubmitEvent<HTMLFormElement>)
+	async function handleSubmit(e: SubmitEvent<HTMLFormElement>)
 	{
     	e.preventDefault();
+		setServerError("");
+		setSuccessMessage("");
    		const isValid = validForm();
     	if (!isValid)
         	return;
-    	if (type === "forgot_password")
-        	router.push(`/${lang}/verify-email`);
+		if (type === "new_password" && !token) {
+			setServerError("Invalid or missing reset link.");
+			return	;
+		}
+		setIsLoading(true);
+		try {
+			const response = await fetch( type === "forgot_password" ? "/api/auth/forgot-password" : "/api/auth/reset-password",{
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify(
+					type === "forgot_password" ? { email } : { token, password }
+				),
+			});
+			const data = await response.json();
+			if (!response.ok) {
+				setServerError(data.message || "Something went wrong. Please try again.");
+				return ;
+			}
+			if (type === "forgot_password")
+				setSuccessMessage(data.message);
+			else
+				router.push(`/${lang}/login`);
+		}
+		catch{
+			setServerError("Something went wrong. Please try again.");
+		}
+		finally {
+			setIsLoading(false);
+		}
 	}
 	const { lang, t } = useLanguage();
 	const loginText = t.auth;
@@ -129,8 +163,18 @@ export default function ForgotPasswordForm( {type}: {type: PageType})
 										/>
 										{emailError && (
 												<p className="text-xs sm:text-sm lg:text-xs text-[#B36B6B] mt-1.5">
-												{emailError}
+													{emailError}
 												</p>
+										)}
+										{serverError && (
+												<p className="text-xs sm:text-sm lg:text-xs text-[#B36B6B] mt-1.5">
+													{serverError}
+												</p>
+										)}
+										{successMessage && (
+											<p className="text-xs sm:text-sm lg:text-xs text-[#245f51] mt-1.5">
+												{successMessage}
+											</p>
 										)}
 									</div>
 								}
@@ -181,19 +225,24 @@ export default function ForgotPasswordForm( {type}: {type: PageType})
 										)}
 									</div>
 								}
+								{type === "new_password" && serverError && (
+									<p className="text-xs sm:text-sm lg:text-xs text-[#B36B6B] mt-1.5">
+										{serverError}
+									</p>
+								)}
 								{type === "forgot_password" &&
 									<div className="mt-7 sm:mt-9 lg:mt-7">
-										<button type="submit" className="w-full h-12 sm:h-13.5 lg:h-11 text-sm sm:text-base lg:text-sm font-semibold border border-[#D9DCD5] rounded-[10px] flex items-center justify-center gap-2 bg-[#173C32] hover:bg-green-900 text-white cursor-pointer focus-visible:outline-offset-3 focus-visible:outline-[#245f51]">
-   											{forgotPass.sendResetLink}
+										<button type="submit" disabled={isLoading} className="w-full h-12 sm:h-13.5 lg:h-11 text-sm sm:text-base lg:text-sm font-semibold border border-[#D9DCD5] rounded-[10px] flex items-center justify-center gap-2 bg-[#173C32] hover:bg-green-900 text-white cursor-pointer focus-visible:outline-offset-3 focus-visible:outline-[#245f51] disabled:opacity-60 disabled:cursor-not-allowed">
+   											{isLoading ? "Sending..." : forgotPass.sendResetLink}
 										</button>
 									</div>
 								}
 								{type === "new_password" &&
 									<div className="mt-7 sm:mt-9 lg:mt-7">
 										<button 
-											type="submit"
+											type="submit" disabled={isLoading}
 											className="w-full h-12 sm:h-13.5 lg:h-11 text-sm sm:text-base lg:text-sm font-semibold border border-[#D9DCD5] rounded-[10px] flex items-center justify-center gap-2 bg-[#173C32] hover:bg-green-900 text-white cursor-pointer focus-visible:outline-offset-3 focus-visible:outline-[#245f51]">
-											{forgotPass.resetPassword}
+											{isLoading ? "Resetting..." : forgotPass.resetPassword}
 										</button>
 									</div>
 								}

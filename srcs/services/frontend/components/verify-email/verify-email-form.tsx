@@ -6,7 +6,6 @@ import { House, ArrowLeft, ArrowRight, Mail } from "lucide-react";
 import Image from "next/image";
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 
 export default function VerifyEmail()
@@ -16,9 +15,16 @@ export default function VerifyEmail()
 	const email = t.verifyEmail;
 	const [code, setCode] = useState(["", "", "", "", "", ""]);
 	const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
-	const searchParams = useSearchParams();
-	const userEmail = searchParams.get("email") || "";
 	const router = useRouter();
+	const [errorMessage, setErrorMessage] = useState("");
+	const [isLoading, setIsLoading] = useState(false);
+	const [userEmail] = useState(() => {
+		if (typeof window === "undefined")
+			return "";
+
+   		return sessionStorage.getItem("verificationEmail") ?? "";
+	});
+
 	function handleCodeChange(value: string, index: number)
 	{
     	if (!/^\d?$/.test(value))
@@ -69,9 +75,17 @@ export default function VerifyEmail()
 	async function handleVerify(e: React. SubmitEvent<HTMLFormElement>)
 	{
 		e.preventDefault();
+		setErrorMessage("");
 		const verificationCode = code.join("");
-		if (verificationCode.length !== 6 || !userEmail)
+		if (!userEmail) {
+			setErrorMessage("Email address is missing. Please register again.");
 			return ;
+		}
+		if (verificationCode.length !== 6) {
+			setErrorMessage("Please enter the complete 6-digit code.");
+			return ;
+		}
+    	setIsLoading(true);
 		try {
 			const response = await fetch("/api/auth/verify-email", {
 				method: "POST",
@@ -84,14 +98,20 @@ export default function VerifyEmail()
 				}),
 			});
 			const data = await response.json();
+			console.log("Verify email status:", response.status);
+			console.log("Verify email response:", data);
 			if (!response.ok) {
-				console.log(data.message);
-				return;
+				setErrorMessage(data.message || "Verification failed.");
+				return ;
 			}
 			router.push(`/${lang}/login`);
 		}
 		catch (error) {
 			console.error("Verification request failed:", error);
+    		setErrorMessage("Something went wrong. Please try again.");
+		}
+		finally {
+    		setIsLoading(false);
 		}
 	}
 	const [secondsLeft, setSecondsLeft] = useState(0);
@@ -205,10 +225,16 @@ export default function VerifyEmail()
         							    	/>
         								))}
     								</div>
+									{errorMessage && (
+										<p className="mt-2 text-sm text-[#B36B6B]">
+											{errorMessage}
+										</p>
+									)}
 								</div>
 								<div className="mt-7 sm:mt-9 lg:mt-7">
-									<button type="submit" className="w-full h-12 sm:h-13.5 lg:h-11 text-sm sm:text-base lg:text-sm font-semibold border border-[#D9DCD5] rounded-[10px] flex items-center justify-center gap-2 bg-[#173C32] hover:bg-green-900 text-white cursor-pointer focus-visible:outline-offset-3 focus-visible:outline-[#245f51]">
-   										{email.verifyButton}
+									<button type="submit" disabled={isLoading}
+											className="w-full h-12 sm:h-13.5 lg:h-11 text-sm sm:text-base lg:text-sm font-semibold border border-[#D9DCD5] rounded-[10px] flex items-center justify-center gap-2 bg-[#173C32] hover:bg-green-900 text-white cursor-pointer focus-visible:outline-offset-3 focus-visible:outline-[#245f51]">
+   										{isLoading ? "Verifying..." : email.verifyButton}
 									</button>
 								</div>
 								<div className="mt-5 flex justify-center items-center gap-1 text-sm">

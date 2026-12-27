@@ -7,10 +7,6 @@ datasource db {
   provider = "postgresql"
 }
 
-// ==========================================
-// ENUMS
-// ==========================================
-
 enum OAuthProvider {
   GOOGLE
 }
@@ -21,41 +17,31 @@ enum AuthTokenPurpose {
   TWO_FACTOR
 }
 
-// ==========================================
-// USER
-// ==========================================
-
 model User {
   id String @id @default(uuid()) @db.Uuid
 
-  // Authentication
   email                 String    @unique
   passwordHash          String?
   emailVerifiedAt       DateTime?
   emailTwoFactorEnabled Boolean   @default(false)
 
-  // Profile
   username     String? @unique
   fullName     String?
   avatarFileId String? @db.Uuid
   phoneNumber  String?
   language     String  @default("en")
 
-  // Timestamps
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  // Relations
   sessions      Session[]
   oauthAccounts OAuthAccount[]
   authTokens    AuthToken[]
 
+  passwordResetTokens PasswordResetToken[]
+
   @@index([createdAt])
 }
-
-// ==========================================
-// SESSION
-// ==========================================
 
 model Session {
   id String @id @default(uuid()) @db.Uuid
@@ -79,10 +65,6 @@ model Session {
   @@index([expiresAt])
 }
 
-// ==========================================
-// OAUTH ACCOUNT
-// ==========================================
-
 model OAuthAccount {
   id String @id @default(uuid()) @db.Uuid
 
@@ -100,10 +82,6 @@ model OAuthAccount {
   @@unique([userId, provider])
   @@index([userId])
 }
-
-// ==========================================
-// AUTH TOKEN
-// ==========================================
 
 model AuthToken {
   id String @id @default(uuid()) @db.Uuid
@@ -123,4 +101,17 @@ model AuthToken {
 
   @@index([userId, purpose])
   @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId 	String	 @db.Uuid
+  tokenHash String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
