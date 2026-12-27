@@ -70,10 +70,8 @@ export default function VerifyEmail()
 	{
 		e.preventDefault();
 		const verificationCode = code.join("");
-		if (verificationCode.length !== 6 || !userEmail){
-			console.log("hello");
-			return;
-		}
+		if (verificationCode.length !== 6 || !userEmail)
+			return ;
 		try {
 			const response = await fetch("/api/auth/verify-email", {
 				method: "POST",

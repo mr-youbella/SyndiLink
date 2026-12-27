@@ -83,7 +83,10 @@ export default function AuthPage( {type}: {type: PageType})
 				return;
 			}
 			if (type === "register")
-				router.push(`/${lang}/verify-email?email=${encodeURIComponent(email)}`);
+			{
+				sessionStorage.setItem("verificationEmail", email);
+				router.push(`/${lang}/verify-email`);
+			}
 			else
 				router.push(`/${lang}/my-workspace`);
 		}
