@@ -6,6 +6,8 @@ import { House, ArrowLeft, ArrowRight, Mail } from "lucide-react";
 import Image from "next/image";
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 export default function VerifyEmail()
 {
@@ -14,6 +16,9 @@ export default function VerifyEmail()
 	const email = t.verifyEmail;
 	const [code, setCode] = useState(["", "", "", "", "", ""]);
 	const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+	const searchParams = useSearchParams();
+	const userEmail = searchParams.get("email") || "";
+	const router = useRouter();
 	function handleCodeChange(value: string, index: number)
 	{
     	if (!/^\d?$/.test(value))
@@ -61,9 +66,35 @@ export default function VerifyEmail()
     	const nextIndex = Math.min(index + pastedValue.length, 5);
     	inputRefs.current[nextIndex]?.focus();
 	}
-	function handleVerify(e: React.SubmitEvent<HTMLFormElement>)
+	async function handleVerify(e: React. SubmitEvent<HTMLFormElement>)
 	{
-   		e.preventDefault();
+		e.preventDefault();
+		const verificationCode = code.join("");
+		if (verificationCode.length !== 6 || !userEmail){
+			console.log("hello");
+			return;
+		}
+		try {
+			const response = await fetch("/api/auth/verify-email", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({
+					email: userEmail,
+					code: verificationCode,
+				}),
+			});
+			const data = await response.json();
+			if (!response.ok) {
+				console.log(data.message);
+				return;
+			}
+			router.push(`/${lang}/login`);
+		}
+		catch (error) {
+			console.error("Verification request failed:", error);
+		}
 	}
 	const [secondsLeft, setSecondsLeft] = useState(0);
 	const [timerReady, setTimerReady] = useState(false);
@@ -94,13 +125,34 @@ export default function VerifyEmail()
     	}, 1000);
     	return () => clearTimeout(timer);
 	}, [secondsLeft, timerReady]);
-	function handleResendCode()
+	async function handleResendCode()
 	{
-	    if (secondsLeft > 0)
+		if (secondsLeft > 0 || !userEmail)
 			return;
-	    const expirationTime = Date.now() + 60 * 1000;
-	    localStorage.setItem("resendExpiration", expirationTime.toString());
-	    setSecondsLeft(60);
+		try {
+			const response = await fetch("/api/auth/resend-verification", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({
+					email: userEmail,
+				}),
+			});
+			const data = await response.json();
+			if (!response.ok) {
+				console.log(data.message);
+				return;
+			}
+			const expirationTime = Date.now() + 60 * 1000;
+			localStorage.setItem("resendExpiration", expirationTime.toString());
+			setSecondsLeft(60);
+
+			console.log(data.message);
+		}
+		catch (error) {
+			console.error("Resend request failed:", error);
+		}
 	}
 	return (
 		<div className="min-h-screen flex flex-col">
@@ -131,7 +183,7 @@ export default function VerifyEmail()
 								<Mail size={20} strokeWidth={1.5} className="text-[#206956] bg-[#a0b8ae68] mb-5 w-18.75 h-18.75 rounded-xl p-2" />
 								<h1 className="font-bold text-3xl text-[#173c32]">{email.title}</h1>
 								<p className="text-base sm:text-sm text-[#6B756D] font-normal mt-1.5">{email.description}</p>
-								<h2 className="font-bold text-[20px] text-[#173c32]">{email.emailExample}</h2>
+								<h2 className="font-bold text-[20px] text-[#173c32]">{userEmail || email.emailExample}</h2>
 								<p className="text-base sm:text-sm text-[#6B756D] font-normal mt-1.5">{email.instruction}</p>
 							</div>
 							<form onSubmit={handleVerify}>
