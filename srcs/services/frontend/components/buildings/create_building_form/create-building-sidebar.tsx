@@ -152,7 +152,7 @@ export default function CreateBuildingSidebar({
 										) => (
 											<li
 												key={`${floor.id}-${unitIndex}`}
-												className="flex min-h-[62px] w-[82px] max-w-full flex-col items-center justify-center gap-2 rounded-xl border border-[#c1d0c2] bg-[#edf2ec] px-2 py-3 text-center text-[#315b50]"
+												className="flex min-h-15.5 w-20.5 max-w-full flex-col items-center justify-center gap-2 rounded-xl border border-[#c1d0c2] bg-[#edf2ec] px-2 py-3 text-center text-[#315b50]"
 											>
 												<DoorClosed
 													aria-hidden="true"

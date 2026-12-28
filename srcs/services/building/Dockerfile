@@ -17,7 +17,7 @@ COPY . .
 RUN npm run generate && npm run build
 
 RUN mkdir -p /app/uploads/buildings && \
-    chown -R node:node /app
+    chown -R node:node /app/uploads/buildings
 
 USER node
 

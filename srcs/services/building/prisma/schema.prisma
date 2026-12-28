@@ -22,6 +22,20 @@ enum MembershipStatus {
     inactive
 }
 
+enum JoinRequestStatus {
+    pending
+    accepted
+    rejected
+    cancelled
+}
+
+enum RoleTransferStatus {
+    pending
+    accepted
+    rejected
+    cancelled
+}
+
 // ===============================
 // BUILDINGS
 // ===============================
@@ -47,9 +61,11 @@ model Building {
     created_by String   @db.Uuid
     created_at DateTime @default(now()) @db.Timestamptz(3)
     updated_at DateTime @updatedAt @db.Timestamptz(3)
+	role_transfers BuildingRoleTransfer[]
 
-    members    BuildingMember[]
-    apartments Apartment[]
+    members       BuildingMember[]
+    apartments    Apartment[]
+    join_requests BuildingJoinRequest[]
 
     @@map("buildings")
 }
@@ -76,6 +92,42 @@ model BuildingMember {
 }
 
 // ===============================
+// BUILDING JOIN REQUESTS
+// ===============================
+
+model BuildingJoinRequest {
+    id          String            @id @default(uuid()) @db.Uuid
+    building_id String            @db.Uuid
+    user_id     String            @db.Uuid
+    status      JoinRequestStatus @default(pending)
+    reviewed_by String?           @db.Uuid
+    reviewed_at DateTime?         @db.Timestamptz(3)
+    created_at  DateTime          @default(now()) @db.Timestamptz(3)
+
+    building   Building               @relation(fields: [building_id], references: [id], onDelete: Cascade)
+    apartments JoinRequestApartment[]
+
+    @@index([building_id, status])
+    @@index([user_id, status])
+    @@map("building_join_requests")
+}
+
+// ===============================
+// JOIN REQUEST APARTMENTS
+// ===============================
+
+model JoinRequestApartment {
+    join_request_id String @db.Uuid
+    apartment_id    String @db.Uuid
+
+    join_request BuildingJoinRequest @relation(fields: [join_request_id], references: [id], onDelete: Cascade)
+    apartment    Apartment           @relation(fields: [apartment_id], references: [id], onDelete: Cascade)
+
+    @@id([join_request_id, apartment_id])
+    @@map("join_request_apartments")
+}
+
+// ===============================
 // APARTMENTS
 // ===============================
 
@@ -85,8 +137,9 @@ model Apartment {
     number       String @db.VarChar(50)
     floor_number Int    @default(0)
 
-    building Building          @relation(fields: [building_id], references: [id], onDelete: Cascade)
-    members  ApartmentMember[]
+    building      Building               @relation(fields: [building_id], references: [id], onDelete: Cascade)
+    members       ApartmentMember[]
+    join_requests JoinRequestApartment[]
 
     @@unique([building_id, number])
     @@map("apartments")
@@ -129,4 +182,35 @@ model NotificationPreference {
     building_member BuildingMember @relation(fields: [building_member_id], references: [id], onDelete: Cascade)
 
     @@map("notification_preferences")
+}
+
+model User {
+    id         String   @id @db.Uuid
+    first_name String   @db.VarChar(100)
+    last_name  String   @db.VarChar(100)
+    username   String   @unique @db.VarChar(100)
+    phone      String?  @db.VarChar(30)
+    avatar_url String?  @db.Text
+    created_at DateTime @default(now()) @db.Timestamptz(3)
+    updated_at DateTime @updatedAt @db.Timestamptz(3)
+
+    @@map("users")
+}
+
+model BuildingRoleTransfer {
+    id                String              @id @default(uuid()) @db.Uuid
+    building_id       String              @db.Uuid
+    current_holder_id String              @db.Uuid
+    new_holder_id     String              @db.Uuid
+    role              BuildingRole
+    leave_building    Boolean             @default(false)
+    status            RoleTransferStatus  @default(pending)
+    created_at        DateTime            @default(now()) @db.Timestamptz(3)
+    reviewed_at       DateTime?           @db.Timestamptz(3)
+
+    building Building @relation(fields: [building_id], references: [id], onDelete: Cascade)
+
+    @@index([building_id, status])
+    @@index([new_holder_id, status])
+    @@map("building_role_transfers")
 }

@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PollRole {
+  owner
+  syndic
+  resident
+}
+
+model PollMember {
+  id           String   @id @default(uuid()) @db.Uuid
+  building_id  String   @db.Uuid
+  user_id      String   @db.Uuid
+  display_name String
+  role         PollRole
+  is_active    Boolean  @default(true)
+  created_at   DateTime @default(now())
+
+  eligible_polls PollEligibleVoter[]
+
+  @@unique([building_id, user_id])
+  @@index([building_id, is_active])
+  @@map("poll_members")
+}
+
+model Poll {
+  id          String    @id @default(uuid()) @db.Uuid
+  building_id String    @db.Uuid
+  created_by  String    @db.Uuid
+  question    String    @db.VarChar(240)
+  description String?   @db.VarChar(1000)
+  created_at  DateTime  @default(now())
+  closes_at   DateTime
+  closed_at   DateTime?
+
+  votes PollVote[]
+  options  PollOption[]
+  eligible PollEligibleVoter[]
+
+  @@index([building_id, created_at])
+  @@index([building_id, closes_at])
+  @@map("polls")
+}
+
+model PollOption {
+  id         String   @id @default(uuid()) @db.Uuid
+  poll_id    String   @db.Uuid
+  label      String   @db.VarChar(100)
+  position   Int
+  created_at DateTime @default(now())
+
+  poll  Poll       @relation(fields: [poll_id], references: [id], onDelete: Cascade)
+  votes PollVote[]
+
+  @@unique([poll_id, position])
+  @@index([poll_id])
+  @@map("poll_options")
+}
+
+model PollEligibleVoter {
+  id             String   @id @default(uuid()) @db.Uuid
+  poll_id        String   @db.Uuid
+  poll_member_id String   @db.Uuid
+  created_at     DateTime @default(now())
+
+  poll Poll @relation(fields: [poll_id], references: [id], onDelete: Cascade)
+  member PollMember @relation(fields: [poll_member_id], references: [id], onDelete: Cascade)
+
+  @@unique([poll_id, poll_member_id])
+  @@map("poll_eligible_voters")
+}
+
+model PollVote {
+  id         String   @id @default(uuid()) @db.Uuid
+  poll_id    String   @db.Uuid
+  option_id  String   @db.Uuid
+  user_id    String   @db.Uuid
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  option PollOption @relation(fields: [option_id], references: [id], onDelete: Cascade)
+  poll Poll @relation(fields: [poll_id], references: [id], onDelete: Cascade)
+
+  @@unique([poll_id, user_id])
+  @@index([option_id])
+  @@map("poll_votes")
+}

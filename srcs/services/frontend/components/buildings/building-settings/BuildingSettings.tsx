@@ -7,6 +7,7 @@ import GeneralSettings from "./GeneralSettings";
 import PersonalSettings from "./PersonalSettings";
 import ResidentSettings from "./ResidentSettings";
 import BuildingActions from "./BuildingActions";
+import { useRouter } from "next/navigation";
 import {
 	muted, outline, page, primary, resolveLocale,
 	type BuildingDetails,
@@ -17,6 +18,7 @@ export type { BuildingDetails } from "./shared";
 type BuildingSettingsProps = {
 	initialDetails: BuildingDetails;
 	buildingCode: string;
+	buildingId?: string;
 	lang: string;
 	viewer: {
 		id: string;
@@ -31,7 +33,8 @@ const views = [
 	["personal", "Membership & notifications"],
 ] as const;
 
-export default function BuildingSettings({ initialDetails, buildingCode, lang, viewer, membership }: BuildingSettingsProps) {
+export default function BuildingSettings({ initialDetails, buildingCode, buildingId, lang, viewer, membership }: BuildingSettingsProps) {
+	const router = useRouter();
 	const locale = resolveLocale(lang);
 	const text = messages[locale].settings;
 	const found = membership ?? mockMemberships.find((item) => item.building.id === buildingCode);
@@ -96,6 +99,7 @@ export default function BuildingSettings({ initialDetails, buildingCode, lang, v
 					<GeneralSettings
 						saved={saved}
 						buildingCode={buildingCode}
+						buildingId={buildingId ?? found?.building.uuid}
 						editable={editable}
 						text={text}
 						onSave={setSaved}
@@ -103,6 +107,8 @@ export default function BuildingSettings({ initialDetails, buildingCode, lang, v
 					/>
 					{(canDelete || canLeave) && (
 						<BuildingActions
+							buildingId={buildingId ?? found?.building.uuid ?? ""}
+							onDeleted={() => router.push(`/${locale}/my-workspace`)}
 							buildingName={saved.name}
 							canDelete={canDelete}
 							canLeave={canLeave}

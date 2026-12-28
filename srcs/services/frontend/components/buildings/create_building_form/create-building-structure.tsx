@@ -186,7 +186,7 @@ export default function CreateBuildingStructure({
 															16
 														}
 														aria-hidden="true"
-														className="pointer-events-none absolute start-3 top-3.5 text-[#5b6961]"
+														className="pointer-events-none absolute inset-s-3 top-3.5 text-[#5b6961]"
 													/>
 
 													<input

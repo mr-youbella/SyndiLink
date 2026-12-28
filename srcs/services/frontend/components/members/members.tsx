@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { ReactQRCode } from "@lglab/react-qr-code";
 import { messages } from "@/lib/langs/messages";
 import { useRef } from "react";
+import { developmentUserId } from "@/lib/buildings/buildings";
 
 import {
 	ArrowDown,
@@ -26,120 +27,73 @@ import {
 } from "lucide-react";
 
 type Tab = "members" | "requests" | "invitations";
-type Role = "Owner" | "Syndic" | "Resident";
 type TransferType = "owner" | "syndic";
 
+type Role = "Owner" | "Syndic" | "Resident";
+
 type Member = {
+	id: string;
+	user_id: string;
 	name: string;
 	username: string;
 	initials: string;
+	avatar_url: string | null;
 	role: Role;
-	apartments: string[];
+	apartments: {
+		id: string;
+		number: string;
+		floor_number: number;
+	}[];
 	joined: string;
 	isYou?: boolean;
 };
 
 type JoinRequest = {
+	id: string;
+	user_id: string;
 	name: string;
 	username: string;
 	initials: string;
-	apartments: string[];
+	avatar_url: string | null;
+	apartments: {
+		id: string;
+		number: string;
+		floor_number: number;
+	}[];
 	requested: string;
 };
 
-const members: Member[] = [
-	{
-		name: "Yasmine Ettalib",
-		username: "@yettalib",
-		initials: "YE",
-		role: "Owner",
-		apartments: ["501"],
-		joined: "12 Jan 2026",
-		isYou: true,
-	},
-	{
-		name: "Younes Oubellal",
-		username: "@youbella",
-		initials: "YO",
-		role: "Syndic",
-		apartments: [],
-		joined: "18 Jan 2026",
-	},
-	{
-		name: "Wissal Kannoufi",
-		username: "@wkannouf",
-		initials: "WK",
-		role: "Resident",
-		apartments: ["003", "004"],
-		joined: "14 Sep 2026",
-	},
-	{
-		name: "Amine Alaoui",
-		username: "@aalaoui",
-		initials: "AA",
-		role: "Resident",
-		apartments: ["002"],
-		joined: "22 Sep 2026",
-	},
-	{
-		name: "Omar El Fassi",
-		username: "@oelfassi",
-		initials: "OE",
-		role: "Resident",
-		apartments: ["001"],
-		joined: "03 Oct 2026",
-	},
-	{
-		name: "Salma El Amrani",
-		username: "@selamrani",
-		initials: "SE",
-		role: "Resident",
-		apartments: ["401"],
-		joined: "16 Oct 2026",
-	},
-];
+type ApiJoinRequest = {
+	id: string;
+	user_id: string;
+	name: string;
+	username: string;
+	avatar_url: string | null;
+	status: "pending" | "accepted" | "rejected" | "cancelled";
+	created_at: string;
+	apartments: {
+		id: string;
+		number: string;
+		floor_number: number;
+	}[];
+};
 
-const initialRequests: JoinRequest[] = [
-	{
-		name: "Noura Benali",
-		username: "@nourab",
-		initials: "N",
-		apartments: ["502"],
-		requested: "14 Dec 2026, 09:35",
-	},
-	{
-		name: "Mehdi Tahiri",
-		username: "@mtahiri",
-		initials: "M",
-		apartments: ["005"],
-		requested: "13 Dec 2026, 17:20",
-	},
-	{
-		name: "Hajar El Amrani",
-		username: "@hajar.e",
-		initials: "H",
-		apartments: ["102", "105"],
-		requested: "12 Dec 2026, 10:15",
-	},
-];
+type ApiMember = {
+	id: string;
+	user_id: string;
+	name: string;
+	username: string;
+	avatar_url: string | null;
+	role: "owner" | "syndic" | "resident";
+	status: string;
+	joined_at: string;
+	apartments: {
+		id: string;
+		number: string;
+		floor_number: number;
+	}[];
+};
 
-const stats = [
-	{
-		label: "Owner",
-		value: 1,
-		icon: UserRound,
-	},
-	{
-		label: "Syndic",
-		value: 1,
-		icon: Shield,
-	},
-	{
-		label: "Residents",
-		value: 4,
-		icon: Users,
-	},
-];
 
 function Avatar({
 	initials,
@@ -150,9 +104,8 @@ function Avatar({
 }) {
 	return (
 		<div
-			className={`grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#4d8764] to-[#18583d] font-medium text-white shadow-sm ${
-				large ? "h-20 w-20 text-2xl" : "h-11 w-11 text-base"
-			}`}
+			className={`grid shrink-0 place-items-center rounded-full bg-linear-to-br from-[#4d8764] to-[#18583d] font-medium text-white shadow-sm ${large ? "h-20 w-20 text-2xl" : "h-11 w-11 text-base"
+				}`}
 		>
 			{initials}
 		</div>
@@ -212,21 +165,19 @@ function Tabs({
 					role="tab"
 					aria-selected={active === tab.id}
 					onClick={() => onChange(tab.id)}
-					className={`flex h-11 items-center gap-3 rounded-xl border px-6 text-sm font-medium transition ${
-						active === tab.id
-							? "border-[#286344] bg-[#286344] text-white shadow-sm"
-							: "border-[#dedfdd] bg-white text-[#484b48] hover:border-[#8eaa98]"
-					}`}
+					className={`flex h-11 items-center gap-3 rounded-xl border px-6 text-sm font-medium transition ${active === tab.id
+						? "border-[#286344] bg-[#286344] text-white shadow-sm"
+						: "border-[#dedfdd] bg-white text-[#484b48] hover:border-[#8eaa98]"
+						}`}
 				>
 					{tab.label}
 
 					{tab.id === "requests" && requestCount > 0 && (
 						<span
-							className={`rounded-full px-2 py-0.5 text-xs ${
-								active === tab.id
-									? "bg-white/90 text-[#24583d]"
-									: "bg-[#deebdf] text-[#24583d]"
-							}`}
+							className={`rounded-full px-2 py-0.5 text-xs ${active === tab.id
+								? "bg-white/90 text-[#24583d]"
+								: "bg-[#deebdf] text-[#24583d]"
+								}`}
 						>
 							{requestCount}
 						</span>
@@ -250,7 +201,7 @@ function MemberDetails({
 	return (
 		<div className="fixed inset-0 z-40 bg-black/35" onMouseDown={onClose}>
 			<aside
-				className="absolute inset-y-0 right-0 w-full max-w-[520px] overflow-y-auto border-l border-[#86a493] bg-white p-7 shadow-2xl"
+				className="absolute inset-y-0 right-0 w-full max-w-130 overflow-y-auto border-l border-[#86a493] bg-white p-7 shadow-2xl"
 				onMouseDown={(event) => event.stopPropagation()}
 				aria-label={messages[lang].members.details.title}
 			>
@@ -277,7 +228,7 @@ function MemberDetails({
 						<p className="text-[#5d625f]">{member.username}</p>
 
 						<div className="mt-2">
-							<RolePill role={member.role} lang={"en"} />
+							<RolePill role={member.role} lang={lang} />
 						</div>
 					</div>
 				</div>
@@ -325,24 +276,27 @@ function MemberDetails({
 					</p>
 
 					<div className="mt-3 overflow-hidden rounded-xl border border-[#dedfdd]">
-						{(member.apartments.length
-							? member.apartments
-							: ["—"]
-						).map((apartment) => (
-							<div
-								key={apartment}
-								className="flex justify-between border-b border-[#dedfdd] px-4 py-3 text-sm last:border-0"
-							>
-								<b>
-									{messages[lang].members.details.apartment}{" "}
-									{apartment}
-								</b>
+						{member.apartments.length > 0 ? (
+							member.apartments.map((apartment) => (
+								<div
+									key={apartment.id}
+									className="flex justify-between border-b border-[#dedfdd] px-4 py-3 text-sm last:border-0"
+								>
+									<b>
+										{messages[lang].members.details.apartment}{" "}
+										{apartment.number}
+									</b>
 
-								<span className="text-[#666b67]">
-									{messages[lang].members.details.groundFloor}
-								</span>
-							</div>
-						))}
+									<span className="text-[#666b67]">
+										{apartment.floor_number === 0
+											? messages[lang].members.details.groundFloor
+											: `Floor ${apartment.floor_number}`}
+									</span>
+								</div>
+							))
+						) : (
+							<div className="px-4 py-3 text-sm">—</div>
+						)}
 					</div>
 
 					<button
@@ -387,7 +341,7 @@ function TransferModal({
 			onMouseDown={onClose}
 		>
 			<div
-				className="w-full max-w-[650px] max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-7 shadow-2xl"
+				className="w-full max-w-162.5 max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-7 shadow-2xl"
 				onMouseDown={(event) => event.stopPropagation()}
 				role="dialog"
 				aria-modal="true"
@@ -501,138 +455,6 @@ function TransferModal({
 	);
 }
 
-// function TransferModal({
-// 	member,
-// 	onClose,
-// 	lang,
-// }: {
-// 	member: Member;
-// 	onClose: () => void;
-// 	lang: "en" | "fr" | "ar";
-// }) {
-// 	const [leaveBuilding, setLeaveBuilding] = useState(false);
-
-// 	return (
-// 		<div
-// 			className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4"
-// 			onMouseDown={onClose}
-// 		>
-// 			<div
-// 				className="w-full max-w-[650px] rounded-2xl bg-white p-7 shadow-2xl"
-// 				onMouseDown={(event) => event.stopPropagation()}
-// 				role="dialog"
-// 				aria-modal="true"
-// 				aria-labelledby="transfer-title"
-// 			>
-// 				<h2 id="transfer-title" className="text-2xl font-bold">
-// 					{messages[lang].members.transfer.title}
-// 				</h2>
-
-// 				<p className="mt-1 text-[#626662]">
-// 					{messages[lang].members.transfer.description}
-// 				</p>
-
-// 				<p className="mt-6 text-sm font-medium">
-// 					{messages[lang].members.transfer.currentHolder}
-// 				</p>
-
-// 				<div className="mt-2 flex items-center gap-3 rounded-xl border border-[#dfe1df] p-3">
-// 					<Avatar initials="YO" />
-
-// 					<div className="min-w-0 flex-1">
-// 						<b>Younes Oubellal</b>
-
-// 						<span className="ml-2 rounded-md bg-[#deebdf] px-2 py-1 text-xs text-[#286044]">
-// 							{messages[lang].members.badges.you}
-// 						</span>
-
-// 						<p className="text-sm text-[#626662]">@youbella</p>
-// 					</div>
-
-// 					<span className="rounded-lg bg-[#f0f0f0] px-3 py-2 text-sm">
-// 						{messages[lang].members.transfer.ownerToResident}
-// 					</span>
-// 				</div>
-
-// 				<div className="my-4 flex items-center gap-4 text-[#5f655f]">
-// 					<span className="h-px flex-1 bg-[#e2e3e2]" />
-
-// 					<ArrowDown className="h-5 w-5" />
-
-// 					<span className="h-px flex-1 bg-[#e2e3e2]" />
-// 				</div>
-
-// 				<p className="text-sm font-medium">
-// 					{messages[lang].members.transfer.newHolder}
-// 				</p>
-
-// 				<div className="mt-2 flex items-center gap-3 rounded-xl border border-[#dfe1df] p-3">
-// 					<Avatar initials={member.initials} />
-
-// 					<div className="min-w-0 flex-1">
-// 						<b>{member.name}</b>
-
-// 						<p className="text-sm text-[#626662]">
-// 							{member.username}
-// 						</p>
-// 					</div>
-
-// 					<span className="rounded-lg bg-[#f0f0f0] px-3 py-2 text-sm">
-// 						{messages[lang].members.transfer.residentToOwner}
-// 					</span>
-// 				</div>
-
-// 				<div className="mt-6 rounded-xl bg-[#e7f1e7] p-4 text-sm leading-6">
-// 					{member.name.split(" ")[0]}{" "}
-// 					{messages[lang].members.transfer.acceptanceNotice}
-// 				</div>
-
-// 				<label className="mt-5 flex cursor-pointer items-start gap-3">
-// 					<input
-// 						type="checkbox"
-// 						checked={leaveBuilding}
-// 						onChange={(event) =>
-// 							setLeaveBuilding(event.target.checked)
-// 						}
-// 						className="mt-1 h-5 w-5 accent-[#276344]"
-// 					/>
-
-// 					<span>
-// 						<b className="text-sm">
-// 							{messages[lang].members.transfer.leaveBuilding}
-// 						</b>
-
-// 						<span className="block text-xs text-[#666b67]">
-// 							{messages[lang].members.transfer.leaveHint}
-// 						</span>
-// 					</span>
-// 				</label>
-
-// 				<div className="mt-6 flex flex-col items-end gap-4 border-t border-[#e1e2e1] pt-4 sm:flex-row sm:justify-between">
-
-// 					<div className="flex gap-3">
-// 						<button
-// 							type="button"
-// 							onClick={onClose}
-// 							className="rounded-xl border-2 border-[#2d6949] px-7 py-3 font-semibold"
-// 						>
-// 							{messages[lang].members.transfer.cancel}
-// 						</button>
-
-// 						<button
-// 							type="button"
-// 							onClick={onClose}
-// 							className="rounded-xl bg-[#286344] px-7 py-3 font-semibold text-white hover:bg-[#1d5037]"
-// 						>
-// 							{messages[lang].members.transfer.sendRequest}
-// 						</button>
-// 					</div>
-// 				</div>
-// 			</div>
-// 		</div>
-// 	);
-// }
-
 function QrCode({
 	value,
 	qrRef,
@@ -659,6 +481,27 @@ export default function Members() {
 	const locale = lang as "en" | "fr" | "ar";
 	const t = messages[locale].members;
 
+	const [members, setMembers] = useState<Member[]>([]);
+	const stats = [
+		{
+			label: t.stats.owner,
+			value: members.filter((m) => m.role === "Owner").length,
+			icon: UserRound,
+		},
+		{
+			label: t.stats.syndic,
+			value: members.filter((m) => m.role === "Syndic").length,
+			icon: Shield,
+		},
+		{
+			label: t.stats.residents,
+			value: members.filter((m) => m.role === "Resident").length,
+			icon: Users,
+		},
+	];
+	const [loadingMembers, setLoadingMembers] = useState(true);
+	const [membersError, setMembersError] = useState<string | null>(null);
+
 	const [tab, setTab] = useState<Tab>("members");
 	const [query, setQuery] = useState("");
 	const [role, setRole] = useState("All roles");
@@ -668,7 +511,9 @@ export default function Members() {
 		null,
 	);
 	const [transferTarget, setTransferTarget] = useState<Member | null>(null);
-	const [pendingRequests, setPendingRequests] = useState(initialRequests);
+	const [pendingRequests, setPendingRequests] = useState<JoinRequest[]>([]);
+	const [loadingRequests, setLoadingRequests] = useState(true);
+	const [requestsError, setRequestsError] = useState<string | null>(null);
 	const [copied, setCopied] = useState(false);
 
 	const filteredMembers = members.filter((member) => {
@@ -707,7 +552,8 @@ export default function Members() {
 		}
 	};
 
-	const statLabels = [t.stats.owner, t.stats.syndic, t.stats.residents];
+	// const statLabels = [t.stats.owner, t.stats.syndic, t.stats.residents];
+
 
 	const myRole = members.find((value) => value.isYou === true)?.role;
 	const isManager = myRole === "Owner" || myRole === "Syndic";
@@ -754,6 +600,152 @@ export default function Members() {
 		img.src = url;
 	};
 
+	const API_URL = process.env.NEXT_PUBLIC_BUILDINGS_WS_ORIGIN;
+
+	function mapMember(
+		member: ApiMember, currentUserId: string, locale: string,
+	): Member {
+		const name = member.name || "Unknown member";
+
+		const roleMap: Record<ApiMember["role"], Role> = {
+			owner: "Owner",
+			syndic: "Syndic",
+			resident: "Resident",
+		};
+
+		return {
+			id: member.id,
+			user_id: member.user_id,
+			name,
+			username: member.username
+				? `@${member.username.replace(/^@/, "")}`
+				: "",
+			initials: name
+				.split(" ")
+				.filter(Boolean)
+				.map((part) => part[0])
+				.join("")
+				.slice(0, 2)
+				.toUpperCase(),
+			avatar_url: member.avatar_url,
+			role: roleMap[member.role],
+			apartments: member.apartments,
+			joined: new Date(member.joined_at).toLocaleDateString(locale),
+			isYou: member.user_id === currentUserId,
+		};
+	}
+	useEffect(() => {
+		async function fetchMembers() {
+			try {
+				setLoadingMembers(true);
+				setMembersError(null);
+
+				const response = await fetch(
+					`${API_URL}/api/buildings/${buildingId}/members`,
+					{
+						headers: {
+							// Utiliser le même mécanisme d'authentification
+							// que dans tes autres appels API.
+							"x-user-id": developmentUserId,
+						},
+						credentials: "include",
+					},
+				);
+
+				const result = await response.json();
+
+				if (!response.ok) {
+					throw new Error(
+						result.message || "Failed to fetch members",
+					);
+				}
+
+				const data = result.data;
+
+				const mappedMembers = data.map((member: ApiMember) =>
+					mapMember(member, developmentUserId, locale)
+				);
+
+				setMembers(mappedMembers);
+			} catch (error) {
+				console.error(error);
+				setMembersError("Unable to load members.");
+			} finally {
+				setLoadingMembers(false);
+			}
+		}
+
+		fetchMembers();
+	}, [buildingId, developmentUserId]);
+
+	useEffect(() => {
+		async function fetchJoinRequests() {
+			try {
+				setLoadingRequests(true);
+				setRequestsError(null);
+
+				const response = await fetch(
+					`${API_URL}/api/buildings/${encodeURIComponent(buildingId)}/requests`,
+					{
+						headers: {
+							"x-user-id": developmentUserId,
+						},
+						credentials: "include",
+					},
+				);
+
+				const result = await response.json();
+
+				if (!response.ok) {
+					throw new Error(
+						result.message || "Failed to fetch join requests",
+					);
+				}
+
+				const data: ApiJoinRequest[] = result.data;
+
+				const mappedRequests: JoinRequest[] = data.map((request) => {
+					const name = request.name || "Unknown applicant";
+
+					return {
+						id: request.id,
+						user_id: request.user_id,
+						name,
+						username: request.username
+							? `@${request.username.replace(/^@/, "")}`
+							: "",
+						initials: name
+							.split(" ")
+							.filter(Boolean)
+							.map((part) => part[0])
+							.join("")
+							.slice(0, 2)
+							.toUpperCase(),
+						avatar_url: request.avatar_url,
+						apartments: request.apartments,
+						requested: new Date(
+							request.created_at,
+						).toLocaleString(locale),
+					};
+				});
+
+				setPendingRequests(mappedRequests);
+
+			} catch (error) {
+				console.error("Failed to fetch join requests:", error);
+				setRequestsError(
+					error instanceof Error
+						? error.message
+						: "Unable to load join requests.",
+				);
+			} finally {
+				setLoadingRequests(false);
+			}
+		}
+
+		fetchJoinRequests();
+	}, [buildingId, locale]);
+
 	return (
 		<main className="min-h-screen bg-[#f6f9f6] text-[#101713]">
 			<div className="mx-auto max-w-7xl">
@@ -762,7 +754,7 @@ export default function Members() {
 				<p className="mt-2 text-[#5e645f]">{t.intro}</p>
 
 				<section className="mt-8 grid gap-3 md:grid-cols-3">
-					{stats.map((stat, index) => {
+					{stats.map((stat) => {
 						const StatIcon = stat.icon;
 
 						return (
@@ -773,13 +765,8 @@ export default function Members() {
 								<StatIcon className="h-7 w-7" />
 
 								<div>
-									<p className="text-[#515652]">
-										{statLabels[index] ?? stat.label}
-									</p>
-
-									<p className="text-3xl font-semibold">
-										{stat.value}
-									</p>
+									<p className="text-[#515652]">{stat.label}</p>
+									<p className="text-3xl font-semibold">{stat.value}</p>
 								</div>
 							</div>
 						);
@@ -837,243 +824,248 @@ export default function Members() {
 							</label>
 						</div>
 
-						<div className="w-full overflow-x-auto xl:overflow-visible">
-							<table
-								className={`w-full min-w-207.5 ${lang === "ar" ? "text-right" : "text-left"} text-sm`}
-							>
-								<thead className="border-b border-[#e3e5e3] bg-[#fbfcfb] text-[#464b47]">
-									<tr>
-										<th className="px-6 py-3 font-semibold">
-											{t.table.member}
-										</th>
+						{loadingMembers && (
+							<p className="p-8 text-center text-[#69706b]">
+								Loading members...
+							</p>
+						)}
 
-										<th className="px-4 py-3 font-semibold">
-											{t.table.role}
-										</th>
+						{membersError && (
+							<p className="p-8 text-center text-red-600">
+								{membersError}
+							</p>
+						)}
+						{!loadingMembers && !membersError && (
+							<div className="w-full overflow-x-auto xl:overflow-visible">
+								<table
+									className={`w-full min-w-207.5 ${lang === "ar" ? "text-right" : "text-left"} text-sm`}
+								>
+									<thead className="border-b border-[#e3e5e3] bg-[#fbfcfb] text-[#464b47]">
+										<tr>
+											<th className="px-6 py-3 font-semibold">
+												{t.table.member}
+											</th>
 
-										<th className="px-4 py-3 font-semibold">
-											{t.table.apartments}
-										</th>
+											<th className="px-4 py-3 font-semibold">
+												{t.table.role}
+											</th>
 
-										<th className="px-4 py-3 font-semibold">
-											{t.table.joined}
-										</th>
+											<th className="px-4 py-3 font-semibold">
+												{t.table.apartments}
+											</th>
 
-										<th
-											className="w-20 px-4 py-3"
-											aria-label={t.table.actions}
-										/>
-									</tr>
-								</thead>
+											<th className="px-4 py-3 font-semibold">
+												{t.table.joined}
+											</th>
 
-								<tbody>
-									{filteredMembers.map((member) => (
-										<tr
-											key={member.username}
-											className="border-b border-[#e7e8e7] last:border-0 hover:bg-[#fafcfa]"
-										>
-											<td className="px-6 py-3">
-												<div className="flex items-center gap-3">
-													<Avatar
-														initials={
-															member.initials
-														}
-													/>
+											<th
+												className="w-20 px-4 py-3"
+												aria-label={t.table.actions}
+											/>
+										</tr>
+									</thead>
 
-													<div>
-														<div className="font-semibold">
-															{member.name}
+									<tbody>
+										{filteredMembers.map((member) => (
+											<tr
+												key={member.username}
+												className="border-b border-[#e7e8e7] last:border-0 hover:bg-[#fafcfa]"
+											>
+												<td className="px-6 py-3">
+													<div className="flex items-center gap-3">
+														<Avatar
+															initials={
+																member.initials
+															}
+														/>
 
-															{member.isYou && (
-																<span className="ms-2 rounded-md bg-[#deebdf] px-2 py-1 text-xs font-medium text-[#286044]">
-																	{
-																		t.badges
-																			.you
-																	}
-																</span>
-															)}
-														</div>
+														<div>
+															<div className="font-semibold">
+																{member.name}
 
-														<div className="text-[#69706b] flex ms-auto">
-															{member.username}
-														</div>
-													</div>
-												</div>
-											</td>
-
-											<td className="px-4 py-3">
-												<RolePill
-													role={member.role}
-													lang={locale}
-												/>
-											</td>
-
-											<td className="px-4 py-3">
-												<div className="flex gap-2">
-													{member.apartments.length >
-													0
-														? member.apartments.map(
-																(apartment) => (
-																	<span
-																		key={
-																			apartment
-																		}
-																		className="rounded-lg bg-[#efefef] px-3 py-1.5"
-																	>
+																{member.isYou && (
+																	<span className="ms-2 rounded-md bg-[#deebdf] px-2 py-1 text-xs font-medium text-[#286044]">
 																		{
-																			apartment
+																			t.badges
+																				.you
 																		}
 																	</span>
-																),
+																)}
+															</div>
+
+															<div className="text-[#69706b] flex ms-auto">
+																{member.username}
+															</div>
+														</div>
+													</div>
+												</td>
+
+												<td className="px-4 py-3">
+													<RolePill
+														role={member.role}
+														lang={locale}
+													/>
+												</td>
+
+												<td className="px-4 py-3">
+													<div className="flex gap-2">
+														{member.apartments.length >
+															0
+															? member.apartments.map((apartment) => (
+																<span key={apartment.id}>
+																	{apartment.number}
+																</span>
+															))
+
+															: "—"}
+													</div>
+												</td>
+
+												<td className="px-4 py-3">
+													{member.joined}
+												</td>
+
+												<td className="relative px-4 py-3">
+													<button
+														type="button"
+														onClick={() =>
+															setMenuFor(
+																menuFor ===
+																	member.username
+																	? null
+																	: member.username,
 															)
-														: "—"}
-												</div>
-											</td>
+														}
+														className="grid h-10 w-12 place-items-center rounded-xl border border-[#dce0dc] hover:border-[#80a08c]"
+														aria-label={`${t.table.actions} ${member.name}`}
+													>
+														<Ellipsis className="h-5 w-5" />
+													</button>
 
-											<td className="px-4 py-3">
-												{member.joined}
-											</td>
-
-											<td className="relative px-4 py-3">
-												<button
-													type="button"
-													onClick={() =>
-														setMenuFor(
-															menuFor ===
-																member.username
-																? null
-																: member.username,
-														)
-													}
-													className="grid h-10 w-12 place-items-center rounded-xl border border-[#dce0dc] hover:border-[#80a08c]"
-													aria-label={`${t.table.actions} ${member.name}`}
-												>
-													<Ellipsis className="h-5 w-5" />
-												</button>
-
-												{menuFor ===
-													member.username && (
-													<div className="absolute inset-e-4 top-12 z-20 w-56 rounded-xl border border-[#e0e2e0] bg-white p-2 shadow-xl">
-														{/* Visible pour tous les rôles */}
-														<button
-															type="button"
-															onClick={() => {
-																setSelected(
-																	member,
-																);
-																setMenuFor(
-																	null,
-																);
-															}}
-															className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-[#f1f5f2]"
-														>
-															<Eye className="h-5 w-5" />
-															{t.menu.viewDetails}
-														</button>
-
-														{/* Visible pour Owner et Syndic */}
-														{isManager && (
-															<>
+													{menuFor ===
+														member.username && (
+															<div className="absolute inset-e-4 top-12 z-20 w-56 rounded-xl border border-[#e0e2e0] bg-white p-2 shadow-xl">
+																{/* Visible pour tous les rôles */}
 																<button
 																	type="button"
+																	onClick={() => {
+																		setSelected(
+																			member,
+																		);
+																		setMenuFor(
+																			null,
+																		);
+																	}}
 																	className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-[#f1f5f2]"
 																>
-																	<Building2 className="h-5 w-5" />
-																	{
-																		t.menu
-																			.manageApartments
-																	}
+																	<Eye className="h-5 w-5" />
+																	{t.menu.viewDetails}
 																</button>
 
-																{/* Visible uniquement pour Owner */}
-																{isManager &&
-																	myRole ===
-																		"Owner" &&
-																	member.role ===
-																		"Resident" && (
+																{/* Visible pour Owner et Syndic */}
+																{isManager && (
+																	<>
 																		<button
 																			type="button"
 																			className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-[#f1f5f2]"
-																			onClick={() => {
-																				setTransferTarget(
-																					member,
-																				);
-																				setTransferType(
-																					"syndic",
-																				);
-																				setMenuFor(
-																					null,
-																				);
-																			}}
 																		>
-																			<ArrowRightLeft className="h-5 w-5" />
+																			<Building2 className="h-5 w-5" />
 																			{
-																				t
-																					.menu
-																					.replaceSyndic
+																				t.menu
+																					.manageApartments
 																			}
 																		</button>
-																	)}
 
-																{isManager &&
-																	(member.role ===
-																		"Resident" ||
-																		(myRole ===
+																		{/* Visible uniquement pour Owner */}
+																		{isManager &&
+																			myRole ===
 																			"Owner" &&
 																			member.role ===
-																				"Syndic")) && (
+																			"Resident" && (
+																				<button
+																					type="button"
+																					className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-[#f1f5f2]"
+																					onClick={() => {
+																						setTransferTarget(
+																							member,
+																						);
+																						setTransferType(
+																							"syndic",
+																						);
+																						setMenuFor(
+																							null,
+																						);
+																					}}
+																				>
+																					<ArrowRightLeft className="h-5 w-5" />
+																					{
+																						t
+																							.menu
+																							.replaceSyndic
+																					}
+																				</button>
+																			)}
+
+																		{isManager &&
+																			(member.role ===
+																				"Resident" ||
+																				(myRole ===
+																					"Owner" &&
+																					member.role ===
+																					"Syndic")) && (
+																				<button
+																					type="button"
+																					onClick={() => {
+																						setTransferTarget(
+																							member,
+																						);
+																						setTransferType(
+																							"owner",
+																						);
+																						setMenuFor(
+																							null,
+																						);
+																					}}
+																					className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-[#f1f5f2]"
+																				>
+																					<UserRoundCog className="h-5 w-5" />
+																					{
+																						t
+																							.menu
+																							.transferOwner
+																					}
+																				</button>
+																			)}
+
+																		<div className="my-1 border-t border-[#e4e5e4]" />
+
 																		<button
 																			type="button"
-																			onClick={() => {
-																				setTransferTarget(
-																					member,
-																				);
-																				setTransferType(
-																					"owner",
-																				);
-																				setMenuFor(
-																					null,
-																				);
-																			}}
-																			className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-[#f1f5f2]"
+																			className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[#a8322d] hover:bg-red-50"
 																		>
-																			<UserRoundCog className="h-5 w-5" />
+																			<Trash2 className="h-5 w-5" />
 																			{
-																				t
-																					.menu
-																					.transferOwner
+																				t.menu
+																					.removeResident
 																			}
 																		</button>
-																	)}
-
-																<div className="my-1 border-t border-[#e4e5e4]" />
-
-																<button
-																	type="button"
-																	className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[#a8322d] hover:bg-red-50"
-																>
-																	<Trash2 className="h-5 w-5" />
-																	{
-																		t.menu
-																			.removeResident
-																	}
-																</button>
-															</>
+																	</>
+																)}
+															</div>
 														)}
-													</div>
-												)}
-											</td>
-										</tr>
-									))}
-								</tbody>
-							</table>
+												</td>
+											</tr>
+										))}
+									</tbody>
+								</table>
 
-							{filteredMembers.length === 0 && (
-								<p className="p-10 text-center text-[#69706b]">
-									{t.table.noResults}
-								</p>
-							)}
-						</div>
+								{filteredMembers.length === 0 && (
+									<p className="p-10 text-center text-[#69706b]">
+										{t.table.noResults}
+									</p>
+								)}
+							</div>
+						)}
 					</section>
 				)}
 
@@ -1086,10 +1078,21 @@ export default function Members() {
 						<p className="mt-1 text-[#626862]">
 							{t.requests.description}
 						</p>
+						{loadingRequests && (
+							<p className="py-10 text-center text-[#687069]">
+								Loading requests...
+							</p>
+						)}
 
+						{requestsError && (
+							<p className="py-10 text-center text-red-600">
+								{requestsError}
+							</p>
+						)}
+						{!loadingRequests && !requestsError && (
 						<div className="mt-5 w-full overflow-x-auto">
 							<table
-								className={`w-full min-w-[800px] table-fixed ${lang === "ar" ? "text-right" : "text-left"} text-sm`}
+								className={`w-full min-w-200 table-fixed ${lang === "ar" ? "text-right" : "text-left"} text-sm`}
 							>
 								<thead className="border-b border-[#dfe2df] text-[#4c514d]">
 									<tr>
@@ -1112,9 +1115,9 @@ export default function Members() {
 								</thead>
 
 								<tbody>
-									{pendingRequests.map((request) => (
+									{!loadingRequests && !requestsError && pendingRequests.map((request) => (
 										<tr
-											key={request.username}
+											key={request.id}
 											className="border-b border-[#e5e7e5] last:border-0"
 										>
 											<td className="py-3">
@@ -1137,16 +1140,16 @@ export default function Members() {
 
 											<td className="py-3">
 												<div className="flex gap-1">
-													{request.apartments.map(
-														(apartment) => (
+													{request.apartments.length > 0
+														? request.apartments.map((apartment) => (
 															<span
-																key={apartment}
+																key={apartment.id}
 																className="rounded-lg bg-[#efefef] px-3 py-1.5"
 															>
-																{apartment}
+																{apartment.number}
 															</span>
-														),
-													)}
+														))
+														: "—"}
 												</div>
 											</td>
 
@@ -1194,6 +1197,7 @@ export default function Members() {
 								</p>
 							)}
 						</div>
+					)}
 					</section>
 				)}
 
@@ -1256,7 +1260,7 @@ export default function Members() {
 
 							<button
 								type="button"
-								className="mt-6 flex w-full max-w-[290px] items-center justify-center gap-3 rounded-xl border border-[#bec4bf] py-3 font-semibold"
+								className="mt-6 flex w-full max-w-72.5 items-center justify-center gap-3 rounded-xl border border-[#bec4bf] py-3 font-semibold"
 								onClick={downloadQr}
 							>
 								<Download className="h-5 w-5" />

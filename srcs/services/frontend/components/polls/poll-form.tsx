@@ -41,7 +41,7 @@ type PollFormProps = {
 	now: number;
 	locale: PollLocale;
 	copy: PollFormCopy;
-	onSave: (draft: Draft) => void;
+	onSave: (draft: Draft) => Promise<void>;
 	onClose: () => void;
 };
 
@@ -61,7 +61,9 @@ export default function PollForm({
 	onClose,
 }: PollFormProps) {
 	const id = useId();
-	const initialOptions = poll?.options ?? ["", ""];
+	const initialOptions = poll
+		? poll.options.map((option) => option.label)
+		: ["", ""];
 	const [options, setOptions] = useState(() =>
 		initialOptions.map((value, key) => ({ key, value })),
 	);
@@ -75,7 +77,7 @@ export default function PollForm({
 		});
 	}
 
-	function submit(event: FormEvent<HTMLFormElement>) {
+	async function submit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
 
 		const form = event.currentTarget;
@@ -141,7 +143,7 @@ export default function PollForm({
 		setError(null);
 
 		try {
-			onSave(draft);
+			await onSave(draft);
 		} catch (err) {
 			// Dans Polls, onSave fournit déjà des messages traduits.
 			setError(
@@ -248,10 +250,10 @@ export default function PollForm({
 
 										const next =
 											remaining[
-												Math.min(
-													index,
-													remaining.length - 1,
-												)
+											Math.min(
+												index,
+												remaining.length - 1,
+											)
 											];
 										if (next) focusOption(next.key);
 									}}

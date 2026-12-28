@@ -1,20 +1,17 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, useEffect } from "react";
 import { ChoicePoll } from "@/components/ui/choice-poll";
 import {
 	DANGER,
 	FOCUS,
-	MEMBERS,
 	MUTED,
 	PANEL,
-	PEOPLE,
 	PRIMARY,
 	SECONDARY,
 	TITLE,
 	canManage,
 	isActive,
-	results,
 	type ManageAction,
 	type Poll,
 	type Role,
@@ -52,7 +49,10 @@ type PollCardProps = {
 	now: number;
 	locale: PollLocale;
 	copy: PollCardCopy;
-	onVote: (pollId: string, option: number | null) => boolean;
+	onVote: (
+		pollId: string,
+		optionId: string | null,
+	) => Promise<boolean>;
 	onManage: (pollId: string, action: ManageAction) => void;
 };
 
@@ -95,18 +95,20 @@ export default function PollCard({
 }: PollCardProps) {
 	const headingId = useId();
 	const menuRef = useRef<HTMLDetailsElement>(null);
-	const optionsRef = useRef<HTMLDivElement>(null);
 
-	const myVote = poll.votes[role];
-	const [selected, setSelected] = useState<number | undefined>(myVote);
+	const myVote = poll.myVote;
+	const [selected, setSelected] = useState<string | undefined>(myVote);
+	useEffect(() => {
+		setSelected(myVote);
+	}, [myVote]);
 
 	const active = isActive(poll, now);
 	const canManagePoll = canManage(role);
-	const editable = active && myVote === undefined;
-	const showResults = canManagePoll || !active || myVote !== undefined;
-	const creator = PEOPLE[poll.creator];
-	const creatorRole = copy.roles[poll.creator] ?? poll.creator;
-	const { counts, total, participation } = results(poll);
+	const editable = active && !poll.hasVoted;
+	const showResults = poll.resultsVisible;
+	const total = poll.totalVotes;
+	const participation = poll.participation;
+	// const { counts, total, participation } = results(poll);
 	const closing = poll.closedAt ?? poll.closesAt;
 	const displayedVote = editable ? selected : myVote;
 	const format = formats[locale];
@@ -116,17 +118,8 @@ export default function PollCard({
 			menuRef.current.open = false;
 			menuRef.current.querySelector("summary")?.focus();
 		}
-		onManage(poll.id, action);
-	}
 
-	function focusOption(index = 0) {
-		requestAnimationFrame(() => {
-			const options =
-				optionsRef.current?.querySelectorAll<HTMLButtonElement>(
-					'[data-slot="choice-poll-option"]:not(:disabled)',
-				);
-			options?.[index]?.focus();
-		});
+		onManage(poll.id, action);
 	}
 
 	return (
@@ -138,30 +131,37 @@ export default function PollCard({
 		>
 			<div className="mb-5 flex flex-wrap items-center justify-between gap-3">
 				<div className="flex min-w-0 items-center gap-3">
-					<span
-						aria-hidden="true"
-						className={`grid size-10 shrink-0 place-items-center rounded-full text-xs ${TITLE} ${
-							poll.creator === "owner" ? "bg-[#e8efe7]" : "bg-[#f4e6df]"
-						}`}
-					>
-						{creator.initials}
-					</span>
+					{poll.creator ? (
+						<div
+							aria-hidden="true"
+							className="grid size-11 shrink-0 place-items-center rounded-full bg-[#e8efe7] text-sm font-bold text-[#245f51]"
+						>
+							{poll.creator.name
+								.trim()
+								.split(/\s+/)
+								.slice(0, 2)
+								.map((part) => part[0]?.toUpperCase())
+								.join("")}
+						</div>
+					) : null}
 
 					<div className="min-w-0">
-						<p className="text-sm font-bold" dir="auto">
-							{creator.name}
+						<p className="truncate text-sm font-bold">
+							{poll.creator?.name ?? "Unknown member"}
 						</p>
-						<p className={`text-sm capitalize ${MUTED}`}>{creatorRole}</p>
+
+						<p className={`text-xs ${MUTED}`}>
+							{poll.creator?.role ?? ""}
+						</p>
 					</div>
 				</div>
 
 				<div className="flex shrink-0 items-center gap-1">
 					<span
-						className={`rounded-lg px-2 py-1.5 text-xs font-bold ${
-							active
-								? "bg-[#e8efe7] text-[#183d35]"
-								: "bg-[#f1f3f1] text-[#526159]"
-						}`}
+						className={`rounded-lg px-2 py-1.5 text-xs font-bold ${active
+							? "bg-[#e8efe7] text-[#183d35]"
+							: "bg-[#f1f3f1] text-[#526159]"
+							}`}
 					>
 						{active ? copy.active : copy.closed}
 					</span>
@@ -186,7 +186,7 @@ export default function PollCard({
 								<span aria-hidden="true">⋯</span>
 							</summary>
 
-							<div className="absolute end-0 top-12 z-30 grid w-44 gap-1 rounded-xl border border-[#dce5dd] bg-white p-1.5 shadow-lg">
+							<div className="absolute inset-e-0 top-12 z-30 grid w-44 gap-1 rounded-xl border border-[#dce5dd] bg-white p-1.5 shadow-lg">
 								<button
 									type="button"
 									className={`${SECONDARY} text-start`}
@@ -210,91 +210,88 @@ export default function PollCard({
 			<h3
 				id={headingId}
 				dir="auto"
-				className={`break-words text-lg leading-7 ${TITLE}`}
+				className={`wrap-break-word text-lg leading-7 ${TITLE}`}
 			>
 				{poll.question}
 			</h3>
 
 			{poll.description && (
-				<p dir="auto" className={`mt-1 break-words text-sm leading-6 ${MUTED}`}>
+				<p dir="auto" className={`my-1 wrap-break-word text-sm leading-6 ${MUTED}`}>
 					{poll.description}
 				</p>
 			)}
 
 			<ChoicePoll.Root
-				className="mb-4 mt-5 min-w-0 flex-1"
-				value={displayedVote === undefined ? [] : [`option-${displayedVote}`]}
+				value={displayedVote ? [displayedVote] : []}
 				onValueChange={(value) => {
-					const option = Array.isArray(value) ? value[0] : value;
-					const index = poll.options.findIndex(
-						(_, index) => option === `option-${index}`,
-					);
-					setSelected(index === -1 ? undefined : index);
+					const optionId = Array.isArray(value) ? value[0] : value;
+					setSelected(optionId || undefined);
 				}}
 				disabled={!editable}
-				hasVoted={myVote !== undefined}
-				showResults={showResults}
+				hasVoted={poll.hasVoted}
+				showResults={poll.resultsVisible}
 				votes={
-					showResults
+					poll.resultsVisible
 						? Object.fromEntries(
-								counts.map((count, index) => [`option-${index}`, count]),
-							)
+							poll.options.map((option) => [
+								option.id,
+								option.votes,
+							]),
+						)
 						: {}
 				}
 			>
-				<div ref={optionsRef}>
-					<ChoicePoll.Options
-						aria-label={interpolate(copy.votingOptions, {
-							question: poll.question,
-						})}
-						aria-disabled={!editable}
-					>
-						{poll.options.map((label, index) => {
-							const count = counts[index] ?? 0;
+				<ChoicePoll.Options
+					aria-label={interpolate(copy.votingOptions, {
+						question: poll.question,
+					})}
+					aria-disabled={!editable}
+				>
+					{poll.options.map((option) => {
+						const count = option.votes;
 
-							return (
-								<ChoicePoll.Option
-									key={index}
-									value={`option-${index}`}
-									className={`min-h-14 min-w-0 overflow-hidden border-[#dce5dd] bg-white p-3 text-start text-sm shadow-none hover:border-[#245f51] hover:bg-[#f7faf7] disabled:cursor-default disabled:opacity-100 disabled:hover:border-[#dce5dd] disabled:hover:bg-white data-[selected=true]:border-[#245f51] data-[selected=true]:bg-[#f3f8f4] motion-reduce:transition-none [&>span[aria-hidden=true]]:bg-[#e8efe7] [&>span[aria-hidden=true]]:motion-reduce:transition-none ${FOCUS}`}
-								>
-									<ChoicePoll.Indicator className="border-[#7b8c81] bg-white text-[#245f51] motion-reduce:transition-none group-data-[selected=true]:border-[#245f51] group-data-[selected=true]:bg-[#245f51] group-data-[selected=true]:text-white" />
+						return (
+							<ChoicePoll.Option
+								key={option.id}
+								value={option.id}
+								className={`min-h-14 min-w-0 overflow-hidden border-[#dce5dd] bg-white p-3 text-start text-sm shadow-none hover:border-[#245f51] hover:bg-[#f7faf7] disabled:cursor-default disabled:opacity-100 disabled:hover:border-[#dce5dd] disabled:hover:bg-white data-[selected=true]:border-[#245f51] data-[selected=true]:bg-[#f3f8f4] motion-reduce:transition-none [&>span[aria-hidden=true]]:bg-[#e8efe7] [&>span[aria-hidden=true]]:motion-reduce:transition-none ${FOCUS}`}
+							>
+								<ChoicePoll.Indicator className="border-[#7b8c81] bg-white text-[#245f51] motion-reduce:transition-none group-data-[selected=true]:border-[#245f51] group-data-[selected=true]:bg-[#245f51] group-data-[selected=true]:text-white" />
 
-									<ChoicePoll.Label className="min-w-0 break-words">
-										<bdi>{label}</bdi>
-										{myVote === index && (
-											<span className="block font-bold text-[#245f51]">
-												<span aria-hidden="true">✓ </span>
-												{copy.yourVote}
-											</span>
-										)}
-									</ChoicePoll.Label>
-
-									{showResults && (
-										<span className="shrink-0 text-end tabular-nums">
-											<span className="block font-bold text-[#183d35]">
-												{format.percent.format(total > 0 ? count / total : 0)}
-											</span>
-											<span className={MUTED}>
-												{interpolate(
-													count === 1 ? copy.voteCountOne : copy.voteCountOther,
-													{ count: format.number.format(count) },
-												)}
-											</span>
+								<ChoicePoll.Label className="min-w-0 wrap-break-word">
+									<bdi>{option.label}</bdi>
+									{option.isMyVote && (
+										<span className="block font-bold text-[#245f51]">
+											<span aria-hidden="true">✓ </span>
+											{copy.yourVote}
 										</span>
 									)}
-								</ChoicePoll.Option>
-							);
-						})}
-					</ChoicePoll.Options>
-				</div>
+								</ChoicePoll.Label>
+
+								{showResults && (
+									<span className="shrink-0 text-end tabular-nums">
+										<span className="block font-bold text-[#183d35]">
+											{format.percent.format(total > 0 ? count / total : 0)}
+										</span>
+										<span className={MUTED}>
+											{interpolate(
+												count === 1 ? copy.voteCountOne : copy.voteCountOther,
+												{ count: format.number.format(count) },
+											)}
+										</span>
+									</span>
+								)}
+							</ChoicePoll.Option>
+						);
+					})}
+				</ChoicePoll.Options>
 
 				{showResults && (
 					<ChoicePoll.Footer className={`mt-auto flex-wrap gap-2 ${MUTED}`}>
 						<span>
 							{interpolate(copy.membersVoted, {
 								total: format.number.format(total),
-								members: format.number.format(MEMBERS),
+								members: format.number.format(poll.eligibleMembers),
 							})}
 						</span>
 						<span>
@@ -317,8 +314,10 @@ export default function PollCard({
 								type="button"
 								className={`${PRIMARY} flex-1`}
 								disabled={selected === undefined || selected === myVote}
-								onClick={() => {
-									if (selected !== undefined) onVote(poll.id, selected);
+								onClick={async () => {
+									if (selected !== undefined) {
+										await onVote(poll.id, selected);
+									}
 								}}
 							>
 								{copy.submitVote}
@@ -333,15 +332,12 @@ export default function PollCard({
 					</div>
 				)}
 
-				{active && myVote !== undefined && (
+				{active && poll.hasVoted && (
 					<button
 						type="button"
 						className={`${SECONDARY} mt-3`}
-						onClick={() => {
-							if (onVote(poll.id, null)) {
-								setSelected(undefined);
-								focusOption();
-							}
+						onClick={async () => {
+							await onVote(poll.id, null);
 						}}
 					>
 						{copy.cancelVote}

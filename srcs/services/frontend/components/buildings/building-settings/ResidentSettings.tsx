@@ -80,11 +80,11 @@ export default function ResidentSettings({ details, locale, buildingCode, member
 				<section aria-labelledby={`${id}-membership`} className={surface}>
 					<Heading id={`${id}-membership`} title={text.membershipTitle} description={text.membershipIntro} />
 					<dl className="mt-5 grid gap-4 sm:grid-cols-2">
-						<Detail label={text.membershipStatus}>
+						{/* <Detail label={text.membershipStatus}>
 							{membership?.status
 								? <span className="inline-block rounded-md bg-[#e7eee7] px-2.5 py-1 text-sm">{membership.status === "active" ? text.active : text.inactive}</span>
 								: text.notProvided}
-						</Detail>
+						</Detail> */}
 						<Detail label={text.role}>{text.resident}</Detail>
 						<Detail label={text.assignedApartments}>
 							{membership?.apartments?.length ? (
