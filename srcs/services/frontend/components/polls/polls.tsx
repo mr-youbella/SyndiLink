@@ -1,23 +1,27 @@
 "use client";
 
+import {
+	getPolls,
+	createPoll as createPollApi,
+	submitVote,
+	closePoll,
+	deletePoll,
+	type ApiPoll,
+} from "../../lib/api/poll-api";
 import { useEffect, useState } from "react";
 import Dialog from "./poll-dialog";
 import PollForm, { type PollFormCopy } from "./poll-form";
 import PollCard, { type PollCardCopy, type PollLocale } from "./poll-card";
 import {
 	DANGER,
-	FIELD,
 	FOCUS,
 	MUTED,
 	PANEL,
-	PEOPLE,
 	PRIMARY,
-	ROLES,
 	SECONDARY,
 	TITLE,
 	canManage,
 	hasNeverReceivedVotes,
-	initialPolls,
 	isActive,
 	type Draft,
 	type Filter,
@@ -77,6 +81,8 @@ type PollsCopy = {
 };
 
 type PollsProps = {
+	buildingId: string;
+	role: Role;
 	locale: PollLocale;
 	copy: {
 		polls: PollsCopy;
@@ -87,20 +93,23 @@ type PollsProps = {
 
 const FILTERS = ["all", "active", "closed"] as const;
 
-export default function Polls({ locale, copy }: PollsProps) {
+export default function Polls({
+	buildingId,
+	role,
+	locale,
+	copy,
+}: PollsProps) {
 	const t = copy.polls;
 
 	// const [polls, setPolls] = useState(() => initialPolls(INITIAL_DATE));
 	// const [now, setNow] = useState(INITIAL_DATE);
-	const [role, setRole] = useState<Role>("owner");
 	const [filter, setFilter] = useState<Filter>("all");
 	const [modal, setModal] = useState<Modal | null>(null);
 	const [notice, setNotice] = useState<NoticeKey | null>(null);
 	const [error, setError] = useState<ErrorKey | null>(null);
-
-	const [polls, setPolls] = useState<Poll[]>(() => {
-		return initialPolls(Date.now());
-	});
+	const [polls, setPolls] = useState<Poll[]>([]);
+	const [loading, setLoading] = useState(true);
+	const [apiError, setApiError] = useState<string | null>(null);
 
 	const [now, setNow] = useState(() => Date.now());
 
@@ -114,12 +123,12 @@ export default function Polls({ locale, copy }: PollsProps) {
 
 		const timer = Number.isFinite(nextClose)
 			? window.setTimeout(
-					refresh,
-					Math.min(
-						2_147_483_647,
-						Math.max(0, nextClose - Date.now()) + 25,
-					),
-				)
+				refresh,
+				Math.min(
+					2_147_483_647,
+					Math.max(0, nextClose - Date.now()) + 25,
+				),
+			)
 			: undefined;
 
 		window.addEventListener("focus", refresh);
@@ -132,10 +141,43 @@ export default function Polls({ locale, copy }: PollsProps) {
 		};
 	}, [polls, now]);
 
+	useEffect(() => {
+		let cancelled = false;
+
+		async function loadPolls() {
+			try {
+				setLoading(true);
+				setApiError(null);
+
+				const data = await getPolls(buildingId);
+
+				if (cancelled) return;
+
+				setPolls(data.map(mapApiPoll));
+			} catch (error) {
+				if (!cancelled) {
+					setApiError(
+						error instanceof Error
+							? error.message
+							: "Unable to load polls.",
+					);
+				}
+			} finally {
+				if (!cancelled) setLoading(false);
+			}
+		}
+
+		loadPolls();
+
+		return () => {
+			cancelled = true;
+		};
+	}, [buildingId]);
+
 	const formatNumber = new Intl.NumberFormat(locale);
 	const manager = canManage(role);
 	const activeCount = polls.filter((poll) => isActive(poll, now)).length;
-	const mine = polls.filter((poll) => poll.votes[role] !== undefined).length;
+	const mine = polls.filter((poll) => poll.hasVoted).length;
 
 	const visible = polls
 		.filter(
@@ -174,6 +216,28 @@ export default function Polls({ locale, copy }: PollsProps) {
 		visible.length === 1 ? t.pollCountOne : t.pollCountOther
 	).replace("{count}", formatNumber.format(visible.length));
 
+	function mapApiPoll(poll: ApiPoll): Poll {
+		return {
+			id: poll.id,
+			question: poll.question,
+			description: poll.description ?? "",
+			createdBy: poll.createdBy,
+			createdAt: new Date(poll.createdAt).getTime(),
+			closesAt: new Date(poll.closesAt).getTime(),
+			closedAt: poll.closedAt
+				? new Date(poll.closedAt).getTime()
+				: undefined,
+			options: poll.options,
+			myVote: poll.myVote ?? undefined,
+			hasVoted: poll.hasVoted,
+			eligibleMembers: poll.eligibleMembers,
+			totalVotes: poll.totalVotes,
+			participation: poll.participation,
+			resultsVisible: poll.resultsVisible,
+			creator: poll.creator,
+		};
+	}
+
 	function announce(message: NoticeKey) {
 		setNotice(message);
 		setError(null);
@@ -190,115 +254,75 @@ export default function Polls({ locale, copy }: PollsProps) {
 		setError(null);
 	}
 
-	function vote(pollId: string, option: number | null) {
-		const current = Date.now();
-		setNow(current);
+	async function vote(
+		pollId: string,
+		optionId: string | null,
+	): Promise<boolean> {
+		try {
+			setApiError(null);
 
-		const poll = polls.find((item) => item.id === pollId);
+			await submitVote(buildingId, pollId, optionId);
 
-		if (!poll || !isActive(poll, current)) {
-			setError("voteClosed");
-			return false;
-		}
-		if (
-			option !== null &&
-			(!Number.isInteger(option) ||
-				option < 0 ||
-				option >= poll.options.length)
-		) {
-			setError("invalidOption");
-			return false;
-		}
+			const data = await getPolls(buildingId);
+			setPolls(data.map(mapApiPoll));
 
-		const hadVote = poll.votes[role] !== undefined;
+			announce(optionId === null ? "voteCancelled" : "voteAdded");
 
-		if (option === null && !hadVote) {
-			setError("noVoteToCancel");
-			return false;
-		}
-
-		setPolls((items) =>
-			items.map((item) => {
-				if (item.id !== pollId) return item;
-
-				const votes = { ...item.votes };
-				if (option === null) delete votes[role];
-				else votes[role] = option;
-
-				return {
-					...item,
-					votes,
-					hasReceivedVotes: item.hasReceivedVotes || option !== null,
-				};
-			}),
-		);
-
-		announce(
-			option === null
-				? "voteCancelled"
-				: hadVote
-					? "voteUpdated"
-					: "voteAdded",
-		);
-		return true;
-	}
-
-	function save(draft: Draft) {
-		const current = Date.now();
-		setNow(current);
-
-		if (!canManage(role)) throw new Error(t.errors.manageDenied);
-		if (draft.closesAt <= current)
-			throw new Error(t.errors.closingDateInPast);
-		if (modal?.kind !== "create") return;
-
-		const created: Poll = {
-			...draft,
-			id: crypto.randomUUID(),
-			creator: role,
-			createdAt: current,
-			otherVotes: draft.options.map(() => 0),
-			votes: {},
-			hasReceivedVotes: false,
-		};
-
-		setPolls((items) => [...items, created]);
-		setFilter("all");
-		announce("pollPublished");
-		dismiss();
-	}
-
-	function confirm() {
-		if (!target || !manager) return;
-
-		const current = Date.now();
-		setNow(current);
-
-		if (modal?.kind === "close") {
-			if (!isActive(target, current)) {
-				setError("alreadyClosed");
-				return;
-			}
-
-			setPolls((items) =>
-				items.map((poll) =>
-					poll.id === target.id
-						? { ...poll, closedAt: current }
-						: poll,
-				),
+			return true;
+		} catch (error) {
+			setApiError(
+				error instanceof Error ? error.message : "Vote failed.",
 			);
-			announce("pollClosed");
-		} else if (modal?.kind === "delete") {
-			if (!hasNeverReceivedVotes(target)) {
-				setError("deleteWithVotes");
-				return;
+			return false;
+		}
+	}
+
+	async function save(draft: Draft) {
+		try {
+			setApiError(null);
+
+			await createPollApi(buildingId, {
+				question: draft.question,
+				description: draft.description,
+				options: draft.options,
+				closesAt: new Date(draft.closesAt).toISOString(),
+			});
+
+			const data = await getPolls(buildingId);
+			setPolls(data.map(mapApiPoll));
+
+			setFilter("all");
+			announce("pollPublished");
+			dismiss();
+		} catch (error) {
+			throw new Error(
+				error instanceof Error ? error.message : "Unable to create poll.",
+			);
+		}
+	}
+	async function confirm() {
+		if (!target || !role || !canManage(role)) return;
+
+		try {
+			setApiError(null);
+
+			if (modal?.kind === "close") {
+				await closePoll(buildingId, target.id);
+				announce("pollClosed");
+			} else if (modal?.kind === "delete") {
+				await deletePoll(buildingId, target.id);
+				announce("pollDeleted");
 			}
 
-			setPolls((items) => items.filter((poll) => poll.id !== target.id));
-			announce("pollDeleted");
-		}
+			const data = await getPolls(buildingId);
+			setPolls(data.map(mapApiPoll));
 
-		dismiss();
+			dismiss();
+		} catch (error) {
+			setApiError(
+				error instanceof Error ? error.message : "Operation failed.",
+			);
+		}
 	}
 
 	return (
@@ -324,7 +348,7 @@ export default function Polls({ locale, copy }: PollsProps) {
 					</div>
 
 					<div className="flex flex-wrap items-end gap-3 sm:items-center">
-						<label
+						{/* <label
 							className={`flex min-w-0 flex-col gap-1 text-sm font-bold sm:flex-row sm:items-center sm:gap-2 ${MUTED}`}
 						>
 							<span>{t.previewAs}</span>
@@ -344,7 +368,7 @@ export default function Polls({ locale, copy }: PollsProps) {
 									</option>
 								))}
 							</select>
-						</label>
+						</label> */}
 
 						{manager && (
 							<button
@@ -411,6 +435,18 @@ export default function Polls({ locale, copy }: PollsProps) {
 					{notice ? t.notices[notice] : ""}
 				</p>
 
+				{loading && (
+					<p role="status" className="mb-5 text-sm text-[#526159]">
+						Loading polls...
+					</p>
+				)}
+
+				{apiError && (
+					<p role="alert" className="mb-5 text-sm text-red-700">
+						{apiError}
+					</p>
+				)}
+
 				{error && !modal && (
 					<p
 						role="alert"
@@ -427,16 +463,19 @@ export default function Polls({ locale, copy }: PollsProps) {
 					>
 						{visible.map((poll) => (
 							<PollCard
-								key={`${poll.id}-${role}`}
+								key={poll.id}
 								poll={poll}
 								role={role}
 								now={now}
 								locale={locale}
 								copy={copy.pollCard}
 								onVote={vote}
-								onManage={(pollId, kind) =>
-									open({ kind, pollId })
-								}
+								onManage={(pollId, action) => {
+									open({
+										kind: action,
+										pollId,
+									});
+								}}
 							/>
 						))}
 					</section>

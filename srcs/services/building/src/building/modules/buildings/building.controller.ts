@@ -4,9 +4,33 @@ import type {
     FastifyRequest,
 } from "fastify";
 
+import {
+    getBuildingJoinRequestsService,
+} from "./building.service.js";
+
+import {
+    createBuildingJoinRequestService,
+} from "./building.service.js";
+import {
+    getBuildingMembersService,
+} from "./building.service.js";
+import type {
+    BuildingMembersParams,
+} from "./building.types.js";
 import { unlink } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { randomUUID } from "node:crypto";
+import {
+    updateBuildingService,
+} from "./building.service.js";
+
+import {
+    validateUpdateBuildingData,
+} from "./building.utils.js";
+
+import type {
+    UpdateBuildingBody,
+} from "./building.types.js";
 
 import { env } from "../../config/env.js";
 
@@ -27,6 +51,9 @@ import type {
     BuildingQuery,
 } from "./building.types.js";
 
+import type {
+    BuildingJoinRequestParams,
+} from "./building.types.js";
 // ===================================
 // CREATE BUILDING
 // ===================================
@@ -356,6 +383,247 @@ export async function deleteBuilding(
         return reply.code(500).send({
             success: false,
             message: "Failed to delete building",
+        });
+    }
+}
+
+// ===================================
+// UPDATE BUILDING
+// ===================================
+
+export async function updateBuilding(
+    request: FastifyRequest<{
+        Params: BuildingParams;
+        Body: UpdateBuildingBody;
+    }>,
+    reply: FastifyReply,
+) {
+    try {
+        const userId = request.user?.id;
+
+        if (!userId) {
+            return reply.code(401).send({
+                success: false,
+                message: "Unauthorized",
+            });
+        }
+
+        // 1. Validate received data
+
+        const validationError = validateUpdateBuildingData(
+            request.body,
+        );
+
+        if (validationError) {
+            return reply.code(400).send({
+                success: false,
+                message: validationError,
+            });
+        }
+
+        // 2. Update building
+
+        const building = await updateBuildingService(
+            request.params.id,
+            userId,
+            request.body,
+        );
+
+        if (!building) {
+            return reply.code(404).send({
+                success: false,
+                message: "Building not found or permission denied",
+            });
+        }
+
+        return reply.code(200).send({
+            success: true,
+            message: "Building updated successfully",
+            data: building,
+        });
+
+    } catch (error) {
+        request.log.error(error);
+
+        if (
+            error instanceof Error &&
+            error.message ===
+                "GPS_COORDINATES_MUST_BE_PROVIDED_TOGETHER"
+        ) {
+            return reply.code(400).send({
+                success: false,
+                message: "Latitude and longitude must be provided together",
+            });
+        }
+
+        return reply.code(500).send({
+            success: false,
+            message: "Failed to update building",
+        });
+    }
+}
+
+// ===================================
+// GET BUILDING MEMBERS
+// ===================================
+
+export async function getBuildingMembers(
+    request: FastifyRequest<{
+        Params: BuildingMembersParams;
+    }>,
+    reply: FastifyReply,
+) {
+    try {
+        const userId = request.user?.id;
+
+        if (!userId) {
+            return reply.code(401).send({
+                success: false,
+                message: "Unauthorized",
+            });
+        }
+
+        const members = await getBuildingMembersService(
+            request.params.id,
+            userId,
+        );
+
+        if (!members) {
+            return reply.code(403).send({
+                success: false,
+                message: "You are not an active member of this building",
+            });
+        }
+
+        return reply.code(200).send({
+            success: true,
+            data: members,
+        });
+
+    } catch (error) {
+        request.log.error(error);
+
+        return reply.code(500).send({
+            success: false,
+            message: "Failed to retrieve building members",
+        });
+    }
+}
+
+// ===================================
+// CREATE BUILDING JOIN REQUEST
+// ===================================
+
+export async function createBuildingJoinRequest(
+    request: FastifyRequest<{
+        Params: BuildingJoinRequestParams;
+    }>,
+    reply: FastifyReply,
+) {
+    try {
+        const userId = request.user?.id;
+
+        if (!userId) {
+            return reply.code(401).send({
+                success: false,
+                message: "Unauthorized",
+            });
+        }
+
+        const result = await createBuildingJoinRequestService(
+            request.params.id,
+            userId,
+        );
+
+        if (!result) {
+            return reply.code(404).send({
+                success: false,
+                message: "Building not found",
+            });
+        }
+
+        if ("error" in result) {
+            if (result.error === "ALREADY_MEMBER") {
+                return reply.code(409).send({
+                    success: false,
+                    message: "You are already a member of this building",
+                });
+            }
+
+            if (result.error === "REQUEST_ALREADY_PENDING") {
+                return reply.code(409).send({
+                    success: false,
+                    message: "You already have a pending join request",
+                });
+            }
+        }
+
+        return reply.code(201).send({
+            success: true,
+            message: "Join request sent successfully",
+            data: result.request,
+        });
+
+    } catch (error) {
+        request.log.error(error);
+
+        return reply.code(500).send({
+            success: false,
+            message: "Failed to send join request",
+        });
+    }
+}
+
+// ===================================
+// GET BUILDING JOIN REQUESTS
+// ===================================
+
+export async function getBuildingJoinRequests(
+    request: FastifyRequest<{
+        Params: BuildingJoinRequestParams;
+    }>,
+    reply: FastifyReply,
+) {
+    try {
+        const userId = request.user?.id;
+
+        if (!userId) {
+            return reply.code(401).send({
+                success: false,
+                message: "Unauthorized",
+            });
+        }
+
+        const requests = await getBuildingJoinRequestsService(
+            request.params.id,
+            userId,
+        );
+
+        if (!requests) {
+            return reply.code(404).send({
+                success: false,
+                message: "Building not found",
+            });
+        }
+
+        if (!Array.isArray(requests)) {
+            return reply.code(403).send({
+                success: false,
+                message: "Only owners and syndics can view join requests",
+            });
+        }
+
+        return reply.code(200).send({
+            success: true,
+            data: requests,
+        });
+
+    } catch (error) {
+        request.log.error(error);
+
+        return reply.code(500).send({
+            success: false,
+            message: "Failed to retrieve join requests",
         });
     }
 }

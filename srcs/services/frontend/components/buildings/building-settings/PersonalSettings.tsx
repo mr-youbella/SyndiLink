@@ -13,7 +13,6 @@ export default function PersonalSettings({ text, locale, role, memberSince }: Pr
 	const id = useId();
 	const fallback = "Not provided";
 	const membership = [
-		["Membership status", fallback],
 		["Role", role === "owner" ? "Owner" : "Syndic"],
 		["Assigned apartments", fallback],
 		["Member since", formatMemberSince(memberSince, locale, fallback)],

@@ -163,3 +163,105 @@ export const buildingListQuerySchema = {
 export const uploadCoverSchema = {
     consumes: ["multipart/form-data"],
 };
+
+
+export const updateBuildingSchema = {
+    body: {
+        type: "object",
+        additionalProperties: false,
+
+        minProperties: 1,
+
+        properties: {
+            name: {
+                type: "string",
+                minLength: 1,
+                maxLength: 150,
+            },
+
+            description: {
+                type: "string",
+                maxLength: 1500,
+            },
+
+            city: {
+                type: "string",
+                minLength: 1,
+                maxLength: 100,
+            },
+
+            neighborhood: {
+                type: "string",
+                minLength: 1,
+                maxLength: 150,
+            },
+
+            street: {
+                type: "string",
+                minLength: 1,
+                maxLength: 255,
+            },
+
+            building_number: {
+                type: "string",
+                maxLength: 50,
+            },
+
+            postal_code: {
+                type: "string",
+                maxLength: 20,
+            },
+
+            latitude: {
+                anyOf: [
+                    {
+                        type: "number",
+                        minimum: -90,
+                        maximum: 90,
+                    },
+                    {
+                        type: "null",
+                    },
+                ],
+            },
+
+            longitude: {
+                anyOf: [
+                    {
+                        type: "number",
+                        minimum: -180,
+                        maximum: 180,
+                    },
+                    {
+                        type: "null",
+                    },
+                ],
+            },
+
+            cover_image_url: {
+                anyOf: [
+                    {
+                        type: "string",
+                        maxLength: 2048,
+                    },
+                    {
+                        type: "null",
+                    },
+                ],
+            },
+        },
+    },
+};
+
+export const buildingMembersParamsSchema = {
+    params: {
+        type: "object",
+        required: ["id"],
+        properties: {
+            id: {
+                type: "string",
+                minLength: 1,
+            },
+        },
+    },
+};

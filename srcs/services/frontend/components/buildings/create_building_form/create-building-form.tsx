@@ -60,7 +60,7 @@ export default function CreateBuildingForm() {
 		<div
 			lang={locale}
 			dir={direction}
-			className="text-start [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-[#245f51]"
+			className="text-start focus-visible]:outline-2 focus-visible]:outline-offset-2 focus-visible]:outline-[#245f51]"
 		>
 
 			<header className="sticky top-0 z-30 border-b border-[#dce5dd] bg-white">

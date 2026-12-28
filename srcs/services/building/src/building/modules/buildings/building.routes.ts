@@ -1,89 +1,171 @@
 //Définissent les URL et les méthodes HTTP, puis indiquent quel controller appeler.
 import type { FastifyInstance } from "fastify";
-
 import {
-    createBuilding,
-    getBuildings,
-    getBuildingById,
-    uploadBuildingCover,
-    deleteBuilding,
+	buildingMembersParamsSchema,
+} from "./building.schema.js";
+import {
+    getBuildingJoinRequests,
+} from "./building.controller.js";
+import {
+	createBuildingJoinRequest,
+} from "./building.controller.js";
+import {
+	getBuildingMembers,
+} from "./building.controller.js";
+import {
+	createBuilding,
+	getBuildings,
+	getBuildingById,
+	uploadBuildingCover,
+	deleteBuilding,
 } from "./building.controller.js";
 
 import {
-    authenticateUser,
+	authenticateUser,
 } from "../../plugings/auth.js";
 
 import {
-    createBuildingSchema,
-    buildingParamsSchema,
-    buildingListQuerySchema,
+	createBuildingSchema,
+	buildingParamsSchema,
+	buildingListQuerySchema,
 } from "./building.schema.js";
 
 import type {
-    CreateBuildingBody,
-    BuildingParams,
-    BuildingQuery,
+	CreateBuildingBody,
+	BuildingParams,
+	BuildingQuery,
+	BuildingMembersParams,
 } from "./building.types.js";
 
+import {
+	updateBuilding,
+} from "./building.controller.js";
+
+import {
+	updateBuildingSchema,
+} from "./building.schema.js";
+
+import type {
+	UpdateBuildingBody,
+	BuildingJoinRequestParams
+} from "./building.types.js";
+
+
 export async function buildingRoutes(
-    app: FastifyInstance,
+	app: FastifyInstance,
 ) {
-    // Upload cover image
-    app.post(
-        "/upload-cover",
-        {
-            preHandler: authenticateUser,
-        },
-        uploadBuildingCover,
-    );
+	// Upload cover image
+	app.post(
+		"/upload-cover",
+		{
+			preHandler: authenticateUser,
+		},
+		uploadBuildingCover,
+	);
 
-    // Create building
-    app.post<{
-        Body: CreateBuildingBody;
-    }>(
-        "/",
-        {
-            schema: createBuildingSchema,
-            preHandler: authenticateUser,
-        },
-        createBuilding,
-    );
+	// Create building
+	app.post<{
+		Body: CreateBuildingBody;
+	}>(
+		"/",
+		{
+			schema: createBuildingSchema,
+			preHandler: authenticateUser,
+		},
+		createBuilding,
+	);
 
-    // Get all buildings of authenticated user
-    app.get<{
-        Querystring: BuildingQuery;
-    }>(
-        "/",
-        {
-            schema: buildingListQuerySchema,
-            preHandler: authenticateUser,
-        },
-        getBuildings,
-    );
+	// Get all buildings of authenticated user
+	app.get<{
+		Querystring: BuildingQuery;
+	}>(
+		"/",
+		{
+			schema: buildingListQuerySchema,
+			preHandler: authenticateUser,
+		},
+		getBuildings,
+	);
 
-    // Get building details
+	// Get building details
 
-    app.get<{
-        Params: BuildingParams;
-    }>(
-        "/:id",
-        {
-            schema: buildingParamsSchema,
-            preHandler: authenticateUser,
-        },
-        getBuildingById,
-    );
+	app.get<{
+		Params: BuildingParams;
+	}>(
+		"/:id",
+		{
+			schema: buildingParamsSchema,
+			preHandler: authenticateUser,
+		},
+		getBuildingById,
+	);
 
-    // Delete building
+	// Update building settings
 
-    app.delete<{
-        Params: BuildingParams;
-    }>(
-        "/:id",
-        {
-            schema: buildingParamsSchema,
-            preHandler: authenticateUser,
-        },
-        deleteBuilding,
-    );
+	app.patch<{
+		Params: BuildingParams;
+		Body: UpdateBuildingBody;
+	}>(
+		"/:id",
+		{
+			schema: {
+				...buildingParamsSchema,
+				...updateBuildingSchema,
+			},
+			preHandler: authenticateUser,
+		},
+		updateBuilding,
+	);
+
+	// Delete building
+
+	app.delete<{
+		Params: BuildingParams;
+	}>(
+		"/:id",
+		{
+			schema: buildingParamsSchema,
+			preHandler: authenticateUser,
+		},
+		deleteBuilding,
+	);
+
+	// Get building members
+
+	app.get<{
+		Params: BuildingMembersParams;
+	}>(
+		"/:id/members",
+		{
+			schema: buildingMembersParamsSchema,
+			preHandler: authenticateUser,
+		},
+		getBuildingMembers,
+	);
+
+	// Send a request to join a building
+
+	app.post<{
+		Params: BuildingJoinRequestParams;
+	}>(
+		"/:id/requests",
+		{
+			schema: buildingMembersParamsSchema,
+			preHandler: authenticateUser,
+		},
+		createBuildingJoinRequest,
+	);
+
+	// Get pending building join requests
+
+	app.get<{
+		Params: BuildingJoinRequestParams;
+	}>(
+		"/:id/requests",
+		{
+			schema: buildingMembersParamsSchema,
+			preHandler: authenticateUser,
+		},
+		getBuildingJoinRequests,
+	);
 }
