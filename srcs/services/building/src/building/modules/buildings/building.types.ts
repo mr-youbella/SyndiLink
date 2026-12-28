@@ -60,4 +60,7 @@ export interface BuildingMembersParams {
 
 export interface BuildingJoinRequestParams {
     id: string;
+	appartment?: {
+		number: string;
+	}[];
 }

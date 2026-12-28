@@ -254,6 +254,32 @@ export const updateBuildingSchema = {
 };
 
 export const buildingMembersParamsSchema = {
+    body: {
+        type: "object",
+        required: ["id"],
+        properties: {
+            id: {
+                type: "string",
+                minLength: 1,
+            },
+			appartment: {
+				type: "array",
+				items: {
+					type: "object",
+					properties: {
+						number: {
+							type: "string",
+							minLength: 1,
+						},
+					},
+					required: ["number"],
+				},
+			},
+		},
+	},
+};
+
+export const getBuildingMembersParamsSchema = {
     params: {
         type: "object",
         required: ["id"],
@@ -262,6 +288,6 @@ export const buildingMembersParamsSchema = {
                 type: "string",
                 minLength: 1,
             },
-        },
-    },
+		},
+	},
 };

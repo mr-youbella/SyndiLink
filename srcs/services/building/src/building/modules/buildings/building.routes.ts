@@ -2,6 +2,7 @@
 import type { FastifyInstance } from "fastify";
 import {
 	buildingMembersParamsSchema,
+	getBuildingMembersParamsSchema,
 } from "./building.schema.js";
 import {
     getBuildingJoinRequests,
@@ -137,7 +138,7 @@ export async function buildingRoutes(
 	}>(
 		"/:id/members",
 		{
-			schema: buildingMembersParamsSchema,
+			schema: getBuildingMembersParamsSchema,
 			preHandler: authenticateUser,
 		},
 		getBuildingMembers,
@@ -146,9 +147,9 @@ export async function buildingRoutes(
 	// Send a request to join a building
 
 	app.post<{
-		Params: BuildingJoinRequestParams;
+		Body: BuildingJoinRequestParams;
 	}>(
-		"/:id/requests",
+		"/requests",
 		{
 			schema: buildingMembersParamsSchema,
 			preHandler: authenticateUser,
@@ -159,11 +160,11 @@ export async function buildingRoutes(
 	// Get pending building join requests
 
 	app.get<{
-		Params: BuildingJoinRequestParams;
+		Params: { id: string };
 	}>(
 		"/:id/requests",
 		{
-			schema: buildingMembersParamsSchema,
+			schema: getBuildingMembersParamsSchema,
 			preHandler: authenticateUser,
 		},
 		getBuildingJoinRequests,

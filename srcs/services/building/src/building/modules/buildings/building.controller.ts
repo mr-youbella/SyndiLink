@@ -516,7 +516,7 @@ export async function getBuildingMembers(
 
 export async function createBuildingJoinRequest(
     request: FastifyRequest<{
-        Params: BuildingJoinRequestParams;
+        Body: BuildingJoinRequestParams;
     }>,
     reply: FastifyReply,
 ) {
@@ -531,7 +531,7 @@ export async function createBuildingJoinRequest(
         }
 
         const result = await createBuildingJoinRequestService(
-            request.params.id,
+            request.body.id,
             userId,
         );
 
