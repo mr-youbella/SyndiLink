@@ -512,84 +512,77 @@ export async function getBuildingMembersService(
 // ===================================
 
 export async function createBuildingJoinRequestService(
-        buildingIdentifier: string,
-        userId: string,
+	buildingIdentifier: string,
+	userId: string,
+	apartmentIds: string[],
 ) {
-        // 1. Resolve building by UUID or business code
+	const UUID_REGEX =
+		/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-        const UUID_REGEX =
-                /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+	const building = UUID_REGEX.test(buildingIdentifier)
+		? await prisma.building.findUnique({
+			where: { id: buildingIdentifier },
+			select: { id: true },
+		})
+		: await prisma.building.findUnique({
+			where: { code: buildingIdentifier },
+			select: { id: true },
+		});
 
-        const building = UUID_REGEX.test(buildingIdentifier)
-                ? await prisma.building.findUnique({
-                        where: { id: buildingIdentifier },
-                        select: { id: true },
-                })
-                : await prisma.building.findFirst({
-                        where: { code: buildingIdentifier },
-                        select: { id: true },
-                });
+	if (!building)
+		return null;
 
-        if (!building) {
-                return null;
-        }
+	return prisma.$transaction(async (tx) => {
+		const existingMember = await tx.buildingMember.findFirst({
+			where: {
+				building_id: building.id,
+				user_id: userId,
+				status: "active",
+			},
+		});
 
-        // 2. Check existing membership and pending request
+		if (existingMember)
+			return { error: "ALREADY_MEMBER" as const };
 
-        return prisma.$transaction(async (tx) => {
+		const existingRequest = await tx.buildingJoinRequest.findFirst({
+			where: {
+				building_id: building.id,
+				user_id: userId,
+				status: "pending",
+			},
+		});
 
-                const existingMember =
-                        await tx.buildingMember.findFirst({
-                                where: {
-                                        building_id: building.id,
-                                        user_id: userId,
-                                        status: "active",
-                                },
-                        });
+		if (existingRequest)
+			return { error: "REQUEST_ALREADY_PENDING" as const };
 
-                if (existingMember) {
-                        return {
-                                error: "ALREADY_MEMBER" as const,
-                        };
-                }
+		const apartmentsCount = await tx.apartment.count({
+			where: {
+				building_id: building.id,
+				id: { in: apartmentIds },
+			},
+		});
 
-                const existingRequest =
-                        await tx.buildingJoinRequest.findFirst({
-                                where: {
-                                        building_id: building.id,
-                                        user_id: userId,
-                                        status: "pending",
-                                },
-                        });
+		if (apartmentsCount !== apartmentIds.length)
+			return { error: "INVALID_APARTMENTS" as const };
 
-                if (existingRequest) {
-                        return {
-                                error: "REQUEST_ALREADY_PENDING" as const,
-                        };
-                }
+		const joinRequest = await tx.buildingJoinRequest.create({
+			data: {
+				building_id: building.id,
+				user_id: userId,
+				status: "pending",
+				apartments: {
+					create: apartmentIds.map((apartmentId) => ({
+						apartment_id: apartmentId,
+					})),
+				},
+			},
+			include: {
+				apartments: true,
+			},
+		});
 
-                // 3. Create join request
-
-                const joinRequest =
-                        await tx.buildingJoinRequest.create({
-                                data: {
-                                        building_id: building.id,
-                                        user_id: userId,
-                                        status: "pending",
-                                },
-                                select: {
-                                        id: true,
-                                        building_id: true,
-                                        user_id: true,
-                                        status: true,
-                                        created_at: true,
-                                },
-                        });
-
-                return {
-                        request: joinRequest,
-                };
-        });
+		return { request: joinRequest };
+	});
 }
 
 // ===================================
@@ -597,124 +590,124 @@ export async function createBuildingJoinRequestService(
 // ===================================
 
 export async function getBuildingJoinRequestsService(
-        buildingIdentifier: string,
-        userId: string,
+	buildingIdentifier: string,
+	userId: string,
 ) {
-        // 1. Resolve building by UUID or business code
+	// 1. Resolve building by UUID or business code
 
-        const UUID_REGEX =
-                /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+	const UUID_REGEX =
+		/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-        const building = UUID_REGEX.test(buildingIdentifier)
-                ? await prisma.building.findUnique({
-                        where: { id: buildingIdentifier },
-                        select: { id: true },
-                })
-                : await prisma.building.findFirst({
-                        where: { code: buildingIdentifier },
-                        select: { id: true },
-                });
+	const building = UUID_REGEX.test(buildingIdentifier)
+		? await prisma.building.findUnique({
+			where: { id: buildingIdentifier },
+			select: { id: true },
+		})
+		: await prisma.building.findFirst({
+			where: { code: buildingIdentifier },
+			select: { id: true },
+		});
 
-        if (!building) {
-                return null;
-        }
+	if (!building) {
+		return null;
+	}
 
-        // 2. Verify that the requester is an active owner or syndic
+	// 2. Verify that the requester is an active owner or syndic
 
-        const requester = await prisma.buildingMember.findFirst({
-                where: {
-                        building_id: building.id,
-                        user_id: userId,
-                        status: "active",
-                        role: {
-                                in: ["owner", "syndic"],
-                        },
-                },
-                select: {
-                        id: true,
-                },
-        });
+	const requester = await prisma.buildingMember.findFirst({
+		where: {
+			building_id: building.id,
+			user_id: userId,
+			status: "active",
+			role: {
+				in: ["owner", "syndic"],
+			},
+		},
+		select: {
+			id: true,
+		},
+	});
 
-        if (!requester) {
-                return {
-                        error: "PERMISSION_DENIED" as const,
-                };
-        }
+	if (!requester) {
+		return {
+			error: "PERMISSION_DENIED" as const,
+		};
+	}
 
-        // 3. Retrieve pending requests and requested apartments
+	// 3. Retrieve pending requests and requested apartments
 
-        const requests = await prisma.buildingJoinRequest.findMany({
-                where: {
-                        building_id: building.id,
-                        status: "pending",
-                },
-                include: {
-                        apartments: {
-                                include: {
-                                        apartment: {
-                                                select: {
-                                                        id: true,
-                                                        number: true,
-                                                        floor_number: true,
-                                                },
-                                        },
-                                },
-                        },
-                },
-                orderBy: {
-                        created_at: "desc",
-                },
-        });
+	const requests = await prisma.buildingJoinRequest.findMany({
+		where: {
+			building_id: building.id,
+			status: "pending",
+		},
+		include: {
+			apartments: {
+				include: {
+					apartment: {
+						select: {
+							id: true,
+							number: true,
+							floor_number: true,
+						},
+					},
+				},
+			},
+		},
+		orderBy: {
+			created_at: "desc",
+		},
+	});
 
-        // 4. Retrieve applicant profiles
+	// 4. Retrieve applicant profiles
 
-        const userIds = requests.map((request) => request.user_id);
+	const userIds = requests.map((request) => request.user_id);
 
-        const profiles = userIds.length > 0
-                ? await prisma.user.findMany({
-                        where: {
-                                id: {
-                                        in: userIds,
-                                },
-                        },
-                        select: {
-                                id: true,
-                                first_name: true,
-                                last_name: true,
-                                username: true,
-                                avatar_url: true,
-                        },
-                })
-                : [];
+	const profiles = userIds.length > 0
+		? await prisma.user.findMany({
+			where: {
+				id: {
+					in: userIds,
+				},
+			},
+			select: {
+				id: true,
+				first_name: true,
+				last_name: true,
+				username: true,
+				avatar_url: true,
+			},
+		})
+		: [];
 
-        const profileMap = new Map(
-                profiles.map((profile) => [profile.id, profile]),
-        );
+	const profileMap = new Map(
+		profiles.map((profile) => [profile.id, profile]),
+	);
 
-        // 5. Combine requests and profiles
+	// 5. Combine requests and profiles
 
-        return requests.map((request) => {
-                const profile = profileMap.get(request.user_id);
+	return requests.map((request) => {
+		const profile = profileMap.get(request.user_id);
 
-                return {
-                        id: request.id,
-                        user_id: request.user_id,
+		return {
+			id: request.id,
+			user_id: request.user_id,
 
-                        name: profile
-                                ? `${profile.first_name} ${profile.last_name}`
-                                : "Unknown applicant",
+			name: profile
+				? `${profile.first_name} ${profile.last_name}`
+				: "Unknown applicant",
 
-                        username: profile?.username ?? "",
-                        avatar_url: profile?.avatar_url ?? null,
+			username: profile?.username ?? "",
+			avatar_url: profile?.avatar_url ?? null,
 
-                        status: request.status,
-                        created_at: request.created_at,
+			status: request.status,
+			created_at: request.created_at,
 
-                        apartments: request.apartments.map((item) => ({
-                                id: item.apartment.id,
-                                number: item.apartment.number,
-                                floor_number: item.apartment.floor_number,
-                        })),
-                };
-        });
+			apartments: request.apartments.map((item) => ({
+				id: item.apartment.id,
+				number: item.apartment.number,
+				floor_number: item.apartment.floor_number,
+			})),
+		};
+	});
 }

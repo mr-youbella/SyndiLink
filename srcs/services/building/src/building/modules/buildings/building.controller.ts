@@ -523,39 +523,43 @@ export async function createBuildingJoinRequest(
     try {
         const userId = request.user?.id;
 
-        if (!userId) {
+        if (!userId)
             return reply.code(401).send({
                 success: false,
                 message: "Unauthorized",
             });
-        }
+
+        const { id, apartmentIds = [] } = request.body;
 
         const result = await createBuildingJoinRequestService(
-            request.body.id,
+            id,
             userId,
+            apartmentIds,
         );
 
-        if (!result) {
+        if (!result)
             return reply.code(404).send({
                 success: false,
                 message: "Building not found",
             });
-        }
 
         if ("error" in result) {
-            if (result.error === "ALREADY_MEMBER") {
+            if (result.error === "ALREADY_MEMBER")
                 return reply.code(409).send({
                     success: false,
                     message: "You are already a member of this building",
                 });
-            }
 
-            if (result.error === "REQUEST_ALREADY_PENDING") {
+            if (result.error === "REQUEST_ALREADY_PENDING")
                 return reply.code(409).send({
                     success: false,
                     message: "You already have a pending join request",
                 });
-            }
+
+            return reply.code(400).send({
+                success: false,
+                message: "Invalid apartments",
+            });
         }
 
         return reply.code(201).send({
@@ -563,7 +567,6 @@ export async function createBuildingJoinRequest(
             message: "Join request sent successfully",
             data: result.request,
         });
-
     } catch (error) {
         request.log.error(error);
 
@@ -580,7 +583,7 @@ export async function createBuildingJoinRequest(
 
 export async function getBuildingJoinRequests(
     request: FastifyRequest<{
-        Params: BuildingJoinRequestParams;
+        Params: { id: string };
     }>,
     reply: FastifyReply,
 ) {
