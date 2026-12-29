@@ -6,11 +6,13 @@ import { useState, type SubmitEvent } from "react";
 import { House, Eye, ArrowLeft, ArrowRight, EyeOff } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 type PageType = "register" | "signin";
 
 export default function AuthPage( {type}: {type: PageType})
 {
+	const router = useRouter();
 	const [password, setPassword] = useState("");
 	const [passwordError, setPasswordError] = useState("");
 	const [showPassword, setShowPassword] = useState(false);
@@ -56,15 +58,49 @@ export default function AuthPage( {type}: {type: PageType})
 			return (isValidEmail && isValidPassword);
 		return false;
 	}
-	function handleSubmit(e: SubmitEvent<HTMLFormElement>)
+	async function handleSubmit(e: SubmitEvent<HTMLFormElement>)
 	{
 		e.preventDefault();
+		setServerError("");
 		const isValid = validForm();
     	if (!isValid)
-    	    return;
+    	    return ;
+		setIsLoading(true);
+		try {
+			const response = await fetch(`${type === "register" ? "/api/auth/register" : "/api/auth/login"}`,{
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({
+					email,
+					password,
+				}),
+			});
+			const data = await response.json();
+			if (!response.ok) {
+				setServerError(data.message || "Something went wrong. Please try again.");
+				return;
+			}
+			if (type === "register")
+			{
+				sessionStorage.setItem("verificationEmail", email);
+				router.push(`/${lang}/verify-email`);
+			}
+			else
+				router.push(`/${lang}/my-workspace`);
+		}
+		catch{
+			setServerError("Something went wrong. Please try again.");
+		}
+		finally {
+			setIsLoading(false);
+		}
 	}
 	const { lang, t } = useLanguage();
 	const loginText = t.auth;
+	const [isLoading, setIsLoading] = useState(false);
+	const [serverError, setServerError] = useState("");
 	return (
 		<div className="min-h-screen flex flex-col">
 			<Header lang={lang} />
@@ -119,6 +155,11 @@ export default function AuthPage( {type}: {type: PageType})
 							<form onSubmit={handleSubmit}>
 								<div className="mt-6 sm:mt-8 lg:mt-6">
 									<p className="text-[#173C32] text-sm sm:text-base lg:text-sm font-semibold">{loginText.emailAddress}</p>
+									{serverError && (
+										<p className="text-xs sm:text-sm text-[#B36B6B] mt-4">
+											{serverError}
+										</p>
+									)}
 									<input 
 										placeholder={loginText.emailPlaceholder} type="email" 
 										className="mt-2.5 w-full h-12 sm:h-13.5 lg:h-11 border-[#8d948f] border-[0.8px] rounded-lg text-sm sm:text-base lg:text-sm ps-4 pe-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51] cursor-text"
@@ -179,8 +220,9 @@ export default function AuthPage( {type}: {type: PageType})
 								<div className="mt-7 sm:mt-9 lg:mt-7">
 									<button 
 										type="submit"
+										disabled={isLoading}
 										className="w-full h-12 sm:h-13.5 lg:h-11 text-sm sm:text-base lg:text-sm font-semibold border border-[#D9DCD5] rounded-[10px] flex items-center justify-center gap-2 bg-[#173C32] hover:bg-green-900 text-white cursor-pointer focus-visible:outline-offset-3 focus-visible:outline-[#245f51]">
-										{type === "register" ? loginText.createAccountButton : loginText.signInButton}
+										{isLoading ? type === "register" ? "Creating account..." : "Signing in..." : type === "register" ? loginText.createAccountButton : loginText.signInButton}
 										{lang === "ar" ? (<ArrowLeft size={15} strokeWidth={2}/>) : (<ArrowRight size={15} strokeWidth={2}/>)}
 									</button>
 								</div>

@@ -96,6 +96,27 @@ services:
           "-e",
           "fetch('http://127.0.0.1:5000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
         ]
+
+  auth:
+    build: ./services/auth
+    container_name: syndilink-auth
+    environment:
+      DATABASE_URL: ${AUTH_DATABASE_URL:?Set AUTH_DATABASE_URL in srcs/.env}
+      NODE_ENV: ${AUTH_NODE_ENV:-production}
+      AUTH_DEV_AUTH: ${AUTH_DEV_AUTH:-false}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASS: ${SMTP_PASS}
+      SMTP_FROM: ${SMTP_FROM}
+      FRONTEND_URL: ${FRONTEND_URL}
+    networks:
+      - syndilink-network
+    depends_on:
+      auth-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4001/health').then(response => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -167,6 +188,26 @@ services:
       retries: 10
       start_period: 10s
 
+  auth-db:
+    image: postgres:17-bookworm
+    container_name: syndilink-auth-db
+    environment:
+      POSTGRES_DB: auth_db
+      POSTGRES_USER: ${AUTH_DB_USER:?Set AUTH_DB_USER in srcs/.env}
+      POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD:?Set AUTH_DB_PASSWORD in srcs/.env}
+    networks:
+      - syndilink-network
+    volumes:
+      - auth-data:/var/lib/postgresql/data
+    ports:
+      - "4818:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
 networks:
   syndilink-network:
     name: syndilink-network
@@ -175,9 +216,15 @@ networks:
 volumes:
   calendar-data:
     name: calendar-data
+
   buildings-data:
     name: buildings-data
+
   buildings-uploads:
     name: buildings-uploads
+
   polls-data:
     name: polls-data
+
+  auth-data:
+    name: auth-data
