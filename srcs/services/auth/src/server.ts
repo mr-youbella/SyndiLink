@@ -272,18 +272,20 @@ app.post("/api/auth/forgot-password", async (req, reply) => {
 	const resetToken = randomBytes(32).toString("hex");
 	const tokenHash = createHash("sha256").update(resetToken).digest("hex");
 	await prisma.$transaction([
-		prisma.passwordResetToken.updateMany({
+		prisma.authToken.updateMany({
 			where: {
 				userId: user.id,
-				usedAt: null,
+				purpose: "PASSWORD_RESET",
+				consumedAt: null,
 			},
 			data: {
-				usedAt: new Date(),
+				consumedAt: new Date(),
 			},
 		}),
-		prisma.passwordResetToken.create({
+		prisma.authToken.create({
 			data: {
 				userId: user.id,
+				purpose: "PASSWORD_RESET",
 				tokenHash,
 				expiresAt: new Date(Date.now() + 10 * 60 * 1000),
 			},
@@ -304,40 +306,59 @@ app.post("/api/auth/reset-password", async (req, reply) => {
 		}));
 	const { token, password } = result.data;
 	const tokenHash = createHash("sha256").update(token).digest("hex");
-	const resetToken = await prisma.passwordResetToken.findUnique({
+	const resetToken = await prisma.authToken.findUnique({
 		where: { tokenHash },
 	});
-	if (!resetToken || resetToken.usedAt || resetToken.expiresAt <= new Date()) {
+	if (!resetToken || resetToken.purpose !== "PASSWORD_RESET" || resetToken.consumedAt || resetToken.expiresAt <= new Date()) {
 		return reply.code(400).send({
 			message: "Invalid or expired reset link",
 		});
 	}
 	const hashPass = await hashPassword(password);
-	const consumed = await prisma.passwordResetToken.updateMany({
-		where: {
-			id: resetToken.id,
-			usedAt: null,
-			expiresAt: {
-				gt: new Date(),
-			},
-		},
-		data: {
-			usedAt: new Date(),
-		},
-	});
-	if (consumed.count !== 1) {
-		return reply.code(400).send({
-			message: "Invalid or expired reset link",
+	try {
+		await prisma.$transaction(async (tx) => {
+			const consumed = await tx.authToken.updateMany({
+				where: {
+					id: resetToken.id,
+					purpose: "PASSWORD_RESET",
+					consumedAt: null,
+					expiresAt: { gt: new Date() },
+				},
+				data: {
+					consumedAt: new Date(),
+				},
+			});
+			if (consumed.count !== 1)
+				throw new Error("INVALID_RESET_TOKEN");
+			await tx.user.update({
+				where: {
+					id: resetToken.userId
+				},
+				data: {
+					passwordHash: hashPass
+				},
+			});
+			await tx.session.updateMany({
+				where: {
+					userId: resetToken.userId,
+					revokedAt: null,
+				},
+				data: {
+					revokedAt: new Date(),
+				},
+			});
 		});
 	}
-	await prisma.user.update({
-		where: {
-			id: resetToken.userId,
-		},
-		data: {
-			passwordHash: hashPass,
-		},
-	});
+ 	catch (error) {
+		if (error instanceof Error && error.message === "INVALID_RESET_TOKEN")
+			return reply.code(400).send({
+				message: "Invalid or expired reset link",
+			});
+		req.log.error(error);
+		return reply.code(500).send({
+			message: "Something went wrong",
+		});
+	}
 	return(reply.code(200).send({
 		message: "Password reset successfully",
 	}));
@@ -350,7 +371,7 @@ console.log(
 
 // Health check route
 app.get("/health", async (_request, _reply) => {
-	prisma.$queryRaw`SELECT 1`;
+	await prisma.$queryRaw`SELECT 1`;
     return {
         status: "ok",
         service: "auth",
