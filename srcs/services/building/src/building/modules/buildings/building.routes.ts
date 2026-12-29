@@ -29,6 +29,7 @@ import {
 	createBuildingSchema,
 	buildingParamsSchema,
 	buildingListQuerySchema,
+	buildingScopeQuerySchema,
 } from "./building.schema.js";
 
 import type {
@@ -92,10 +93,11 @@ export async function buildingRoutes(
 
 	app.get<{
 		Params: BuildingParams;
+		Querystring: BuildingQuery;
 	}>(
 		"/:id",
 		{
-			schema: buildingParamsSchema,
+			schema: { ...getBuildingMembersParamsSchema, ...buildingScopeQuerySchema },
 			preHandler: authenticateUser,
 		},
 		getBuildingById,

@@ -11,6 +11,30 @@ import {
 	generateBuildingCode,
 } from "./building.utils.js";
 
+function exploreBuildingSelect(userId: string) {
+	return {
+		id: true,
+		code: true,
+		name: true,
+		description: true,
+		cover_image_url: true,
+		city: true,
+		neighborhood: true,
+		street_address: true,
+		building_number: true,
+		postal_code: true,
+		latitude: true,
+		longitude: true,
+		_count: { select: { apartments: true } },
+		members: { where: { user_id: userId }, select: { status: true } },
+		join_requests: {
+			where: { user_id: userId, status: "pending" },
+			take: 1,
+			select: { status: true },
+		},
+	} as const;
+}
+
 // ===================================
 // CREATE BUILDING
 // ===================================
@@ -113,6 +137,21 @@ export async function getBuildingsService(
 	const page = query.page ?? 1;
 	const limit = query.limit ?? 20;
 
+
+	if (query.scope === "explore") {
+		const [buildings, total] = await prisma.$transaction([
+			prisma.building.findMany({
+				select: exploreBuildingSelect(userId),
+				skip: (page - 1) * limit,
+				take: limit,
+				orderBy: [{ created_at: "desc" }, { id: "desc" }],
+			}),
+			prisma.building.count(),
+		]);
+
+		return { buildings, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+	}
+
 	const where = {
 		members: {
 			some: {
@@ -165,10 +204,24 @@ export async function getBuildingsService(
 export async function getBuildingByIdService(
 	buildingId: string,
 	userId: string,
+	scope: BuildingQuery["scope"] = "mine",
 ) {
+	const buildingWhere = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(buildingId) ? { id: buildingId } : { code: buildingId };
+
+	if (scope === "explore")
+		return prisma.building.findUnique({
+			where: buildingWhere,
+			select: {
+				...exploreBuildingSelect(userId),
+				apartments: {
+					select: { id: true, number: true, floor_number: true },
+					orderBy: [{ floor_number: "asc" }, { number: "asc" }],
+				},
+			},
+		});
 	return prisma.building.findFirst({
 		where: {
-			id: buildingId,
+			...buildingWhere,
 
 			members: {
 				some: {
@@ -533,6 +586,12 @@ export async function createBuildingJoinRequestService(
 		return null;
 
 	return prisma.$transaction(async (tx) => {
+
+		const lockedBuildings = await tx.$queryRaw<{ id: string }[]>`SELECT "id" FROM "buildings" WHERE "id" = ${building.id}::uuid FOR UPDATE`;
+
+		if (lockedBuildings.length === 0)
+			return null;
+
 		const existingMember = await tx.buildingMember.findFirst({
 			where: {
 				building_id: building.id,

@@ -138,12 +138,23 @@ export const buildingParamsSchema = {
 	},
 };
 
+export const buildingScopeQuerySchema = {
+	querystring: {
+		type: "object",
+		additionalProperties: false,
+		properties: {
+			scope: { type: "string", enum: ["mine", "explore"], default: "mine" },
+		},
+	},
+};
+
 export const buildingListQuerySchema = {
 	querystring: {
 		type: "object",
 		additionalProperties: false,
 
 		properties: {
+			...buildingScopeQuerySchema.querystring.properties,
 			page: {
 				type: "integer",
 				minimum: 1,

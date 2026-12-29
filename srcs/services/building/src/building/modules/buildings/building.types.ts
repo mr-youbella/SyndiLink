@@ -50,6 +50,7 @@ export interface BuildingParams {
 }
 
 export interface BuildingQuery {
+    scope?: "mine" | "explore";
     page?: number;
     limit?: number;
 }

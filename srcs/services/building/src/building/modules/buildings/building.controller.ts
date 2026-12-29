@@ -170,6 +170,7 @@ export async function getBuildings(
 export async function getBuildingById(
     request: FastifyRequest<{
         Params: BuildingParams;
+        Querystring: BuildingQuery;
     }>,
     reply: FastifyReply,
 ) {
@@ -186,6 +187,7 @@ export async function getBuildingById(
         const building = await getBuildingByIdService(
             request.params.id,
             userId,
+            request.query.scope,
         );
 
         if (!building) {
