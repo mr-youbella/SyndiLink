@@ -18,7 +18,7 @@ export default function CreateBuildingHeader({
 		<>
 			<a
 				href="#main-content"
-				className="absolute start-4 top-0 z-50 -translate-y-full rounded-lg bg-[#183d35] px-4 py-3 text-white focus:translate-y-2"
+				className="absolute inset-s-4 top-0 z-50 -translate-y-full rounded-lg bg-[#183d35] px-4 py-3 text-white focus:translate-y-2"
 			>
 				{t.skipLink}
 			</a>

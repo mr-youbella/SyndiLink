@@ -4,6 +4,11 @@ import type {
     CreateBuildingBody,
 } from "./building.types.js";
 
+
+import type {
+    UpdateBuildingBody,
+} from "./building.types.js";
+
 export function generateBuildingCode(city: string): string {
     const prefix = city
         .normalize("NFD")
@@ -77,6 +82,57 @@ export function validateBuildingData(
         !Number.isFinite(data.monthly_fee)
     ) {
         return "Invalid monthly fee";
+    }
+
+    return null;
+}
+
+
+export function validateUpdateBuildingData(
+    data: UpdateBuildingBody,
+): string | null {
+    if (
+        data.name !== undefined &&
+        !data.name.trim()
+    ) {
+        return "Building name cannot be empty";
+    }
+
+    if (
+        data.city !== undefined &&
+        !data.city.trim()
+    ) {
+        return "City cannot be empty";
+    }
+
+    if (
+        data.neighborhood !== undefined &&
+        !data.neighborhood.trim()
+    ) {
+        return "Neighborhood cannot be empty";
+    }
+
+    if (
+        data.street !== undefined &&
+        !data.street.trim()
+    ) {
+        return "Street cannot be empty";
+    }
+
+    if (
+        data.latitude !== undefined &&
+        data.latitude !== null &&
+        !Number.isFinite(data.latitude)
+    ) {
+        return "Invalid latitude";
+    }
+
+    if (
+        data.longitude !== undefined &&
+        data.longitude !== null &&
+        !Number.isFinite(data.longitude)
+    ) {
+        return "Invalid longitude";
     }
 
     return null;

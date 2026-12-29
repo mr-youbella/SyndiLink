@@ -75,7 +75,7 @@ services:
       BUILDINGS_DEV_AUTH: ${BUILDINGS_DEV_AUTH:-false}
       UPLOAD_DIRECTORY: /app/uploads/buildings
       PUBLIC_API_URL: ""
-
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?Set INTERNAL_SERVICE_TOKEN in srcs/.env}
     volumes:
       - buildings-uploads:/app/uploads/buildings
 
@@ -84,6 +84,8 @@ services:
 
     depends_on:
       buildings-db:
+        condition: service_healthy
+      polls-db:
         condition: service_healthy
 
     healthcheck:
@@ -131,8 +133,56 @@ services:
       - syndilink-network
     volumes:
       - buildings-data:/var/lib/postgresql/data
+    ports:
+      - "5444:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    
+  polls:
+    build: ./services/polls
+    container_name: syndilink-polls
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      POLLS_PORT: 4000
+      DATABASE_URL: ${POLLS_DATABASE_URL:?Set POLLS_DATABASE_URL in srcs/.env}
+      POLLS_DEV_AUTH: "false"
+      BUILDINGS_INTERNAL_URL: http://buildings:5000
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?Set INTERNAL_SERVICE_TOKEN in srcs/.env}
+    networks:
+      - syndilink-network
+    depends_on:
+      polls-db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:4000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  polls-db:
+    image: postgres:17
+    container_name: syndilink-polls-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: polls_db
+      POSTGRES_USER: ${POLLS_DB_USER}
+      POSTGRES_PASSWORD: ${POLLS_DB_PASSWORD}
+    volumes:
+      - polls-data:/var/lib/postgresql/data
+    networks:
+      - syndilink-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POLLS_DB_USER} -d polls_db"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -169,9 +219,12 @@ volumes:
 
   buildings-data:
     name: buildings-data
+
   buildings-uploads:
     name: buildings-uploads
 
+  polls-data:
+    name: polls-data
+
   auth-data:
     name: auth-data
-

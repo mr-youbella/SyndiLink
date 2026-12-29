@@ -10,16 +10,21 @@ export const env = {
     port,
     nodeEnv: process.env.NODE_ENV ?? "development",
     databaseUrl: process.env.DATABASE_URL,
-    devAuth: process.env.BUILDINGS_DEV_AUTH === "true",//Dans ton backend, cette propriété permet d'activer le mécanisme d'authentification temporaire utilisé pour les tests.
+    devAuth: process.env.BUILDINGS_DEV_AUTH === "true",
     uploadDirectory:
         process.env.UPLOAD_DIRECTORY ??
         path.resolve(process.cwd(), "uploads/buildings"),
     publicApiUrl: process.env.PUBLIC_API_URL ?? "",
+    internalServiceToken: process.env.INTERNAL_SERVICE_TOKEN,
 };
 
 //Si DATABASE_URL n'est pas définie, ton backend ne peut pas se connecter à PostgreSQL.
 if (!env.databaseUrl) {
     throw new Error("DATABASE_URL is required");
+}
+
+if (!env.internalServiceToken) {
+    throw new Error("INTERNAL_SERVICE_TOKEN is required");
 }
 //prisma utilise les infos qui se trouve ici
 //Le fichier env.ts — Configuration du backend

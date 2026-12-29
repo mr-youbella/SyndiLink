@@ -1,3 +1,5 @@
+import { updateBuilding, uploadBuildingCover } from "@/lib/api/buildings";
+
 import {
 	Check,
 	Copy,
@@ -40,6 +42,7 @@ const addressFields = [
 type Props = {
 	saved: BuildingDetails;
 	buildingCode: string;
+	buildingId?: string;
 	editable: boolean;
 	text: SettingsText;
 	onSave: (details: BuildingDetails) => void;
@@ -49,6 +52,7 @@ type Props = {
 export default function GeneralSettings({
 	saved,
 	buildingCode,
+	buildingId,
 	editable,
 	text,
 	onSave,
@@ -67,6 +71,8 @@ export default function GeneralSettings({
 	const [brokenCover, setBrokenCover] = useState("");
 	const [fileName, setFileName] = useState("");
 	const [readingCover, setReadingCover] = useState(false);
+	const [coverFile, setCoverFile] = useState<File | null>(null);
+	const [saving, setSaving] = useState(false);
 	const keys = Object.keys(draft) as FieldKey[];
 	const dirty = keys.some((key) => draft[key] !== saved[key]);
 
@@ -103,6 +109,7 @@ export default function GeneralSettings({
 		fileRequest.current += 1;
 		setReadingCover(false);
 		setFileName("");
+		setCoverFile(null);
 		if (fileInput.current) fileInput.current.value = "";
 	}
 
@@ -133,6 +140,7 @@ export default function GeneralSettings({
 			setReadingCover(false);
 			setBrokenCover("");
 			setFileName(file.name);
+			setCoverFile(file);
 			update("cover", String(reader.result));
 		};
 		reader.onerror = () => {
@@ -186,9 +194,9 @@ export default function GeneralSettings({
 		);
 	}
 
-	function save(event: FormEvent<HTMLFormElement>) {
+	async function save(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
-		if (!editable || readingCover || locating) return;
+		if (!editable || readingCover || locating || saving) return;
 
 		const next = { ...draft };
 		const nextErrors: Partial<Record<FieldKey, string>> = {};
@@ -226,9 +234,50 @@ export default function GeneralSettings({
 			return;
 		}
 
-		onSave(next);
-		setDraft(next);
-		onStatus("Changes saved in this preview.");
+		if (!buildingId) {
+			onSave(next);
+			setDraft(next);
+			resetFile();
+			onStatus("Changes saved in this preview.");
+			return;
+		}
+
+		try {
+			setSaving(true);
+			onStatus("");
+
+			let coverUrl = saved.cover;
+			if (coverFile) {
+				coverUrl = await uploadBuildingCover(coverFile);
+			} else if (!next.cover) {
+				coverUrl = "";
+			}
+
+			const payload = {
+				name: next.name,
+				description: next.description,
+				city: next.city,
+				neighborhood: next.neighborhood,
+				street: next.streetAddress,
+				building_number: next.buildingNumber,
+				postal_code: next.postalCode,
+				latitude: next.latitude === "" ? null : Number(next.latitude),
+				longitude: next.longitude === "" ? null : Number(next.longitude),
+				...(coverFile || !next.cover ? { cover_image_url: coverUrl || null } : {}),
+			};
+
+			await updateBuilding(buildingId, payload);
+
+			const updatedDetails: BuildingDetails = { ...next, cover: coverUrl };
+			setDraft(updatedDetails);
+			onSave(updatedDetails);
+			resetFile();
+			onStatus("Building settings updated successfully.");
+		} catch (error) {
+			onStatus(error instanceof Error ? error.message : "Failed to update building settings.");
+		} finally {
+			setSaving(false);
+		}
 	}
 
 	function discard() {
@@ -276,7 +325,7 @@ export default function GeneralSettings({
 					</div>
 				</div>
 
-				<fieldset disabled={!editable} className="min-w-0">
+				<fieldset disabled={!editable || saving} className="min-w-0">
 					<legend className="sr-only">{text.buildingDetails}</legend>
 					<div className="mt-6 grid items-center gap-5 border-y border-[#dce5dd] py-5 md:grid-cols-2">
 						<div className="overflow-hidden rounded-xl border border-[#dce5dd] bg-[#f7f8f4]">
@@ -380,7 +429,7 @@ export default function GeneralSettings({
 				</fieldset>
 			</section>
 
-			<fieldset disabled={!editable} className={surface}>
+			<fieldset disabled={!editable || saving} className={surface}>
 				<legend className="sr-only">{text.addressTitle}</legend>
 				<Heading
 					title={text.addressTitle}
@@ -401,7 +450,7 @@ export default function GeneralSettings({
 				</div>
 			</fieldset>
 
-			<fieldset disabled={!editable} className={surface}>
+			<fieldset disabled={!editable || saving} className={surface}>
 				<legend className="sr-only">{text.locationTitle}</legend>
 				<div className="flex items-start justify-between gap-3">
 					<Heading
@@ -464,6 +513,7 @@ export default function GeneralSettings({
 						type="button"
 						disabled={
 							!editable ||
+							saving ||
 							locating ||
 							(!dirty &&
 								!readingCover &&
@@ -480,11 +530,11 @@ export default function GeneralSettings({
 					</button>
 					<button
 						type="submit"
-						disabled={!editable || locating || readingCover}
+						disabled={!editable || locating || readingCover || saving}
 						className={primary}
 					>
 						<Check aria-hidden="true" className="size-4 shrink-0" />{" "}
-						{text.save}
+						{saving ? "Saving..." : text.save}
 					</button>
 				</div>
 			</div>

@@ -66,7 +66,7 @@ export default function CreateBuildingControls({
                 ref={dialog}
                 aria-labelledby="discard-title"
                 aria-describedby="discard-description"
-                className="m-auto w-[calc(100%_-_2rem)] max-w-md rounded-2xl border border-[#dce5dd] bg-white p-6 backdrop:bg-[#183d35]/50"
+                className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-[#dce5dd] bg-white p-6 backdrop:bg-[#183d35]/50"
             >
                 <h2
                     id="discard-title"

@@ -5,7 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExploreHeader } from "@/components/explore/explore-header";
-import { cities, mockBuildings } from "@/lib/explore/mock-buildings";
+import { connection } from "next/server";
+import { developmentUserId } from "@/lib/buildings/buildings";
+import type { ExploreBuildingDetails } from "@/lib/explore/buildings";
 import { isLang, messages } from "@/lib/langs/messages";
 import RequestJoin from "@/components/explore/request-join";
 import BuildingMap from "@/components/map/BuildingMap";
@@ -20,10 +22,18 @@ async function getBuilding(params: PageProps["params"]) {
 	if (!isLang(lang))
 		notFound();
 
-	const building = mockBuildings.find(({ id }) => id === buildingId);
+	await connection();
+	const origin = process.env.BUILDINGS_API_URL || "http://buildings:5000";
+	const response = await fetch(`${origin}/api/buildings/${encodeURIComponent(buildingId)}?scope=explore`, { headers: { "x-user-id": developmentUserId }, cache: "no-store" });
 
-	if (!building)
+	if (response.status === 404)
 		notFound();
+
+	if (!response.ok)
+		throw new Error("Building could not be loaded.");
+
+	const result: { data: ExploreBuildingDetails } = await response.json();
+	const building = result.data;
 
 	return { building, lang };
 }
@@ -31,28 +41,26 @@ async function getBuilding(params: PageProps["params"]) {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
 	const { building } = await getBuilding(params);
 
-	return { title: `${building.name} | SyndiLink`, description: building.description, robots: { index: true } };
+	return { title: `${building.name} | SyndiLink`, description: building.description ?? undefined, robots: { index: true } };
 }
 
 export default async function BuildingDetailsPage({ params }: PageProps) {
 	const { building, lang } = await getBuilding(params);
 	const { buildingDetails, explore, loading} = messages[lang];
-	const { name, district, description } = building;
-	const city = cities[building.city][lang];
-	const street = building.streetAddress;
-	const address = [building.buildingNumber, street].filter(Boolean).join(" ");
+	const { name, city, description } = building;
+	const district = building.neighborhood;
+	const street = building.street_address;
+	const address = [building.building_number, street].filter(Boolean).join(" ");
 	const separator = lang === "ar" ? "، " : ", ";
-	const apartments = building.totalApartments;
+	const apartments = building._count.apartments;
 	const fields = [
-		{ label: buildingDetails.creatorRole, value: buildingDetails[building.creatorRole] },
 		{ label: explore.city, value: city },
 		{ label: buildingDetails.district, value: district },
 		{ label: buildingDetails.streetAddress, value: street },
-		{ label: buildingDetails.buildingNumber, value: building.buildingNumber },
-		{ label: buildingDetails.postalCode, value: building.postalCode },
+		{ label: buildingDetails.buildingNumber, value: building.building_number },
+		{ label: buildingDetails.postalCode, value: building.postal_code },
 		{ label: buildingDetails.totalApartments, value: apartments === undefined ? undefined : new Intl.NumberFormat(lang).format(apartments) },
 	];
-	const management = { syndic: buildingDetails.managedBySyndic, owner: buildingDetails.ownerManaged, unassigned: buildingDetails.noSyndic };
 
 	return (
 		<>
@@ -66,8 +74,8 @@ export default async function BuildingDetailsPage({ params }: PageProps) {
 
 				<header className="overflow-hidden rounded-3xl border border-[#dce5dd] bg-white">
 					<div className="relative grid h-48 place-items-center bg-[#dce5dd] sm:h-64">
-						{building.image ? (
-							<Image src={building.image} alt={buildingDetails.coverAlt.replace("{name}", name)} fill loading="eager" sizes="(min-width: 1280px) 1216px, 100vw" className="object-cover" />
+						{building.cover_image_url ? (
+							<Image src={building.cover_image_url} alt={buildingDetails.coverAlt.replace("{name}", name)} fill unoptimized sizes="(min-width: 1280px) 1216px, 100vw" className="object-cover" />
 						) : (
 							<div aria-hidden="true" className="grid size-24 place-items-center rounded-3xl border border-white bg-white/50 text-[#245f51]">
 								<BuildingLogo className="size-14" />
@@ -76,16 +84,15 @@ export default async function BuildingDetailsPage({ params }: PageProps) {
 					</div>
 
 					<div className="flex flex-wrap items-center justify-between gap-3 px-5 py-5 sm:px-7">
-						<h1 className="min-w-0 wrap-break-word text-2xl font-extrabold text-[#183d35] sm:text-4xl"><bdi>{name}</bdi></h1>
+						<h1 id="building-title" tabIndex={-1} className="min-w-0 wrap-break-word text-2xl font-extrabold text-[#183d35] sm:text-4xl"><bdi>{name}</bdi></h1>
 						<p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-[#5b6961]">
 							{explore.buildingId}
-							<bdi dir="ltr" className="rounded-lg bg-[#dce5dd] px-2.5 py-1.5 font-mono font-bold text-[#183d35]">{building.id}</bdi>
+							<bdi dir="ltr" className="rounded-lg bg-[#dce5dd] px-2.5 py-1.5 font-mono font-bold text-[#183d35]">{building.code}</bdi>
 						</p>
 					</div>
 				</header>
 
 				<div className="mt-6 grid items-start gap-5 lg:grid-cols-3">
-					<RequestJoin join={buildingDetails.join} joinIntro={buildingDetails.joinIntro} request={explore.request} hidden={true} />
 					<div className="grid min-w-0 gap-5 lg:col-span-2">
 						<section className="rounded-2xl border border-[#dce5dd] bg-white p-5 sm:p-7">
 							<h2 className="text-xl font-extrabold text-[#183d35]">{buildingDetails.details}</h2>
@@ -112,7 +119,7 @@ export default async function BuildingDetailsPage({ params }: PageProps) {
 							</div>
 							<div>
 								<h2 className="font-extrabold text-[#183d35]">{buildingDetails.management}</h2>
-								<p className="mt-1 text-sm text-[#5b6961]">{management[building.currentManagement]}</p>
+								<p className="mt-1 text-sm text-[#5b6961]">{buildingDetails.managementHint}</p>
 							</div>
 						</section>
 
@@ -121,13 +128,13 @@ export default async function BuildingDetailsPage({ params }: PageProps) {
 							<p className="mt-2 text-sm text-[#5b6961]">
 								{address && <><bdi>{address}</bdi>{separator}</>}
 								<bdi>{district}</bdi>{separator}<bdi>{city}</bdi>
-								{building.postalCode && <>{separator}<bdi>{building.postalCode}</bdi></>}
+								{building.postal_code && <>{separator}<bdi>{building.postal_code}</bdi></>}
 							</p>
-							<BuildingMap latitude={building.latitude} longitude={building.longitude} mapUnavailable={buildingDetails.mapUnavailable} loadingMsg={loading} showMapMsg={buildingDetails.showMap} mapLocationDisclaimer={buildingDetails.mapLocationDisclaimer} />
+							<BuildingMap latitude={building.latitude === null ? undefined : Number(building.latitude)} longitude={building.longitude === null ? undefined : Number(building.longitude)} mapUnavailable={buildingDetails.mapUnavailable} loadingMsg={loading} showMapMsg={buildingDetails.showMap} mapLocationDisclaimer={buildingDetails.mapLocationDisclaimer} />
 						</section>
 					</div>
 
-					<RequestJoin join={buildingDetails.join} joinIntro={buildingDetails.joinIntro} request={explore.request} />
+					<RequestJoin key={building.id} building={building} />
 				</div>
 			</main>
 		</>

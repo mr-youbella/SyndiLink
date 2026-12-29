@@ -1,6 +1,7 @@
 import { LogOut, Trash } from "lucide-react";
-import { useId, useRef, type ReactNode } from "react";
+import { useState, useId, useRef, type ReactNode } from "react";
 import { Heading, action, danger, muted, outline, type SettingsText } from "./shared";
+import { deleteBuilding } from "@/lib/api/buildings";
 
 type ConfirmActionProps = {
 	label: string;
@@ -9,7 +10,7 @@ type ConfirmActionProps = {
 	cancel: string;
 	confirm: string;
 	icon?: ReactNode;
-	onConfirm: () => void;
+	onConfirm: () => void | Promise<void>;
 };
 
 export function ConfirmAction({
@@ -17,6 +18,7 @@ export function ConfirmAction({
 }: ConfirmActionProps) {
 	const id = useId();
 	const dialog = useRef<HTMLDialogElement>(null);
+	const [loading, setLoading] = useState(false);
 
 	return (
 		<>
@@ -39,13 +41,20 @@ export function ConfirmAction({
 					<button type="submit" autoFocus className={outline}>{cancel}</button>
 					<button
 						type="button"
-						onClick={() => {
-							dialog.current?.close();
-							onConfirm();
+						disabled={loading}
+						onClick={async () => {
+							setLoading(true);
+
+							try {
+								await onConfirm();
+								dialog.current?.close();
+							} finally {
+								setLoading(false);
+							}
 						}}
-						className={`${action} bg-[#873d2d] text-white hover:bg-[#6f3024]`}
+						className={`${action} bg-[#873d2d] text-white hover:bg-[#6f3024] disabled:opacity-50`}
 					>
-						{confirm}
+						{loading ? "Deleting..." : confirm}
 					</button>
 				</form>
 			</dialog>
@@ -54,15 +63,23 @@ export function ConfirmAction({
 }
 
 type Props = {
+	buildingId: string;
 	buildingName: string;
 	canDelete: boolean;
 	canLeave: boolean;
 	text: SettingsText;
 	onStatus: (message: string) => void;
+	onDeleted: () => void;
 };
 
 export default function BuildingActions({
-	buildingName, canDelete, canLeave, text, onStatus,
+	buildingId,
+	buildingName,
+	canDelete,
+	canLeave,
+	text,
+	onStatus,
+	onDeleted,
 }: Props) {
 	const id = useId();
 	const [before, after] = text.deleteDescription.split("{name}");
@@ -92,7 +109,22 @@ export default function BuildingActions({
 							cancel={text.cancel}
 							confirm={text.confirmDelete}
 							icon={<Trash aria-hidden="true" className="size-4 shrink-0" />}
-							onConfirm={() => onStatus(text.deleteSimulated)}
+							onConfirm={async () => {
+								try {
+									await deleteBuilding(buildingId);
+
+									onStatus("Building deleted successfully.");
+									onDeleted();
+								} catch (error) {
+									const message =
+										error instanceof Error
+											? error.message
+											: "Failed to delete building.";
+
+									onStatus(message);
+									throw error;
+								}
+							}}
 						/>
 					)}
 				</div>

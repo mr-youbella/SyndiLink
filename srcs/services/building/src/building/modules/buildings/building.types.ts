@@ -1,5 +1,6 @@
 import type { BuildingRole } from "../../../generated/prisma/client.js";
 
+
 export interface FloorInput {
     floor_number: number;
     apartments: string[];
@@ -27,11 +28,38 @@ export interface CreateBuildingBody {
     floors: FloorInput[];
 }
 
+export interface UpdateBuildingBody {
+    name?: string;
+    description?: string;
+
+    city?: string;
+    neighborhood?: string;
+    street?: string;
+
+    building_number?: string;
+    postal_code?: string;
+
+    latitude?: number | null;
+    longitude?: number | null;
+
+    cover_image_url?: string | null;
+}
+
 export interface BuildingParams {
     id: string;
 }
 
 export interface BuildingQuery {
+    scope?: "mine" | "explore";
     page?: number;
     limit?: number;
+}
+
+export interface BuildingMembersParams {
+    id: string;
+}
+
+export interface BuildingJoinRequestParams {
+    id: string;
+	apartmentIds?: string[];
 }

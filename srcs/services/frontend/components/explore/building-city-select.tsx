@@ -2,20 +2,17 @@
 
 import { MapPin } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, } from "@/components/ui/select";
-import { cities, type City } from "@/lib/explore/mock-buildings";
-import type { Lang } from "@/lib/langs/messages";
 
-const cityOptions = Object.keys(cities) as City[];
 
 type Props = {
 	city: string;
 	setCity: (city: string) => void;
-	lang: Lang;
+	cityOptions: string[];
 	label: string;
 	allCities: string;
 };
 
-export function BuildingCitySelect({ city, setCity, lang, label, allCities }: Props) {
+export function BuildingCitySelect({ city, setCity, cityOptions, label, allCities }: Props) {
 	return (
 		<div>
 			<label htmlFor="building-city" className="mb-2 block text-sm font-extrabold text-[#183d35]">
@@ -45,7 +42,7 @@ export function BuildingCitySelect({ city, setCity, lang, label, allCities }: Pr
 					<SelectItem value="all">{allCities}</SelectItem>
 					{cityOptions.map((value) => (
 						<SelectItem key={value} value={value}>
-							{cities[value][lang]}
+							{value}
 						</SelectItem>
 					))}
 				</SelectContent>
