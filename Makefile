@@ -42,47 +42,52 @@ logs:
 	@$(COMPOSE) logs -f --tail=100 $(s)
 
 ps:
-	@rows=$$($(COMPOSE) ps -a --format '{{.Name}}|{{.State}}|{{.Health}}') || exit $$?; \
+	@rows=$$($(COMPOSE) ps -a --format '{{.Name}}|{{.RunningFor}}|{{.State}}|{{.Health}}|{{.Ports}}') || exit $$?; \
 	printf '%s\n' "$$rows" | awk -F'|' \
 		-v green="$(GREEN)" \
 		-v red="$(RED)" \
 		-v accent="$(ACCENT)" \
 		-v gray="$(GRAY)" \
 		-v reset="$(RESET)" \
-		'NF == 3 { \
+		'NF == 5 { \
 			total++; \
-			if ($$2 == "running") \
+			if ($$3 == "running") \
 				running++; \
-			if ($$2 == "running" && $$3 == "healthy") { \
-				icon = green "✔"; \
-				status = green "Healthy"; \
-			} else if ($$2 == "running" && $$3 == "") { \
-				icon = green "✔"; \
-				status = green "Running"; \
-			} else if ($$2 == "running" && $$3 == "starting") { \
-				icon = accent "◌"; \
-				status = accent "Starting"; \
-			} else if ($$3 == "unhealthy") { \
-				icon = red "✘"; \
-				status = red "Unhealthy"; \
+			if ($$3 == "running" && $$4 == "healthy") { \
+				icon = "✔"; \
+				status = "Healthy"; \
+				color = green; \
+			} else if ($$3 == "running" && $$4 == "") { \
+				icon = "✔"; \
+				status = "Running"; \
+				color = green; \
+			} else if ($$3 == "running" && $$4 == "starting") { \
+				icon = "◌"; \
+				status = "Starting"; \
+				color = accent; \
+			} else if ($$4 == "unhealthy") { \
+				icon = "✘"; \
+				status = "Unhealthy"; \
+				color = red; \
 				unhealthy++; \
 			} else { \
-				icon = red "✘"; \
-				status = red $$2; \
+				icon = "✘"; \
+				status = $$3; \
+				color = red; \
 			} \
-			lines[total] = sprintf("  %s%s  %-34s %s%s", \
-				icon, reset, $$1, status, reset); \
+			ports = ($$5 == "") ? "-" : $$5; \
+			lines[total] = sprintf("  %s%s%s  %-34s %-20s %s%-12s%s %s", color, icon, reset, $$1, $$2, color, status, reset, ports); \
 		} \
 		END { \
 			color = (total > 0 && running == total && unhealthy == 0) ? green : accent; \
-			printf "\n%s[+] Running %d/%d%s\n", \
-				color, running, total, reset; \
-			printf "%s──────────────────────────────────────────────────────%s\n", gray, reset; \
-			printf "     %-34s %s\n", "CONTAINER", "STATUS"; \
-			printf "%s──────────────────────────────────────────────────────%s\n", gray, reset; \
+			line = "────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────"; \
+			printf "\n%s[+] Running %d/%d%s\n", color, running, total, reset; \
+			printf "%s%s%s\n", gray, line, reset; \
+			printf "     %-34s %-20s %-12s %s\n", "CONTAINER", "CREATED", "STATUS", "PORTS"; \
+			printf "%s%s%s\n", gray, line, reset; \
 			for (i = 1; i <= total; i++) \
 				print lines[i]; \
-			printf "%s──────────────────────────────────────────────────────%s\n\n", gray, reset; \
+			printf "%s%s%s\n\n", gray, line, reset; \
 		}'
 
 
