@@ -3,11 +3,14 @@ import type { FastifyInstance } from "fastify";
 import {
 	buildingMembersParamsSchema,
 	getBuildingMembersParamsSchema,
+	reviewBuildingJoinRequestSchema,
 } from "./building.schema.js";
+import { leaveBuilding, removeBuildingMember } from "./building.controller.js";
+import { changeBuildingMemberRole } from "./building.controller.js";
 import {
-    getBuildingJoinRequests,
-} from "./building.controller.js";
-import {
+	getBuildingJoinRequests,
+	approveBuildingJoinRequest,
+	rejectBuildingJoinRequest,
 	createBuildingJoinRequest,
 } from "./building.controller.js";
 import {
@@ -37,6 +40,9 @@ import type {
 	BuildingParams,
 	BuildingQuery,
 	BuildingMembersParams,
+	ReviewBuildingJoinRequestParams,
+	CreateBuildingRoleTransferBody,
+	BuildingRoleTransferParams,
 } from "./building.types.js";
 
 import {
@@ -51,6 +57,19 @@ import type {
 	UpdateBuildingBody,
 	BuildingJoinRequestParams
 } from "./building.types.js";
+
+import {
+	createBuildingRoleTransfer,
+	getBuildingRoleTransfers,
+	acceptBuildingRoleTransfer,
+	rejectBuildingRoleTransfer,
+} from "./building.controller.js";
+
+import {
+	buildingRoleTransferParamsSchema,
+	buildingRoleTransferRequestParamsSchema,
+	createBuildingRoleTransferBodySchema,
+} from "./building.schema.js";
 
 
 export async function buildingRoutes(
@@ -171,4 +190,130 @@ export async function buildingRoutes(
 		},
 		getBuildingJoinRequests,
 	);
+
+	app.patch<{
+		Params: ReviewBuildingJoinRequestParams;
+	}>(
+		"/:id/requests/:requestId/approve",
+		{
+			schema: reviewBuildingJoinRequestSchema,
+			preHandler: authenticateUser,
+		},
+		approveBuildingJoinRequest,
+	);
+
+	app.patch<{
+		Params: ReviewBuildingJoinRequestParams;
+	}>(
+		"/:id/requests/:requestId/reject",
+		{
+			schema: reviewBuildingJoinRequestSchema,
+			preHandler: authenticateUser,
+		},
+		rejectBuildingJoinRequest,
+	);
+
+
+	// Create a role transfer request
+	app.post<{
+		Params: { id: string };
+		Body: CreateBuildingRoleTransferBody;
+	}>(
+		"/:id/role-transfers",
+		{
+			schema: {
+				params: buildingRoleTransferParamsSchema,
+				body: createBuildingRoleTransferBodySchema,
+			},
+			preHandler: authenticateUser,
+		},
+		createBuildingRoleTransfer,
+	);
+
+	// Get building role transfer requests
+	app.get<{
+		Params: { id: string };
+	}>(
+		"/:id/role-transfers",
+		{
+			schema: {
+				params: buildingRoleTransferParamsSchema,
+			},
+			preHandler: authenticateUser,
+		},
+		getBuildingRoleTransfers,
+	);
+
+	// Accept a role transfer request
+	app.patch<{
+		Params: BuildingRoleTransferParams;
+	}>(
+		"/:id/role-transfers/:requestId/accept",
+		{
+			schema: {
+				params: buildingRoleTransferRequestParamsSchema,
+			},
+			preHandler: authenticateUser,
+		},
+		acceptBuildingRoleTransfer,
+	);
+
+	// Reject a role transfer request
+	app.patch<{
+		Params: BuildingRoleTransferParams;
+	}>(
+		"/:id/role-transfers/:requestId/reject",
+		{
+			schema: {
+				params: buildingRoleTransferRequestParamsSchema,
+			},
+			preHandler: authenticateUser,
+		},
+		rejectBuildingRoleTransfer,
+	);
+
+
+	app.patch<{
+		Params: {
+			id: string;
+			memberId: string;
+		};
+		Body: {
+			role: "syndic" | "owner";
+		};
+	}>(
+		"/:id/members/:memberId/role",
+		{
+			preHandler: authenticateUser,
+		},
+		changeBuildingMemberRole,
+	);
+
+	// Leave building
+	app.delete<{
+		Params: BuildingParams;
+	}>(
+		"/:id/leave",
+		{
+			schema: buildingParamsSchema,
+			preHandler: authenticateUser,
+		},
+		leaveBuilding,
+	);
+
+
+	// Remove resident
+	app.delete<{
+		Params: {
+			id: string;
+			userId: string;
+		};
+	}>(
+		"/:id/members/:userId",
+		{
+			preHandler: authenticateUser,
+		},
+		removeBuildingMember,
+	);
 }
+

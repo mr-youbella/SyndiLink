@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { ReactQRCode } from "@lglab/react-qr-code";
 import { messages } from "@/lib/langs/messages";
 import { useRef } from "react";
 import { developmentUserId } from "@/lib/buildings/buildings";
+import { removeBuildingMember } from "@/lib/api/buildings";
+
 
 import {
 	ArrowDown,
@@ -27,7 +29,9 @@ import {
 } from "lucide-react";
 
 type Tab = "members" | "requests" | "invitations";
+// type TransferType = "owner" | "syndic";
 type TransferType = "owner" | "syndic";
+
 
 type Role = "Owner" | "Syndic" | "Resident";
 
@@ -131,11 +135,13 @@ function Tabs({
 	onChange,
 	requestCount,
 	locale,
+	myRole
 }: {
 	active: Tab;
 	onChange: (tab: Tab) => void;
 	requestCount: number;
 	locale: "en" | "fr" | "ar";
+	myRole: Role | undefined;
 }) {
 	const tabs: Array<{ id: Tab; label: string }> = [
 		{
@@ -158,32 +164,39 @@ function Tabs({
 			role="tablist"
 			aria-label="Member views"
 		>
-			{tabs.map((tab) => (
-				<button
-					key={tab.id}
-					type="button"
-					role="tab"
-					aria-selected={active === tab.id}
-					onClick={() => onChange(tab.id)}
-					className={`flex h-11 items-center gap-3 rounded-xl border px-6 text-sm font-medium transition ${active === tab.id
-						? "border-[#286344] bg-[#286344] text-white shadow-sm"
-						: "border-[#dedfdd] bg-white text-[#484b48] hover:border-[#8eaa98]"
-						}`}
-				>
-					{tab.label}
+			{tabs
+				.filter(
+					(tab) =>
+						tab.id !== "requests" ||
+						myRole === "Owner" ||
+						myRole === "Syndic"
+				)
+				.map((tab) => (
+					<button
+						key={tab.id}
+						type="button"
+						role="tab"
+						aria-selected={active === tab.id}
+						onClick={() => onChange(tab.id)}
+						className={`flex h-11 items-center gap-3 rounded-xl border px-6 text-sm font-medium transition ${active === tab.id
+							? "border-[#286344] bg-[#286344] text-white shadow-sm"
+							: "border-[#dedfdd] bg-white text-[#484b48] hover:border-[#8eaa98]"
+							}`}
+					>
+						{tab.label}
 
-					{tab.id === "requests" && requestCount > 0 && (
-						<span
-							className={`rounded-full px-2 py-0.5 text-xs ${active === tab.id
-								? "bg-white/90 text-[#24583d]"
-								: "bg-[#deebdf] text-[#24583d]"
-								}`}
-						>
-							{requestCount}
-						</span>
-					)}
-				</button>
-			))}
+						{tab.id === "requests" && requestCount > 0 && (
+							<span
+								className={`rounded-full px-2 py-0.5 text-xs ${active === tab.id
+									? "bg-white/90 text-[#24583d]"
+									: "bg-[#deebdf] text-[#24583d]"
+									}`}
+							>
+								{requestCount}
+							</span>
+						)}
+					</button>
+				))}
 		</div>
 	);
 }
@@ -195,7 +208,7 @@ function MemberDetails({
 }: {
 	member: Member;
 	onClose: () => void;
-	onTransfer: () => void;
+	// onTransfer: () => void;
 	lang: "en" | "fr" | "ar";
 }) {
 	return (
@@ -316,14 +329,18 @@ function TransferModal({
 	member,
 	currentHolder,
 	onClose,
+	onConfirm,
 	lang,
 	type,
+	loading,
 }: {
 	member: Member;
-	currentHolder: Member;
+	currentHolder: Member | null;
 	onClose: () => void;
+	onConfirm: () => void;
 	lang: "en" | "fr" | "ar";
 	type: TransferType;
+	loading: boolean;
 }) {
 	const [leaveBuilding, setLeaveBuilding] = useState(false);
 
@@ -356,25 +373,31 @@ function TransferModal({
 				</p>
 
 				{/* Current Holder */}
+				{/* Current Holder */}
 				<p className="mt-6 text-sm font-medium">
 					{messages[lang].members.transfer.currentHolder}
 				</p>
 
-				<div className="mt-2 flex items-center gap-3 rounded-xl border border-[#dfe1df] p-3">
-					<Avatar initials={currentHolder.initials} />
+				{currentHolder ? (
+					<div className="mt-2 flex items-center gap-3 rounded-xl border border-[#dfe1df] p-3">
+						<Avatar initials={currentHolder.initials} />
 
-					<div className="min-w-0 flex-1">
-						<b>{currentHolder.name}</b>
+						<div className="min-w-0 flex-1">
+							<b>{currentHolder.name}</b>
+							<p className="text-sm text-[#626662]">
+								{currentHolder.username}
+							</p>
+						</div>
 
-						<p className="text-sm text-[#626662]">
-							{currentHolder.username}
-						</p>
+						<span className="rounded-lg bg-[#f0f0f0] px-3 py-2 text-sm">
+							{roleLabel[currentHolder.role]} → {roleLabel.Resident}
+						</span>
 					</div>
-
-					<span className="rounded-lg bg-[#f0f0f0] px-3 py-2 text-sm">
-						{roleLabel[currentHolder.role]} → {roleLabel.Resident}
-					</span>
-				</div>
+				) : (
+					<div className="mt-2 rounded-xl border border-dashed border-[#dfe1df] p-4 text-sm text-[#626662]">
+						No current role holder found.
+					</div>
+				)}
 
 				{/* Arrow */}
 				<div className="my-4 flex items-center gap-4 text-[#5f655f]">
@@ -437,6 +460,7 @@ function TransferModal({
 					<button
 						type="button"
 						onClick={onClose}
+						disabled={loading}
 						className="rounded-xl border-2 border-[#2d6949] px-7 py-3 font-semibold"
 					>
 						{messages[lang].members.transfer.cancel}
@@ -444,10 +468,11 @@ function TransferModal({
 
 					<button
 						type="button"
-						onClick={onClose}
-						className="rounded-xl bg-[#286344] px-7 py-3 font-semibold text-white hover:bg-[#1d5037]"
+						onClick={onConfirm}
+						disabled={loading}
+						className="rounded-xl bg-[#286344] px-7 py-3 font-semibold text-white hover:bg-[#1d5037] disabled:opacity-50"
 					>
-						{messages[lang].members.transfer.sendRequest}
+						{loading ? "Processing..." : "Confirm"}
 					</button>
 				</div>
 			</div>
@@ -501,19 +526,32 @@ export default function Members() {
 	];
 	const [loadingMembers, setLoadingMembers] = useState(true);
 	const [membersError, setMembersError] = useState<string | null>(null);
+	const router = useRouter();
 
 	const [tab, setTab] = useState<Tab>("members");
 	const [query, setQuery] = useState("");
 	const [role, setRole] = useState("All roles");
 	const [menuFor, setMenuFor] = useState<string | null>(null);
 	const [selected, setSelected] = useState<Member | null>(null);
-	const [transferType, setTransferType] = useState<"owner" | "syndic" | null>(
-		null,
-	);
-	const [transferTarget, setTransferTarget] = useState<Member | null>(null);
+	const [transferType, setTransferType] =
+		useState<TransferType | null>(null);
+
+	const [transferTarget, setTransferTarget] =
+		useState<Member | null>(null);
+
+	const currentHolder = transferType
+		? members.find((m) =>
+			m.role === (transferType === "syndic" ? "Syndic" : "Owner")
+		) ?? null
+		: null;
+	// const [transferType, setTransferType] = useState<"owner" | "syndic" | null>(
+	// 	null,
+	// );
+	// const [transferTarget, setTransferTarget] = useState<Member | null>(null);
 	const [pendingRequests, setPendingRequests] = useState<JoinRequest[]>([]);
 	const [loadingRequests, setLoadingRequests] = useState(true);
 	const [requestsError, setRequestsError] = useState<string | null>(null);
+	const [processingRequestId, setProcessingRequestId] = useState<string | null>(null);
 	const [copied, setCopied] = useState(false);
 
 	const filteredMembers = members.filter((member) => {
@@ -525,12 +563,6 @@ export default function Members() {
 
 		return matchesQuery && matchesRole;
 	});
-
-	const removeRequest = (username: string) => {
-		setPendingRequests((currentRequests) =>
-			currentRequests.filter((request) => request.username !== username),
-		);
-	};
 
 	const invitationLink =
 		typeof window !== "undefined"
@@ -551,12 +583,40 @@ export default function Members() {
 			console.error("Failed to copy invitation link:", error);
 		}
 	};
+	const handleConfirmTransfer = async () => {
+		if (!transferTarget || !transferType) return;
+
+		await handleChangeRole(
+			transferTarget,
+			transferType,
+		);
+
+		// Le modal sera fermé après une réussite
+	};
+	const handleOpenTransfer = (member: Member) => {
+		if (member.role !== "Resident") return;
+
+		if (myRole === "Owner") {
+			setTransferType("owner");
+		} else if (myRole === "Syndic") {
+			setTransferType("syndic");
+		} else {
+			return;
+		}
+
+		setTransferTarget(member);
+	};
 
 	// const statLabels = [t.stats.owner, t.stats.syndic, t.stats.residents];
 
 
 	const myRole = members.find((value) => value.isYou === true)?.role;
 	const isManager = myRole === "Owner" || myRole === "Syndic";
+	// const currentHolder = transferType
+	// 	? members.find((m) =>
+	// 		m.role === (transferType === "syndic" ? "Syndic" : "Owner")
+	// 	) ?? null
+	// 	: null;
 	const qrRef = useRef<HTMLDivElement>(null);
 
 	const downloadQr = () => {
@@ -601,6 +661,220 @@ export default function Members() {
 	};
 
 	const API_URL = process.env.NEXT_PUBLIC_BUILDINGS_WS_ORIGIN;
+
+	//ajouuuuuuuuuuuuuuuuuuuuuuuuut
+	const [changingRole, setChangingRole] = useState(false);
+
+	const handleChangeRole = async (
+		member: Member,
+		newRole: "owner" | "syndic",
+	) => {
+		if (changingRole) return;
+
+		// const roleLabel =
+		// 	newRole === "syndic"
+		// 		? t.filters.syndic
+		// 		: t.filters.owner;
+
+		try {
+			setChangingRole(true);
+			setMembersError(null);
+
+			const response = await fetch(
+				`${API_URL}/api/buildings/${encodeURIComponent(buildingId)}/members/${encodeURIComponent(member.id)}/role`,
+				{
+					method: "PATCH",
+					headers: {
+						"Content-Type": "application/json",
+						"x-user-id": developmentUserId,
+					},
+					credentials: "include",
+					body: JSON.stringify({
+						role: newRole,
+					}),
+				},
+			);
+
+			const result = await response.json();
+
+			if (!response.ok || !result.success) {
+				throw new Error(
+					result.message || "Failed to change member role.",
+				);
+			}
+
+			// Récupérer la liste actualisée depuis le backend.
+			const refreshResponse = await fetch(
+				`${API_URL}/api/buildings/${encodeURIComponent(buildingId)}/members`,
+				{
+					headers: {
+						"x-user-id": developmentUserId,
+					},
+					credentials: "include",
+				},
+			);
+			// setTransferTarget(null);
+			// setTransferType(null);
+
+			const refreshResult = await refreshResponse.json();
+
+			if (!refreshResponse.ok || !refreshResult.success) {
+				throw new Error(
+					refreshResult.message || "Failed to refresh members.",
+				);
+			}
+
+			const updatedMembers: ApiMember[] = refreshResult.data;
+
+			setMembers(
+				updatedMembers.map((item) =>
+					mapMember(item, developmentUserId, locale),
+				),
+			);
+
+			setTransferTarget(null);
+			setTransferType(null);
+
+			setMenuFor(null);
+			setSelected(null);
+
+		} catch (error) {
+			console.error("Failed to change member role:", error);
+
+			setMembersError(
+				error instanceof Error
+					? error.message
+					: "Something went wrong.",
+			);
+		} finally {
+			setChangingRole(false);
+		}
+	};
+
+	const [removingMemberId, setRemovingMemberId] = useState<string | null>(null);
+
+	const handleRemoveResident = async (member: Member) => {
+		if (member.role !== "Resident" || !isManager) return;
+
+		const confirmed = window.confirm(
+			`Are you sure you want to remove ${member.name} from this building?`
+		);
+
+		if (!confirmed) return;
+
+		try {
+			setRemovingMemberId(member.id);
+			setMembersError(null);
+
+			await removeBuildingMember(buildingId, member.user_id);
+
+			setMembers((previous) =>
+				previous.filter((item) => item.id !== member.id)
+			);
+
+			setMenuFor(null);
+			setSelected(null);
+		} catch (error) {
+			setMembersError(
+				error instanceof Error
+					? error.message
+					: "Failed to remove resident."
+			);
+		} finally {
+			setRemovingMemberId(null);
+		}
+	};
+
+
+	const handleReviewRequest = async (
+		requestId: string,
+		action: "approve" | "reject",
+	) => {
+		try {
+			setProcessingRequestId(requestId);
+			setRequestsError(null);
+
+			const response = await fetch(
+				`${API_URL}/api/buildings/${encodeURIComponent(buildingId)}/requests/${requestId}/${action}`,
+				{
+					method: "PATCH",
+					headers: {
+						"x-user-id": developmentUserId,
+					},
+					credentials: "include",
+				},
+			);
+
+			const result = await response.json();
+
+			if (!response.ok || !result.success) {
+				throw new Error(
+					result.message || `Failed to ${action} request`,
+				);
+			}
+
+			// Actualiser les demandes depuis le backend
+			const refreshResponse = await fetch(
+				`${API_URL}/api/buildings/${encodeURIComponent(buildingId)}/requests`,
+				{
+					headers: {
+						"x-user-id": developmentUserId,
+					},
+					credentials: "include",
+				},
+			);
+
+			const refreshResult = await refreshResponse.json();
+
+			if (!refreshResponse.ok || !refreshResult.success) {
+				throw new Error(
+					refreshResult.message || "Failed to refresh requests",
+				);
+			}
+
+			const data: ApiJoinRequest[] = refreshResult.data;
+
+			const mappedRequests: JoinRequest[] = data.map((request) => {
+				const name = request.name || "Unknown applicant";
+
+				return {
+					id: request.id,
+					user_id: request.user_id,
+					name,
+					username: request.username
+						? `@${request.username.replace(/^@/, "")}`
+						: "",
+					initials: name
+						.split(" ")
+						.filter(Boolean)
+						.map((part) => part[0])
+						.join("")
+						.slice(0, 2)
+						.toUpperCase(),
+					avatar_url: request.avatar_url,
+					apartments: request.apartments,
+					requested: new Date(request.created_at).toLocaleString(locale),
+				};
+			});
+
+			setPendingRequests(mappedRequests);
+
+			// Après approbation, actualiser également les membres
+			if (action === "approve") {
+				window.location.reload();
+			}
+		} catch (error) {
+			console.error(`Failed to ${action} request:`, error);
+
+			setRequestsError(
+				error instanceof Error
+					? error.message
+					: "Something went wrong",
+			);
+		} finally {
+			setProcessingRequestId(null);
+		}
+	};
 
 	function mapMember(
 		member: ApiMember, currentUserId: string, locale: string,
@@ -779,6 +1053,7 @@ export default function Members() {
 						onChange={setTab}
 						requestCount={pendingRequests.length}
 						locale={locale}
+						myRole={myRole}
 					/>
 				</div>
 
@@ -868,7 +1143,7 @@ export default function Members() {
 									<tbody>
 										{filteredMembers.map((member) => (
 											<tr
-												key={member.username}
+												key={member.id}
 												className="border-b border-[#e7e8e7] last:border-0 hover:bg-[#fafcfa]"
 											>
 												<td className="px-6 py-3">
@@ -931,9 +1206,9 @@ export default function Members() {
 														onClick={() =>
 															setMenuFor(
 																menuFor ===
-																	member.username
+																	member.user_id
 																	? null
-																	: member.username,
+																	: member.user_id,
 															)
 														}
 														className="grid h-10 w-12 place-items-center rounded-xl border border-[#dce0dc] hover:border-[#80a08c]"
@@ -943,7 +1218,7 @@ export default function Members() {
 													</button>
 
 													{menuFor ===
-														member.username && (
+														member.user_id && (
 															<div className="absolute inset-e-4 top-12 z-20 w-56 rounded-xl border border-[#e0e2e0] bg-white p-2 shadow-xl">
 																{/* Visible pour tous les rôles */}
 																<button
@@ -968,7 +1243,10 @@ export default function Members() {
 																		<button
 																			type="button"
 																			className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-[#f1f5f2]"
+																			onClick={() => router.push(`/${lang}/${buildingId}/apartments`)}
+
 																		>
+
 																			<Building2 className="h-5 w-5" />
 																			{
 																				t.menu
@@ -977,78 +1255,107 @@ export default function Members() {
 																		</button>
 
 																		{/* Visible uniquement pour Owner */}
-																		{isManager &&
-																			myRole ===
-																			"Owner" &&
-																			member.role ===
-																			"Resident" && (
-																				<button
-																					type="button"
-																					className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-[#f1f5f2]"
-																					onClick={() => {
-																						setTransferTarget(
-																							member,
-																						);
-																						setTransferType(
-																							"syndic",
-																						);
-																						setMenuFor(
-																							null,
-																						);
-																					}}
-																				>
-																					<ArrowRightLeft className="h-5 w-5" />
-																					{
-																						t
-																							.menu
-																							.replaceSyndic
-																					}
-																				</button>
-																			)}
+																		{/* {myRole === "Owner" && member.role === "Resident" && ( */}
+																		{/* {myRole === "Owner" && member.role === "Resident" && (
+																			<button
+																				type="button"
+																				disabled={changingRole}
+																				className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-[#f1f5f2] disabled:opacity-50"
+																				onClick={() => handleChangeRole(member, "syndic")}
+																			>
+																				<ArrowRightLeft className="h-5 w-5" />
+																				{t.menu.replaceSyndic}
+																			</button>
+																		)} */}
+																		{myRole === "Owner" && member.role === "Resident" && (
+																			<button
+																				type="button"
+																				disabled={changingRole}
+																				className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-[#f1f5f2] disabled:opacity-50"
+																				onClick={() => {
+																					handleOpenTransfer(member);
+																					setMenuFor(null);
+																				}}
+																			>
+																				<ArrowRightLeft className="h-5 w-5" />
+																				{t.menu.replaceSyndic}
+																			</button>
+																		)}
 
-																		{isManager &&
-																			(member.role ===
-																				"Resident" ||
-																				(myRole ===
-																					"Owner" &&
-																					member.role ===
-																					"Syndic")) && (
+																		{/* {isManager &&
+																	(member.role ===
+																		"Resident" ||
+																		(myRole === "Owner" &&
+																			member.role ===
+																			"Syndic")) && (
+																		<button
+																			type="button"
+																			onClick={() => {
+																				setTransferTarget(
+																					member,
+																				);
+																				setTransferType(
+																					"owner",
+																				);
+																				setMenuFor(
+																					null,
+																				);
+																			}}
+																			className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-[#f1f5f2]"
+																		>
+																			<UserRoundCog className="h-5 w-5" />
+																			{
+																				t
+																					.menu
+																					.transferOwner
+																			}
+																		</button>
+																	)} */}
+																		{/* {isManager && (member.role ===
+																			"Resident" ||
+																			(myRole === "Owner" &&
+																				member.role ===
+																				"Syndic")) && (
 																				<button
 																					type="button"
-																					onClick={() => {
-																						setTransferTarget(
-																							member,
-																						);
-																						setTransferType(
-																							"owner",
-																						);
-																						setMenuFor(
-																							null,
-																						);
-																					}}
-																					className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-[#f1f5f2]"
+																					disabled={changingRole}
+																					onClick={() => handleChangeRole(member, "owner")}
+																					className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-[#f1f5f2] disabled:cursor-not-allowed disabled:opacity-50"
 																				>
 																					<UserRoundCog className="h-5 w-5" />
-																					{
-																						t
-																							.menu
-																							.transferOwner
-																					}
+																					{t.menu.transferOwner}
 																				</button>
-																			)}
+																			)} */}
+																		{isManager && member.role === "Resident" && (
+																			<button
+																				type="button"
+																				disabled={changingRole}
+																				onClick={() => {
+																					handleOpenTransfer(member);
+																					setMenuFor(null);
+																				}}
+																				className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-[#f1f5f2] disabled:cursor-not-allowed disabled:opacity-50"
+																			>
+																				<UserRoundCog className="h-5 w-5" />
+																				{t.menu.transferOwner}
+																			</button>
+																		)}
 
 																		<div className="my-1 border-t border-[#e4e5e4]" />
 
-																		<button
-																			type="button"
-																			className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[#a8322d] hover:bg-red-50"
-																		>
-																			<Trash2 className="h-5 w-5" />
-																			{
-																				t.menu
-																					.removeResident
-																			}
-																		</button>
+																		{member.role === "Resident" && !member.isYou && (
+																			<button
+																				type="button"
+																				disabled={removingMemberId === member.id}
+																				onClick={() => handleRemoveResident(member)}
+																				className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[#a8322d] hover:bg-red-50 disabled:opacity-50"
+																			>
+																				<Trash2 className="h-5 w-5" />
+																				{removingMemberId === member.id
+																					? "Removing..."
+																					: t.menu.removeResident}
+																			</button>
+																		)}
 																	</>
 																)}
 															</div>
@@ -1090,114 +1397,112 @@ export default function Members() {
 							</p>
 						)}
 						{!loadingRequests && !requestsError && (
-						<div className="mt-5 w-full overflow-x-auto">
-							<table
-								className={`w-full min-w-200 table-fixed ${lang === "ar" ? "text-right" : "text-left"} text-sm`}
-							>
-								<thead className="border-b border-[#dfe2df] text-[#4c514d]">
-									<tr>
-										<th className="py-3 font-semibold">
-											{t.requests.applicant}
-										</th>
+							<div className="mt-5 w-full overflow-x-auto">
+								<table
+									className={`w-full min-w-200 table-fixed ${lang === "ar" ? "text-right" : "text-left"} text-sm`}
+								>
+									<thead className="border-b border-[#dfe2df] text-[#4c514d]">
+										<tr>
+											<th className="py-3 font-semibold">
+												{t.requests.applicant}
+											</th>
 
-										<th className="py-3 font-semibold">
-											{t.requests.requestedApartments}
-										</th>
+											<th className="py-3 font-semibold">
+												{t.requests.requestedApartments}
+											</th>
 
-										<th className="py-3 font-semibold">
-											{t.requests.requested}
-										</th>
+											<th className="py-3 font-semibold">
+												{t.requests.requested}
+											</th>
 
-										<th className="py-3 font-semibold">
-											{t.requests.actions}
-										</th>
-									</tr>
-								</thead>
-
-								<tbody>
-									{!loadingRequests && !requestsError && pendingRequests.map((request) => (
-										<tr
-											key={request.id}
-											className="border-b border-[#e5e7e5] last:border-0"
-										>
-											<td className="py-3">
-												<div className="flex items-center gap-2">
-													<Avatar
-														initials={
-															request.initials
-														}
-													/>
-
-													<div>
-														<b>{request.name}</b>
-
-														<p className="text-[#687069]">
-															{request.username}
-														</p>
-													</div>
-												</div>
-											</td>
-
-											<td className="py-3">
-												<div className="flex gap-1">
-													{request.apartments.length > 0
-														? request.apartments.map((apartment) => (
-															<span
-																key={apartment.id}
-																className="rounded-lg bg-[#efefef] px-3 py-1.5"
-															>
-																{apartment.number}
-															</span>
-														))
-														: "—"}
-												</div>
-											</td>
-
-											<td className="py-3">
-												{request.requested}
-											</td>
-
-											<td className="py-2">
-												<div className="flex gap-2">
-													<button
-														type="button"
-														onClick={() =>
-															removeRequest(
-																request.username,
-															)
-														}
-														className="flex items-center gap-2 rounded-xl bg-[#286344] px-5 py-2 font-semibold text-white"
-													>
-														<Check className="h-5 w-5" />
-														{t.requests.approve}
-													</button>
-
-													<button
-														type="button"
-														onClick={() =>
-															removeRequest(
-																request.username,
-															)
-														}
-														className="flex items-center gap-2 rounded-xl border border-[#ad3934] px-5 py-2 font-semibold text-[#a8322d]"
-													>
-														<X className="h-5 w-5" />
-														{t.requests.reject}
-													</button>
-												</div>
-											</td>
+											<th className="py-3 font-semibold">
+												{t.requests.actions}
+											</th>
 										</tr>
-									))}
-								</tbody>
-							</table>
+									</thead>
 
-							{pendingRequests.length === 0 && (
-								<p className="py-12 text-center text-[#687069]">
-									{t.requests.empty}
-								</p>
-							)}
-						</div>
-					)}
+									<tbody>
+										{!loadingRequests && !requestsError && pendingRequests.map((request) => (
+											<tr
+												key={request.id}
+												className="border-b border-[#e5e7e5] last:border-0"
+											>
+												<td className="py-3">
+													<div className="flex items-center gap-2">
+														<Avatar
+															initials={
+																request.initials
+															}
+														/>
+
+														<div>
+															<b>{request.name}</b>
+
+															<p className="text-[#687069]">
+																{request.username}
+															</p>
+														</div>
+													</div>
+												</td>
+
+												<td className="py-3">
+													<div className="flex gap-1">
+														{request.apartments.length > 0
+															? request.apartments.map((apartment) => (
+																<span
+																	key={apartment.id}
+																	className="rounded-lg bg-[#efefef] px-3 py-1.5"
+																>
+																	{apartment.number}
+																</span>
+															))
+															: "—"}
+													</div>
+												</td>
+
+												<td className="py-3">
+													{request.requested}
+												</td>
+
+												<td className="py-2">
+													<div className="flex gap-2">
+														<button
+															type="button"
+															onClick={() => handleReviewRequest(request.id, "approve")}
+															disabled={processingRequestId === request.id}
+															className="flex items-center gap-2 rounded-xl bg-[#286344] px-5 py-2 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+														>
+															<Check className="h-5 w-5" />
+															{processingRequestId === request.id
+																? "Processing..."
+																: t.requests.approve}
+														</button>
+
+														<button
+															type="button"
+															onClick={() => handleReviewRequest(request.id, "reject")}
+															disabled={processingRequestId === request.id}
+															className="flex items-center gap-2 rounded-xl border border-[#ad3934] px-5 py-2 font-semibold text-[#a8322d] disabled:cursor-not-allowed disabled:opacity-50"
+														>
+															<X className="h-5 w-5" />
+															{processingRequestId === request.id
+																? "Processing..."
+																: t.requests.reject}
+														</button>
+													</div>
+												</td>
+											</tr>
+										))}
+									</tbody>
+								</table>
+
+								{pendingRequests.length === 0 && (
+									<p className="py-12 text-center text-[#687069]">
+										{t.requests.empty}
+									</p>
+								)}
+							</div>
+						)}
 					</section>
 				)}
 
@@ -1271,34 +1576,41 @@ export default function Members() {
 				)}
 			</div>
 
+			{/* {
+				selected && (
+					<MemberDetails
+						member={selected}
+						lang={locale}
+						onClose={() => setSelected(null)}
+						onTransfer={() => {
+							setTransferTarget(selected);
+							setSelected(null);
+						}}
+					/>
+				)
+			} */}
 			{selected && (
 				<MemberDetails
 					member={selected}
 					lang={locale}
 					onClose={() => setSelected(null)}
-					onTransfer={() => {
-						setTransferTarget(selected);
-						setSelected(null);
-					}}
 				/>
 			)}
 
 			{transferTarget && transferType && (
 				<TransferModal
 					member={transferTarget}
-					currentHolder={members.find(
-						(m) =>
-							m.role ===
-							(transferType === "syndic" ? "Syndic" : "Owner"),
-					)!}
+					currentHolder={currentHolder}
 					type={transferType}
+					lang={locale}
+					loading={changingRole}
 					onClose={() => {
 						setTransferTarget(null);
 						setTransferType(null);
 					}}
-					lang={locale}
+					onConfirm={handleConfirmTransfer}
 				/>
 			)}
-		</main>
+		</main >
 	);
 }

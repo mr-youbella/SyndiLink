@@ -40,7 +40,7 @@ export default function BuildingSettings({ initialDetails, buildingCode, buildin
 	const found = membership ?? mockMemberships.find((item) => item.building.id === buildingCode);
 	const role = found?.role;
 	const editable = role === "owner" || role === "syndic";
-	const canDelete = found?.building.createdByUserId ? viewer.id === found.building.createdByUserId : viewer.creatorBuilding === "syndic" || role === "owner";
+	const canDelete = role === "owner" || (found?.building.createdByUserId ? viewer.id === found.building.createdByUserId : viewer.creatorBuilding === "syndic");
 	const canLeave = Boolean(found) && role !== "resident";
 
 	const id = useId();
@@ -54,7 +54,10 @@ export default function BuildingSettings({ initialDetails, buildingCode, buildin
 				details={initialDetails}
 				locale={locale}
 				buildingCode={buildingCode}
+				buildingId={buildingId ?? found?.building.uuid ?? ""}
 				membership={found?.membership}
+				onStatus={setStatus}
+				onDeleted={() => router.push(`/${locale}/my-workspace`)}
 			/>
 		);
 	}

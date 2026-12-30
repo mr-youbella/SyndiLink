@@ -6,6 +6,7 @@ import {
 	Heading, formatMemberSince, muted, page, surface, type BuildingDetails, type Locale,
 } from "./shared";
 import Image from "next/image";
+import { leaveBuilding } from "@/lib/api/buildings";
 
 type Props = {
 	details: BuildingDetails;
@@ -16,6 +17,9 @@ type Props = {
 		apartments?: readonly string[];
 		memberSince?: string;
 	};
+	buildingId: string;
+	onStatus: (message: string) => void;
+	onDeleted: () => void;
 };
 
 function Detail({ label, children, wide }: { label: string; children: ReactNode; wide?: boolean }) {
@@ -27,10 +31,10 @@ function Detail({ label, children, wide }: { label: string; children: ReactNode;
 	);
 }
 
-export default function ResidentSettings({ details, locale, buildingCode, membership }: Props) {
+export default function ResidentSettings({ details, locale, buildingCode, membership, buildingId, onStatus,
+	onDeleted, }: Props) {
 	const id = useId();
 	const [failedCover, setFailedCover] = useState("");
-	const [leaveSimulated, setLeaveSimulated] = useState(false);
 	const text = messages[locale].resident_settings;
 	const address = [
 		[details.buildingNumber, details.streetAddress].filter(Boolean).join(" "),
@@ -131,12 +135,24 @@ export default function ResidentSettings({ details, locale, buildingCode, member
 							description={text.leaveDescription}
 							cancel={text.cancel}
 							confirm={text.confirmDeparture}
-							onConfirm={() => setLeaveSimulated(true)}
+							onConfirm={async () => {
+								try {
+									await leaveBuilding(buildingId);
+
+									onStatus("You have left the building successfully.");
+									onDeleted();
+								} catch (error) {
+									const message =
+										error instanceof Error
+											? error.message
+											: "Failed to leave building.";
+
+									onStatus(message);
+									throw error;
+								}
+							}}
 						/>
 					</div>
-					<p role="status" className={`mt-2 ${muted}`}>
-						{leaveSimulated && text.departureSimulated}
-					</p>
 				</section>
 			</div>
 		</section>

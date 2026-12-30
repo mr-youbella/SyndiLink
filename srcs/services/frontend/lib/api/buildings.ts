@@ -110,3 +110,50 @@ export async function createBuildingJoinRequest(buildingId: string) {
         data: result?.data,
     };
 }
+
+export async function leaveBuilding(buildingCode: string) {
+    const response = await fetch(
+        `${API_URL}/api/buildings/${encodeURIComponent(buildingCode)}/leave`,
+        {
+            method: "DELETE",
+            headers: {
+                "x-user-id": developmentUserId,
+            },
+            credentials: "include",
+        },
+    );
+
+    const result = await response.json().catch(() => null);
+
+    if (!response.ok || !result?.success) {
+        throw new Error(
+            result?.message || "Failed to leave building.",
+        );
+    }
+
+    return result.data;
+}
+
+export async function removeBuildingMember(
+    buildingId: string,
+    userId: string,
+) {
+    const response = await fetch(
+        `${API_URL}/api/buildings/${encodeURIComponent(buildingId)}/members/${encodeURIComponent(userId)}`,
+        {
+            method: "DELETE",
+            headers: {
+                "x-user-id": developmentUserId,
+            },
+            credentials: "include",
+        },
+    );
+
+    const result = await response.json().catch(() => null);
+
+    if (!response.ok || !result?.success) {
+        throw new Error(result?.message || "Failed to remove resident");
+    }
+
+    return result.data;
+}

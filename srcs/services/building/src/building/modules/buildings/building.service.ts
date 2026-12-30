@@ -5,7 +5,10 @@ import type {
 	CreateBuildingBody,
 	UpdateBuildingBody,
 	BuildingQuery,
+	CreateBuildingRoleTransferBody,
 } from "./building.types.js";
+
+
 
 import {
 	generateBuildingCode,
@@ -769,4 +772,833 @@ export async function getBuildingJoinRequestsService(
 			})),
 		};
 	});
+}
+
+// ===================================
+// APPROVE BUILDING JOIN REQUEST
+// ===================================
+
+export async function approveBuildingJoinRequestService(
+	buildingIdentifier: string,
+	requestId: string,
+	userId: string,
+) {
+	const UUID_REGEX =
+		/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+	const building = UUID_REGEX.test(buildingIdentifier)
+		? await prisma.building.findUnique({
+			where: { id: buildingIdentifier },
+			select: { id: true },
+		})
+		: await prisma.building.findUnique({
+			where: { code: buildingIdentifier },
+			select: { id: true },
+		});
+
+	if (!building) return null;
+
+	return prisma.$transaction(async (tx) => {
+		// Vérifier que l'utilisateur est owner ou syndic actif.
+		const requester = await tx.buildingMember.findFirst({
+			where: {
+				building_id: building.id,
+				user_id: userId,
+				status: "active",
+				role: { in: ["owner", "syndic"] },
+			},
+		});
+
+		if (!requester) {
+			return { error: "PERMISSION_DENIED" as const };
+		}
+
+		// Verrouiller la demande pour éviter deux validations simultanées.
+		const lockedRequest = await tx.$queryRaw<{ id: string }[]>`
+            SELECT "id"
+            FROM "building_join_requests"
+            WHERE "id" = ${requestId}::uuid
+              AND "building_id" = ${building.id}::uuid
+            FOR UPDATE
+        `;
+
+		if (lockedRequest.length === 0) {
+			return { error: "REQUEST_NOT_FOUND" as const };
+		}
+
+		const joinRequest = await tx.buildingJoinRequest.findUnique({
+			where: { id: requestId },
+			include: {
+				apartments: {
+					include: {
+						apartment: {
+							select: {
+								id: true,
+								building_id: true,
+							},
+						},
+					},
+				},
+			},
+		});
+
+		if (!joinRequest || joinRequest.status !== "pending") {
+			return { error: "REQUEST_NOT_PENDING" as const };
+		}
+
+		// Vérifier que les appartements appartiennent toujours à l'immeuble.
+		if (
+			joinRequest.apartments.some(
+				(item) => item.apartment.building_id !== building.id,
+			)
+		) {
+			return { error: "INVALID_APARTMENTS" as const };
+		}
+
+		// Chercher une ancienne adhésion éventuelle.
+		let member = await tx.buildingMember.findUnique({
+			where: {
+				building_id_user_id: {
+					building_id: building.id,
+					user_id: joinRequest.user_id,
+				},
+			},
+		});
+
+		if (member && member.status === "active" && member.role !== "resident") {
+			return { error: "ALREADY_MEMBER" as const };
+		}
+
+		if (member && member.status === "inactive") {
+			member = await tx.buildingMember.update({
+				where: { id: member.id },
+				data: {
+					role: "resident",
+					status: "active",
+					joined_at: new Date(),
+				},
+			});
+		}
+
+		if (!member) {
+			member = await tx.buildingMember.create({
+				data: {
+					building_id: building.id,
+					user_id: joinRequest.user_id,
+					role: "resident",
+					status: "active",
+				},
+			});
+		}
+
+		// Attribuer les appartements demandés.
+		if (joinRequest.apartments.length > 0) {
+			await tx.apartmentMember.createMany({
+				data: joinRequest.apartments.map((item) => ({
+					apartment_id: item.apartment_id,
+					building_member_id: member.id,
+				})),
+				skipDuplicates: true,
+			});
+		}
+
+		// Marquer la demande comme acceptée.
+		const updatedRequest = await tx.buildingJoinRequest.update({
+			where: { id: requestId },
+			data: {
+				status: "accepted",
+				reviewed_by: userId,
+				reviewed_at: new Date(),
+			},
+		});
+
+		return {
+			request: updatedRequest,
+			member,
+		};
+	});
+}
+
+
+// ===================================
+// REJECT BUILDING JOIN REQUEST
+// ===================================
+
+export async function rejectBuildingJoinRequestService(
+	buildingIdentifier: string,
+	requestId: string,
+	userId: string,
+) {
+	const UUID_REGEX =
+		/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+	const building = UUID_REGEX.test(buildingIdentifier)
+		? await prisma.building.findUnique({
+			where: { id: buildingIdentifier },
+			select: { id: true },
+		})
+		: await prisma.building.findUnique({
+			where: { code: buildingIdentifier },
+			select: { id: true },
+		});
+
+	if (!building) return null;
+
+	return prisma.$transaction(async (tx) => {
+		const requester = await tx.buildingMember.findFirst({
+			where: {
+				building_id: building.id,
+				user_id: userId,
+				status: "active",
+				role: { in: ["owner", "syndic"] },
+			},
+		});
+
+		if (!requester) {
+			return { error: "PERMISSION_DENIED" as const };
+		}
+
+		const lockedRequest = await tx.$queryRaw<{ id: string }[]>`
+            SELECT "id"
+            FROM "building_join_requests"
+            WHERE "id" = ${requestId}::uuid
+              AND "building_id" = ${building.id}::uuid
+            FOR UPDATE
+        `;
+
+		if (lockedRequest.length === 0) {
+			return { error: "REQUEST_NOT_FOUND" as const };
+		}
+
+		const joinRequest = await tx.buildingJoinRequest.findUnique({
+			where: { id: requestId },
+		});
+
+		if (!joinRequest || joinRequest.status !== "pending") {
+			return { error: "REQUEST_NOT_PENDING" as const };
+		}
+
+		const updatedRequest = await tx.buildingJoinRequest.update({
+			where: { id: requestId },
+			data: {
+				status: "rejected",
+				reviewed_by: userId,
+				reviewed_at: new Date(),
+			},
+		});
+
+		return { request: updatedRequest };
+	});
+}
+
+// ===================================
+// CREATE BUILDING ROLE TRANSFER
+// ===================================
+
+export async function createBuildingRoleTransferService(
+	buildingIdentifier: string,
+	userId: string,
+	data: CreateBuildingRoleTransferBody,
+) {
+	const UUID_REGEX =
+		/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+	const building = UUID_REGEX.test(buildingIdentifier)
+		? await prisma.building.findUnique({
+			where: { id: buildingIdentifier },
+			select: { id: true },
+		})
+		: await prisma.building.findUnique({
+			where: { code: buildingIdentifier },
+			select: { id: true },
+		});
+
+	if (!building) return null;
+
+	return prisma.$transaction(async (tx) => {
+		// Éviter les transferts concurrents sur le même immeuble.
+		await tx.$queryRaw`
+            SELECT "id"
+            FROM "buildings"
+            WHERE "id" = ${building.id}::uuid
+            FOR UPDATE
+        `;
+
+		// Seul le propriétaire peut lancer un transfert.
+		const requester = await tx.buildingMember.findFirst({
+			where: {
+				building_id: building.id,
+				user_id: userId,
+				status: "active",
+				role: "owner",
+			},
+		});
+
+		if (!requester) {
+			return { error: "PERMISSION_DENIED" as const };
+		}
+
+		// Vérifier le membre ciblé.
+		const newHolder = await tx.buildingMember.findFirst({
+			where: {
+				id: data.new_holder_id,
+				building_id: building.id,
+				status: "active",
+			},
+		});
+
+		if (!newHolder) {
+			return { error: "TARGET_NOT_FOUND" as const };
+		}
+
+		if (newHolder.id === requester.id) {
+			return { error: "INVALID_TARGET" as const };
+		}
+
+		// Le remplacement du syndic cible un résident.
+		if (
+			data.role === "syndic" &&
+			newHolder.role !== "resident"
+		) {
+			return { error: "INVALID_TARGET_ROLE" as const };
+		}
+
+		// Le nouveau propriétaire doit être résident ou syndic.
+		if (
+			data.role === "owner" &&
+			!["resident", "syndic"].includes(newHolder.role)
+		) {
+			return { error: "INVALID_TARGET_ROLE" as const };
+		}
+
+		// Vérifier qu'aucune demande du même rôle n'est déjà en attente.
+		const existingRequest = await tx.buildingRoleTransfer.findFirst({
+			where: {
+				building_id: building.id,
+				role: data.role,
+				status: "pending",
+			},
+		});
+
+		if (existingRequest) {
+			return { error: "TRANSFER_ALREADY_PENDING" as const };
+		}
+
+		// Récupérer le titulaire actuel du rôle.
+		const currentHolder = await tx.buildingMember.findFirst({
+			where: {
+				building_id: building.id,
+				role: data.role,
+				status: "active",
+			},
+		});
+
+		if (data.role === "owner" && !currentHolder) {
+			return { error: "CURRENT_HOLDER_NOT_FOUND" as const };
+		}
+
+		return {
+			transfer: await tx.buildingRoleTransfer.create({
+				data: {
+					building_id: building.id,
+					requested_by_id: userId,
+					current_holder_id: currentHolder?.id ?? null,
+					new_holder_id: newHolder.id,
+					role: data.role,
+					leave_building: data.leave_building ?? false,
+				},
+			}),
+		};
+	});
+}
+
+// ===================================
+// GET BUILDING ROLE TRANSFERS
+// ===================================
+
+export async function getBuildingRoleTransfersService(
+	buildingIdentifier: string,
+	userId: string,
+) {
+	const UUID_REGEX =
+		/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+	const building = UUID_REGEX.test(buildingIdentifier)
+		? await prisma.building.findUnique({
+			where: { id: buildingIdentifier },
+			select: { id: true },
+		})
+		: await prisma.building.findUnique({
+			where: { code: buildingIdentifier },
+			select: { id: true },
+		});
+
+	if (!building) return null;
+
+	const member = await prisma.buildingMember.findFirst({
+		where: {
+			building_id: building.id,
+			user_id: userId,
+			status: "active",
+		},
+		select: { id: true },
+	});
+
+	if (!member) {
+		return { error: "PERMISSION_DENIED" as const };
+	}
+
+	return prisma.buildingRoleTransfer.findMany({
+		where: {
+			building_id: building.id,
+			OR: [
+				{ requested_by_id: userId },
+				{ new_holder_id: member.id },
+			],
+		},
+		orderBy: { created_at: "desc" },
+	});
+}
+
+// ===================================
+// ACCEPT BUILDING ROLE TRANSFER
+// ===================================
+
+export async function acceptBuildingRoleTransferService(
+	buildingIdentifier: string,
+	requestId: string,
+	userId: string,
+) {
+	const UUID_REGEX =
+		/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+	const building = UUID_REGEX.test(buildingIdentifier)
+		? await prisma.building.findUnique({
+			where: { id: buildingIdentifier },
+			select: { id: true },
+		})
+		: await prisma.building.findUnique({
+			where: { code: buildingIdentifier },
+			select: { id: true },
+		});
+
+	if (!building) return null;
+
+	return prisma.$transaction(async (tx) => {
+		await tx.$queryRaw`
+            SELECT "id"
+            FROM "buildings"
+            WHERE "id" = ${building.id}::uuid
+            FOR UPDATE
+        `;
+
+		const transfer = await tx.buildingRoleTransfer.findFirst({
+			where: {
+				id: requestId,
+				building_id: building.id,
+			},
+		});
+
+		if (!transfer) {
+			return { error: "TRANSFER_NOT_FOUND" as const };
+		}
+
+		if (transfer.status !== "pending") {
+			return { error: "TRANSFER_NOT_PENDING" as const };
+		}
+
+		// Seul le destinataire peut accepter.
+		const newHolder = await tx.buildingMember.findFirst({
+			where: {
+				id: transfer.new_holder_id,
+				building_id: building.id,
+				user_id: userId,
+				status: "active",
+			},
+		});
+
+		if (!newHolder) {
+			return { error: "PERMISSION_DENIED" as const };
+		}
+
+		// Vérifier que l'ancien titulaire existe toujours.
+		if (transfer.current_holder_id) {
+			const currentHolder = await tx.buildingMember.findFirst({
+				where: {
+					id: transfer.current_holder_id,
+					building_id: building.id,
+					role: transfer.role,
+					status: "active",
+				},
+			});
+
+			if (!currentHolder) {
+				return { error: "CURRENT_HOLDER_NOT_FOUND" as const };
+			}
+
+			await tx.buildingMember.update({
+				where: { id: currentHolder.id },
+				data: transfer.leave_building
+					? { status: "inactive" }
+					: { role: "resident" },
+			});
+		}
+
+		// Attribuer le nouveau rôle.
+		await tx.buildingMember.update({
+			where: { id: newHolder.id },
+			data: { role: transfer.role },
+		});
+
+		return {
+			transfer: await tx.buildingRoleTransfer.update({
+				where: { id: transfer.id },
+				data: {
+					status: "accepted",
+					reviewed_at: new Date(),
+				},
+			}),
+		};
+	});
+}
+
+// ===================================
+// REJECT BUILDING ROLE TRANSFER
+// ===================================
+
+export async function rejectBuildingRoleTransferService(
+	buildingIdentifier: string,
+	requestId: string,
+	userId: string,
+) {
+	const UUID_REGEX =
+		/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+	const building = UUID_REGEX.test(buildingIdentifier)
+		? await prisma.building.findUnique({
+			where: { id: buildingIdentifier },
+			select: { id: true },
+		})
+		: await prisma.building.findUnique({
+			where: { code: buildingIdentifier },
+			select: { id: true },
+		});
+
+	if (!building) return null;
+
+	return prisma.$transaction(async (tx) => {
+		const transfer = await tx.buildingRoleTransfer.findFirst({
+			where: {
+				id: requestId,
+				building_id: building.id,
+			},
+		});
+
+		if (!transfer) {
+			return { error: "TRANSFER_NOT_FOUND" as const };
+		}
+
+		if (transfer.status !== "pending") {
+			return { error: "TRANSFER_NOT_PENDING" as const };
+		}
+
+		const target = await tx.buildingMember.findFirst({
+			where: {
+				id: transfer.new_holder_id,
+				building_id: building.id,
+				user_id: userId,
+				status: "active",
+			},
+		});
+
+		if (!target) {
+			return { error: "PERMISSION_DENIED" as const };
+		}
+
+		return {
+			transfer: await tx.buildingRoleTransfer.update({
+				where: { id: transfer.id },
+				data: {
+					status: "rejected",
+					reviewed_at: new Date(),
+				},
+			}),
+		};
+	});
+}
+
+
+export async function changeBuildingMemberRoleService(
+	buildingId: string,
+	memberId: string,
+	userId: string,
+	newRole: "syndic" | "owner",
+) {
+	return prisma.$transaction(async (tx) => {
+		// 1. Vérifier l'immeuble
+		const building = await tx.building.findFirst({
+			where: {
+				code: buildingId,
+			},
+		});
+
+		if (!building) {
+			return null;
+		}
+
+		// 2. Vérifier que l'utilisateur connecté possède
+		// le rôle qu'il souhaite transférer
+		const currentUser = await tx.buildingMember.findFirst({
+			where: {
+				building_id: building.id,
+				user_id: userId,
+				role: newRole,
+				status: "active",
+			},
+		});
+
+		if (!currentUser) {
+			return { error: "PERMISSION_DENIED" as const };
+		}
+
+		// 3. Récupérer le membre cible
+		const targetMember = await tx.buildingMember.findFirst({
+			where: {
+				id: memberId,
+				building_id: building.id,
+				status: "active",
+			},
+		});
+
+		if (!targetMember) {
+			return { error: "MEMBER_NOT_FOUND" as const };
+		}
+
+		if (
+			targetMember.user_id === userId ||
+			targetMember.role !== "resident"
+		) {
+			return { error: "INVALID_TARGET" as const };
+		}
+
+		// 4. Récupérer l'ancien titulaire du rôle
+		const currentHolder = await tx.buildingMember.findFirst({
+			where: {
+				building_id: building.id,
+				role: newRole,
+				status: "active",
+			},
+		});
+
+		if (!currentHolder) {
+			return { error: "CURRENT_HOLDER_NOT_FOUND" as const };
+		}
+
+		// 5. Vérifier que le titulaire est bien l'utilisateur connecté
+		if (currentHolder.id !== currentUser.id) {
+			return { error: "PERMISSION_DENIED" as const };
+		}
+
+		// 6. Rétrograder l'ancien titulaire
+		await tx.buildingMember.update({
+			where: { id: currentHolder.id },
+			data: { role: "resident" },
+		});
+
+		// 7. Promouvoir le résident cible
+		const updatedMember = await tx.buildingMember.update({
+			where: { id: targetMember.id },
+			data: { role: newRole },
+			include: {
+				apartments: true,
+			},
+		});
+
+		return updatedMember;
+	});
+}
+
+
+
+export async function leaveBuildingService(
+    buildingIdentifier: string,
+    userId: string,
+) {
+    const UUID_REGEX =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+    return prisma.$transaction(async (tx) => {
+        // 1. Find building by UUID or public code
+        const building = UUID_REGEX.test(buildingIdentifier)
+            ? await tx.building.findUnique({
+                  where: { id: buildingIdentifier },
+                  select: { id: true },
+              })
+            : await tx.building.findUnique({
+                  where: { code: buildingIdentifier },
+                  select: { id: true },
+              });
+
+        if (!building) {
+            return null;
+        }
+
+        const buildingId = building.id;
+
+        // 2. Find current member
+        const member = await tx.buildingMember.findUnique({
+            where: {
+                building_id_user_id: {
+                    building_id: buildingId,
+                    user_id: userId,
+                },
+            },
+        });
+
+        // 3. Member must exist and be active
+        if (!member || member.status !== "active") {
+            return null;
+        }
+
+        // 4. Count all active members
+        const activeMembersCount = await tx.buildingMember.count({
+            where: {
+                building_id: buildingId,
+                status: "active",
+            },
+        });
+
+        // 5. If the only active member is the owner or syndic,
+        // delete the building
+        if (
+            (member.role === "owner" || member.role === "syndic") &&
+            activeMembersCount === 1
+        ) {
+            await tx.building.delete({
+                where: { id: buildingId },
+            });
+
+            return {
+                building_id: buildingId,
+                user_id: userId,
+                building_deleted: true,
+                message: "You left the building and it was deleted.",
+            };
+        }
+
+        // 6. Prevent the last manager from leaving
+        if (member.role === "owner" || member.role === "syndic") {
+            const managersCount = await tx.buildingMember.count({
+                where: {
+                    building_id: buildingId,
+                    status: "active",
+                    role: {
+                        in: ["owner", "syndic"],
+                    },
+                },
+            });
+
+            if (managersCount <= 1) {
+                return {
+                    error: "LAST_MANAGER" as const,
+                };
+            }
+        }
+
+        // 7. Remove the member from the building
+        await tx.buildingMember.delete({
+            where: { id: member.id },
+        });
+
+        return {
+            building_id: buildingId,
+            user_id: userId,
+            building_deleted: false,
+            message: "You have left the building successfully.",
+        };
+    });
+}
+
+
+// Remove resident
+
+// Remove resident
+export async function removeBuildingMemberService(
+    buildingCode: string,
+    userIdToRemove: string,
+    currentUserId: string,
+) {
+    return prisma.$transaction(async (tx) => {
+        // 1. Retrieve building using its public code
+        const building = await tx.building.findUnique({
+            where: {
+                code: buildingCode,
+            },
+            select: {
+                id: true,
+            },
+        });
+
+        if (!building) {
+            return null;
+        }
+
+        const buildingId = building.id;
+
+        // 2. Verify the role of the user performing the action
+        const currentMember = await tx.buildingMember.findUnique({
+            where: {
+                building_id_user_id: {
+                    building_id: buildingId,
+                    user_id: currentUserId,
+                },
+            },
+        });
+
+        if (
+            !currentMember ||
+            currentMember.status !== "active" ||
+            !["owner", "syndic"].includes(currentMember.role)
+        ) {
+            return { error: "FORBIDDEN" as const };
+        }
+
+        // 3. Find the resident to remove
+        const targetMember = await tx.buildingMember.findUnique({
+            where: {
+                building_id_user_id: {
+                    building_id: buildingId,
+                    user_id: userIdToRemove,
+                },
+            },
+        });
+
+        if (!targetMember) {
+            return null;
+        }
+
+        // 4. Only residents can be removed
+        if (targetMember.role !== "resident") {
+            return { error: "NOT_RESIDENT" as const };
+        }
+
+        // 5. Prevent removing yourself
+        if (targetMember.user_id === currentUserId) {
+            return { error: "CANNOT_REMOVE_SELF" as const };
+        }
+
+        // 6. Delete the resident
+        await tx.buildingMember.delete({
+            where: {
+                id: targetMember.id,
+            },
+        });
+
+        return {
+            building_id: buildingId,
+            member_id: targetMember.id,
+            user_id: targetMember.user_id,
+            message: "Resident removed successfully.",
+        };
+    });
 }

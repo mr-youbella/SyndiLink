@@ -298,3 +298,73 @@ export const getBuildingMembersParamsSchema = {
 		},
 	},
 };
+
+export const reviewBuildingJoinRequestSchema = {
+    params: {
+        type: "object",
+        additionalProperties: false,
+        required: ["id", "requestId"],
+        properties: {
+            id: {
+                type: "string",
+                minLength: 1,
+            },
+            requestId: {
+                type: "string",
+                pattern: uuidPattern,
+            },
+        },
+    },
+};
+
+// ===================================
+// BUILDING ROLE TRANSFER SCHEMAS
+// ===================================
+
+export const buildingRoleTransferParamsSchema = {
+    type: "object",
+    properties: {
+        id: {
+            type: "string",
+            minLength: 1,
+        },
+    },
+    required: ["id"],
+    additionalProperties: false,
+};
+
+export const buildingRoleTransferRequestParamsSchema = {
+    type: "object",
+    properties: {
+        id: {
+            type: "string",
+            minLength: 1,
+        },
+        requestId: {
+            type: "string",
+            format: "uuid",
+        },
+    },
+    required: ["id", "requestId"],
+    additionalProperties: false,
+};
+
+export const createBuildingRoleTransferBodySchema = {
+    type: "object",
+    properties: {
+        new_holder_id: {
+            type: "string",
+            format: "uuid",
+        },
+        role: {
+            type: "string",
+            enum: ["owner", "syndic"],
+        },
+        leave_building: {
+            type: "boolean",
+            default: false,
+        },
+    },
+    required: ["new_holder_id", "role"],
+    additionalProperties: false,
+};
