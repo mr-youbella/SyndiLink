@@ -1342,7 +1342,7 @@ export default function Members() {
 																		<button
 																			type="button"
 																			className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-[#f1f5f2]"
-																			onClick={() => router.push(`/${lang}/${buildingId}/apartments`)}
+																			onClick={() => router.push(`/${lang}/buildings/${buildingId}/apartments`)}
 
 																		>
 
