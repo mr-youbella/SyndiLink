@@ -1,35 +1,27 @@
+import { ApartmentAssignmentFields } from "./apartment-assignment-fields";
 import { BadgeCheck, DoorOpen, Layers3, Pencil, Trash2, UserRound, X } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import {
-	getApartmentStatus,
-	type Apartment,
-	type ApartmentOwner,
-	type ApartmentStatus,
-	type Floor,
-} from "@/lib/apartments/building-apartments.mock";
+import { getApartmentStatus, type Apartment, type Floor, type ApartmentMember, type ApartmentAssignment } from "@/lib/apartments/building-apartments";
 import { useLanguage } from "@/lib/langs/language-provider";
 
-export function ApartmentDialog({ apartment, floor, owners, currentUserId, canManage, onClose, onSave, onDelete }: { apartment: Apartment; floor: Floor; owners: ApartmentOwner[]; currentUserId: string; canManage: boolean; onClose: () => void; onSave: (apartment: Apartment) => void; onDelete: () => void }) {
+export function ApartmentDialog({ apartment, floor, availableMembers, currentUserId, canManage, onClose, onSave, onDelete, }: { apartment: Apartment; floor: Floor; availableMembers: ApartmentMember[]; currentUserId: string; canManage: boolean; onClose: () => void; onSave: (number: string, floorNumber: number, assignment: ApartmentAssignment) => Promise<void>; onDelete: () => Promise<void>; }) {
 	const { lang, t } = useLanguage();
 	const apartmentsText = t.apartments;
 	const modal = useRef<HTMLDialogElement>(null);
 	const [mode, setMode] = useState<"details" | "edit" | "delete">("details");
-	const [selectedStatus, setSelectedStatus] = useState<ApartmentStatus>(getApartmentStatus(apartment));
+	const [isSaving, setIsSaving] = useState(false);
 	const [error, setError] = useState("");
 	const number = new Intl.NumberFormat(lang);
 	const status = getApartmentStatus(apartment);
-	const owner = owners.find((owner) => owner.id === apartment.ownerId);
-	const ownerName = owner?.name || apartment.ownerName || apartmentsText.ownerUnknown;
-	const isOwnApartment = apartment.ownerId === currentUserId;
+	const isOwnApartment = apartment.members.some((member) => member.id === currentUserId);
+	const statusLabels = apartmentsText.statuses;
 	const floorLabel = floor.number === 0 ? apartmentsText.groundFloor : apartmentsText.floor.replace("{number}", number.format(floor.number));
 	const StatusIcon = { registered: BadgeCheck, unregistered: UserRound, vacant: DoorOpen }[status];
 	let dialogLabel = apartmentsText.details;
 	if (mode === "edit")
 		dialogLabel = apartmentsText.editApartment;
-	else if (mode === "delete")
-		dialogLabel = apartmentsText.deleteApartment;
-	const inputClass = "mt-2 min-h-11 w-full rounded-xl border border-[#7b8c81] bg-white px-3 py-2 text-base text-[#1f2925] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51] sm:text-sm";
+	else if (mode === "delete") dialogLabel = apartmentsText.deleteApartment;
 
 	useEffect(() => {
 		const dialog = modal.current;
@@ -56,39 +48,57 @@ export function ApartmentDialog({ apartment, floor, owners, currentUserId, canMa
 
 	function showDetails() {
 		setMode("details");
-		setSelectedStatus(getApartmentStatus(apartment));
 		setError("");
 		modal.current?.querySelector("button")?.focus();
 	}
 
-	function submitApartment(submission: FormEvent<HTMLFormElement>) {
-		submission.preventDefault();
-		if (!canManage)
+	async function submitApartment(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault();
+		if (!canManage || isSaving)
 			return;
-
-		const form = submission.currentTarget;
-		const formData = new FormData(form);
-		const ownerId = String(formData.get("ownerId") ?? "");
-		const ownerName = String(formData.get("ownerName") ?? "").trim();
-
-		if (selectedStatus === "registered" && !owners.some((owner) => owner.id === ownerId)) {
-			setError(apartmentsText.ownerInvalid);
-			form.querySelector<HTMLSelectElement>("[name='ownerId']")?.focus();
+		const form = new FormData(event.currentTarget);
+		const number = String(form.get("number") ?? "").trim();
+		const floorNumber = Number(form.get("floorNumber"));
+		if (!number || !Number.isInteger(floorNumber) || floorNumber < 0) {
+			setError(!number ? apartmentsText.apartmentNumberRequired : apartmentsText.floorNumberInvalid);
 			return;
 		}
-
-		if (selectedStatus === "unregistered" && !ownerName) {
+		const assignmentStatus = String(form.get("assignmentStatus"));
+		const assignment: ApartmentAssignment = {
+			memberIds: assignmentStatus === "registered" ? form.getAll("memberIds").map(String) : [],
+			external_name: assignmentStatus === "unregistered" ? String(form.get("externalName") ?? "").trim() : null,
+		};
+		if (assignmentStatus === "registered" && assignment.memberIds.length === 0) {
+			setError(apartmentsText.selectMembers);
+			return;
+		}
+		if (assignmentStatus === "unregistered" && !assignment.external_name) {
 			setError(apartmentsText.ownerRequired);
-			form.querySelector<HTMLInputElement>("[name='ownerName']")?.focus();
 			return;
 		}
+		setIsSaving(true);
+		setError("");
+		try {
+			await onSave(number, floorNumber, assignment);
+		} catch (error) {
+			setError(error instanceof Error ? error.message : apartmentsText.saveError);
+		} finally {
+			setIsSaving(false);
+		}
+	}
 
-		onSave({
-			...apartment,
-			occupied: selectedStatus !== "vacant",
-			ownerId: selectedStatus === "registered" ? ownerId : null,
-			ownerName: selectedStatus === "unregistered" ? ownerName : undefined,
-		});
+	async function deleteApartment() {
+		if (!canManage || isSaving)
+			return;
+		setIsSaving(true);
+		setError("");
+		try {
+			await onDelete();
+		} catch (error) {
+			setError(error instanceof Error ? error.message : apartmentsText.saveError);
+		} finally {
+			setIsSaving(false);
+		}
 	}
 
 	return (
@@ -99,10 +109,11 @@ export function ApartmentDialog({ apartment, floor, owners, currentUserId, canMa
 			aria-describedby={mode === "delete" ? "delete-apartment-description" : undefined}
 			onCancel={(event) => {
 				event.preventDefault();
-				onClose();
+				if (!isSaving)
+					onClose();
 			}}
 			onClick={(event) => {
-				if (event.target === event.currentTarget)
+				if (event.target === event.currentTarget && !isSaving)
 					onClose();
 			}}
 			className="m-auto max-h-[85dvh] w-11/12 max-w-lg overflow-y-auto rounded-2xl border border-[#dce5dd] bg-white p-0 text-[#1f2925] shadow-xl backdrop:bg-[#1f2925]/45"
@@ -117,7 +128,10 @@ export function ApartmentDialog({ apartment, floor, owners, currentUserId, canMa
 					</div>
 					<button
 						type="button"
-						onClick={onClose}
+						onClick={() => {
+							if (!isSaving)
+								onClose();
+						}}
 						aria-label={t.close}
 						className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl text-[#183d35] hover:bg-[#f7f8f4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"
 					>
@@ -144,52 +158,76 @@ export function ApartmentDialog({ apartment, floor, owners, currentUserId, canMa
 									<StatusIcon aria-hidden="true" className="size-4" />
 									{apartmentsText.status}
 								</dt>
-								<dd className="mt-2 text-sm font-bold text-[#183d35]">{apartmentsText.statuses[status]}</dd>
+								<dd className="mt-2 text-sm font-bold text-[#183d35]">{statusLabels[status]}</dd>
 							</div>
 						</dl>
-						{status !== "vacant" && (
-							<section aria-labelledby="apartment-owner-title" className="mt-5">
-								<h3 id="apartment-owner-title" className="text-sm font-extrabold text-[#183d35]">
-									{apartmentsText.owner}
+						{apartment.externalName &&
+							<section className="mt-5">
+								<h3 className="text-sm font-bold text-[#183d35]">{apartmentsText.externalName}</h3>
+								<p className="mt-2 text-sm text-[#1f2925]">
+									<bdi>{apartment.externalName}</bdi>
+								</p>
+							</section>
+						}
+						{apartment.members.length > 0 && (
+							<section className="mt-5" aria-labelledby="apartment-members-title">
+								<h3 id="apartment-members-title" className="text-sm font-extrabold text-[#183d35]">
+									{apartmentsText.assignedMembers}
 								</h3>
-								<div className="mt-3 flex items-center gap-3 rounded-xl border border-[#dce5dd] p-4">
-									{owner?.photo ? (
-										<Image
-											src={owner.photo}
-											alt={apartmentsText.ownerPhoto.replace("{name}", owner.name)}
-											height={56}
-											width={56}
-											unoptimized
-											className="size-14 shrink-0 rounded-full object-cover"
-										/>
-									) : (
-										<span aria-hidden="true" className="grid size-14 shrink-0 place-items-center rounded-full bg-[#edf0ee] text-[#5b6961]">
-											<UserRound className="size-6" />
-										</span>
-									)}
-									<div className="min-w-0">
-										<p dir="auto" className="text-sm font-bold wrap-anywhere">
-											{ownerName}
-										</p>
-										{isOwnApartment && <p className="mt-1 text-xs font-semibold text-[#245f51]">{apartmentsText.you}</p>}
-									</div>
-								</div>
+								{apartment.members.length === 0 ? (
+									<p className="mt-3 text-sm text-[#5b6961]">{apartmentsText.noAssignedMembers}</p>
+								) : (
+									<ul className="mt-3 space-y-3">
+										{apartment.members.map((member) => (
+											<li key={member.id} className="flex items-center gap-3 rounded-xl border border-[#dce5dd] p-4">
+												{member.photo ? (
+													<Image
+														src={member.photo}
+														alt=""
+														width={56}
+														height={56}
+														unoptimized
+														className="size-14 shrink-0 rounded-full object-cover"
+													/>
+												) : (
+													<span
+														aria-hidden="true"
+														className="grid size-14 shrink-0 place-items-center rounded-full bg-[#edf0ee] text-[#5b6961]"
+													>
+														<UserRound className="size-6" />
+													</span>
+												)}
+												<div className="min-w-0">
+													<p className="text-sm font-bold wrap-anywhere">
+														<bdi>{member.name || apartmentsText.memberUnknown}</bdi>
+													</p>
+													{member.id === currentUserId && (
+														<p className="mt-1 text-xs font-semibold text-[#245f51]">{apartmentsText.you}</p>
+													)}
+												</div>
+											</li>
+										))}
+									</ul>
+								)}
 							</section>
 						)}
+
 						{canManage && (
 							<div className="mt-5 flex flex-wrap justify-end gap-3 border-t border-[#dce5dd] pt-4">
 								<button
 									type="button"
+									disabled={isSaving}
 									onClick={() => setMode("delete")}
-									className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-[#873d2d] px-4 py-2 text-sm font-bold text-[#873d2d] hover:bg-[#fff3ef] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#873d2d]"
+									className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-[#873d2d] px-4 py-2 text-sm font-bold text-[#873d2d] hover:bg-[#fff3ef] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#873d2d]"
 								>
 									<Trash2 aria-hidden="true" className="size-4" />
 									{apartmentsText.deleteApartment}
 								</button>
 								<button
 									type="button"
+									disabled={isSaving}
 									onClick={() => setMode("edit")}
-									className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-[#183d35] px-4 py-2 text-sm font-bold text-white hover:bg-[#245f51] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"
+									className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-[#183d35] px-4 py-2 text-sm font-bold text-white hover:bg-[#245f51] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"
 								>
 									<Pencil aria-hidden="true" className="size-4" />
 									{apartmentsText.editApartment}
@@ -215,7 +253,8 @@ export function ApartmentDialog({ apartment, floor, owners, currentUserId, canMa
 							</button>
 							<button
 								type="button"
-								onClick={onDelete}
+								onClick={deleteApartment}
+								disabled={isSaving}
 								className="min-h-11 cursor-pointer rounded-xl bg-[#873d2d] px-4 py-2 text-sm font-bold text-white hover:bg-[#6e3023] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#873d2d]"
 							>
 								{apartmentsText.deleteApartment}
@@ -225,94 +264,62 @@ export function ApartmentDialog({ apartment, floor, owners, currentUserId, canMa
 				)}
 
 				{mode === "edit" && canManage && (
-					<form onSubmit={submitApartment} className="mt-5 space-y-4" noValidate>
-						<div>
-							<label htmlFor="apartment-status" className="text-sm font-bold text-[#183d35]">
-								{apartmentsText.status}
-							</label>
-							<select
-								autoFocus
-								id="apartment-status"
-								value={selectedStatus}
-								onChange={(event) => {
-									const status = event.target.value;
-									if (status !== "vacant" && status !== "registered" && status !== "unregistered")
-										return;
-									setSelectedStatus(status);
-									setError("");
-								}}
-								className={inputClass}
-							>
-								<option value="vacant">{apartmentsText.statuses.vacant}</option>
-								<option value="unregistered">{apartmentsText.statuses.unregistered}</option>
-								<option value="registered">{apartmentsText.statuses.registered}</option>
-							</select>
-						</div>
-						{selectedStatus === "vacant" && <p className="text-xs leading-relaxed text-[#5b6961]">{apartmentsText.vacantHint}</p>}
-						{selectedStatus === "registered" && (
+					<form onSubmit={submitApartment} aria-busy={isSaving} className="mt-5 space-y-4">
+						<fieldset disabled={isSaving} className="space-y-4">
 							<div>
-								<label htmlFor="apartment-owner" className="text-sm font-bold text-[#183d35]">
-									{apartmentsText.registeredOwner}
-								</label>
-								<select
-									id="apartment-owner"
-									name="ownerId"
-									required
-									defaultValue={apartment.ownerId ?? ""}
-									onChange={() => setError("")}
-									aria-invalid={error ? true : undefined}
-									aria-describedby="apartment-owner-error"
-									className={inputClass}
-								>
-									<option value="">{apartmentsText.chooseOwner}</option>
-									{owners.map((owner) => (
-										<option key={owner.id} value={owner.id}>
-											{owner.name}
-										</option>
-									))}
-								</select>
-							</div>
-						)}
-						{selectedStatus === "unregistered" && (
-							<div>
-								<label htmlFor="apartment-owner-name" className="text-sm font-bold text-[#183d35]">
-									{apartmentsText.ownerName}
+								<label htmlFor="edit-apartment-number" className="text-sm font-bold text-[#183d35]">
+									{apartmentsText.apartmentNumber}
 								</label>
 								<input
-									id="apartment-owner-name"
-									name="ownerName"
+									autoFocus
+									id="edit-apartment-number"
+									name="number"
+									type="text"
+									defaultValue={apartment.number}
 									required
-									defaultValue={apartment.ownerName ?? ""}
+									maxLength={50}
 									dir="auto"
-									maxLength={120}
-									onChange={() => setError("")}
-									aria-invalid={error ? true : undefined}
-									aria-describedby="apartment-owner-error"
-									className={inputClass}
+									className="mt-2 min-h-11 w-full rounded-xl border border-[#7b8c81] bg-white px-3 py-2 text-base text-[#1f2925] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51] sm:text-sm"
 								/>
 							</div>
-						)}
-
-						<p id="apartment-owner-error" role="alert" className="text-xs font-semibold leading-relaxed text-[#873d2d]">
-							{error}
-						</p>
-						<div className="flex flex-wrap justify-end gap-3 border-t border-[#dce5dd] pt-4">
-							<button
-								type="button"
-								onClick={showDetails}
-								className="min-h-11 cursor-pointer rounded-xl border border-[#7b8c81] px-4 py-2 text-sm font-bold text-[#183d35] hover:bg-[#f7f8f4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"
-							>
-								{apartmentsText.cancel}
-							</button>
-							<button
-								type="submit"
-								className="min-h-11 cursor-pointer rounded-xl bg-[#183d35] px-4 py-2 text-sm font-bold text-white hover:bg-[#245f51] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"
-							>
-								{apartmentsText.saveApartment}
-							</button>
-						</div>
+							<div>
+								<label htmlFor="edit-floor-number" className="text-sm font-bold text-[#183d35]">
+									{apartmentsText.floorNumber}
+								</label>
+								<input
+									id="edit-floor-number"
+									name="floorNumber"
+									type="number"
+									defaultValue={floor.number}
+									required
+									min={0}
+									max={2147483647}
+									step={1}
+									className="mt-2 min-h-11 w-full rounded-xl border border-[#7b8c81] bg-white px-3 py-2 text-base text-[#1f2925] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51] sm:text-sm"
+								/>
+							</div>
+							<ApartmentAssignmentFields members={availableMembers} selectedMembers={apartment.members} externalName={apartment.externalName} initialStatus={status} />
+							<div className="flex justify-end gap-3 border-t border-[#dce5dd] pt-4">
+								<button
+									type="button"
+									onClick={showDetails}
+									className="min-h-11 rounded-xl border border-[#7b8c81] px-4 py-2 focus-visible:outline-2 focus-visible:outline-[#245f51]"
+								>
+									{apartmentsText.cancel}
+								</button>
+								<button
+									type="submit"
+									className="min-h-11 cursor-pointer rounded-xl bg-[#183d35] px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"
+								>
+									{isSaving ? t.calendar.saving : apartmentsText.saveApartment}
+								</button>
+							</div>
+						</fieldset>
 					</form>
 				)}
+				<p role="alert" className="mt-3 text-sm text-[#873d2d]">
+					{error}
+				</p>
 			</div>
 		</dialog>
 	);

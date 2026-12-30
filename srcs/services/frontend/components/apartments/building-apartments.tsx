@@ -1,8 +1,9 @@
 "use client";
 
-import { BadgeCheck, Check, DoorClosed, DoorOpen, House, Layers3, Plus, Trash2, UserRound } from "lucide-react";
-import { useState } from "react";
-import { getApartmentStatus, type Apartment, type ApartmentStatus, type BuildingApartmentsData, } from "@/lib/apartments/building-apartments.mock";
+import { BadgeCheck, Check, DoorClosed, DoorOpen, House, Layers3, Pencil, Plus, Trash2, UserRound } from "lucide-react";
+import { useEffect, useState } from "react";
+import { developmentUserId } from "@/lib/buildings/buildings";
+import { getApartmentStatus, type Apartment, type ApartmentStatus, type BuildingApartmentsData, type Floor } from "@/lib/apartments/building-apartments";
 import { useLanguage } from "@/lib/langs/language-provider";
 import type { BuildingMembership } from "@/lib/workspace/mock-memberships";
 import { ApartmentDialog } from "./apartment-dialog";
@@ -19,26 +20,66 @@ const apartmentStatusStyles = {
 const statusIcons = { registered: BadgeCheck, unregistered: UserRound, vacant: DoorOpen };
 const apartmentFilters = ["all", ...apartmentStatuses] as const;
 
-export function BuildingApartments({ membership, data }: { membership: BuildingMembership; data: BuildingApartmentsData }) {
+async function loadApartments(buildingId: string, signal?: AbortSignal): Promise<BuildingApartmentsData> {
+	const origin = process.env.NEXT_PUBLIC_BUILDINGS_WS_ORIGIN || "";
+	const options = { headers: { "x-user-id": developmentUserId }, cache: "no-store" as const, signal };
+	const [buildingResponse, membersResponse] = await Promise.all([
+		fetch(`${origin}/api/buildings/${buildingId}`, options),
+		fetch(`${origin}/api/buildings/${buildingId}/members`, options),
+	]);
+
+	if (!buildingResponse.ok || !membersResponse.ok)
+		throw new Error("Apartments could not be loaded.");
+
+	const buildingResult: { success: boolean; data: { apartments: { id: string; number: string; floor_number: number; external_name: string | null }[] } } = await buildingResponse.json();
+	const membersResult: {
+		success: boolean;
+		data: { user_id: string; name: string; username: string; avatar_url: string | null; apartments: { id: string }[] }[];
+	} = await membersResponse.json();
+
+	if (!buildingResult.success || !membersResult.success)
+		throw new Error("Apartments could not be loaded.");
+
+	const rows = buildingResult.data.apartments;
+	const floorNumbers = [...new Set(rows.map((apartment) => apartment.floor_number))];
+	const loadedFloors = floorNumbers.map((floorNumber) => ({
+		id: `${buildingId}-floor-${floorNumber}`,
+		number: floorNumber,
+		apartments: rows.filter((apartment) => apartment.floor_number === floorNumber).map((apartment) => {
+			const members = membersResult.data.filter((member) => member.apartments.some((assigned) => assigned.id === apartment.id)).map((member) => ({
+				id: member.user_id,
+				name: member.name === "Unknown member" && !member.username ? "" : member.name,
+				photo: member.avatar_url ?? undefined,
+			}));
+
+			return { id: apartment.id, number: apartment.number, members, externalName: apartment.external_name };
+		}),
+	}));
+	return { currentUserId: developmentUserId, floors: loadedFloors, availableMembers: membersResult.data.map((member) => ({ id: member.user_id, name: member.name === "Unknown member" && !member.username ? "" : member.name, photo: member.avatar_url ?? undefined })) };
+}
+
+export function BuildingApartments({ membership }: { membership: BuildingMembership }) {
 	const { lang, t } = useLanguage();
 	const apartmentsText = t.apartments;
 	const number = new Intl.NumberFormat(lang);
 	const canManage = membership.role === "owner" || membership.role === "syndic";
 	const [filter, setFilter] = useState<"all" | ApartmentStatus>("all");
 	const [selectedApartmentId, setSelectedApartmentId] = useState<string | null>(null);
-	const [floorDialogOpen, setFloorDialogOpen] = useState(false);
-	const [deletingFloorId, setDeletingFloorId] = useState<string | null>(null);
-	const [addingApartmentFloorId, setAddingApartmentFloorId] = useState<string | null>(null);
-	const [buildingFloors, setBuildingFloors] = useState(data.floors);
-	const [announcement, setAnnouncement] = useState({ id: 0, text: "" });
-	const floors = [...buildingFloors].sort((first, second) => second.number - first.number);
+	const [data, setData] = useState<BuildingApartmentsData>({ currentUserId: developmentUserId, floors: [], availableMembers: [] });
+	const [isLoading, setIsLoading] = useState(true);
+	const [hasError, setHasError] = useState(false);
+	const [isAddingFloor, setIsAddingFloor] = useState(false);
+	const [editingFloor, setEditingFloor] = useState<Floor | null>(null);
+	const [addingApartmentFloor, setAddingApartmentFloor] = useState<Floor | null>(null);
+	const [deletingFloor, setDeletingFloor] = useState<Floor | null>(null);
+	const [announcement, setAnnouncement] = useState("");
+	const floors = [...data.floors].sort((first, second) => second.number - first.number);
 	const apartments = floors.flatMap((floor) => floor.apartments);
-	const addingApartmentFloor = floors.find((floor) => floor.id === addingApartmentFloorId);
-	const deletingFloor = floors.find((floor) => floor.id === deletingFloorId);
+	const statusLabels = apartmentsText.statuses;
 	const registeredCount = apartments.filter((apartment) => getApartmentStatus(apartment) === "registered").length;
 	const unregisteredCount = apartments.filter((apartment) => getApartmentStatus(apartment) === "unregistered").length;
-	const vacantCount = apartments.filter((apartment) => !apartment.occupied).length;
-	const hasOwnApartment = apartments.some((apartment) => apartment.ownerId === data.currentUserId);
+	const vacantCount = apartments.filter((apartment) => getApartmentStatus(apartment) === "vacant").length;
+	const hasOwnApartment = apartments.some((apartment) => apartment.members?.some((member) => member.id === data.currentUserId));
 	const selectedFloor = floors.find((floor) => floor.apartments.some((apartment) => apartment.id === selectedApartmentId));
 	const selectedApartment = selectedFloor?.apartments.find((apartment) => apartment.id === selectedApartmentId);
 	const statistics = [
@@ -57,84 +98,87 @@ export function BuildingApartments({ membership, data }: { membership: BuildingM
 
 	const visibleCount = apartments.filter(matchesFilter).length;
 
-	function saveApartment(updatedApartment: Apartment) {
+	useEffect(() => {
+		const controller = new AbortController();
+		loadApartments(membership.building.uuid, controller.signal)
+			.then(setData)
+			.catch(() => {
+				if (!controller.signal.aborted)
+					setHasError(true);
+			})
+			.finally(() => {
+				if (!controller.signal.aborted)
+					setIsLoading(false);
+			});
+		return () => controller.abort();
+	}, [membership.building.uuid]);
+
+	async function changeApartments(path: string, method: string, body?: object) {
 		if (!canManage)
-			return;
+			throw new Error(apartmentsText.permissionError);
 
-		setBuildingFloors((current) =>
-			current.map((floor) => ({
-				...floor,
-				apartments: floor.apartments.map((apartment) => {
-					if (apartment.id === updatedApartment.id)
-						return updatedApartment;
-					return apartment;
-				}),
-			})),
+		setAnnouncement("");
+		const origin = process.env.NEXT_PUBLIC_BUILDINGS_WS_ORIGIN || "";
+		const headers: Record<string, string> = { "x-user-id": developmentUserId };
+		if (body)
+			headers["Content-Type"] = "application/json";
+
+		const response = await fetch(`${origin}/api/buildings/${membership.building.uuid}/${path}`, {
+			method,
+			headers,
+			body: body ? JSON.stringify(body) : undefined,
+		}).catch(() => {
+			throw new Error(apartmentsText.saveError);
+		});
+		const result: { success: boolean; code?: string } = await response.json().catch(() => {
+			throw new Error(apartmentsText.saveError);
+		});
+		if (!response.ok || !result.success) {
+			if (result.code === "APARTMENT_DUPLICATE")
+				throw new Error(apartmentsText.apartmentExists);
+			if (result.code === "APARTMENT_ASSIGNED")
+				throw new Error(apartmentsText.assignedDeleteError);
+			if (result.code === "INVALID_MEMBERS")
+				throw new Error(apartmentsText.selectMembers);
+			if (result.code === "ASSIGNMENT_CONFLICT")
+				throw new Error(apartmentsText.assignmentConflict);
+			if (result.code === "FLOOR_EXISTS")
+				throw new Error(apartmentsText.floorExists);
+			if (response.status === 401 || response.status === 403)
+				throw new Error(apartmentsText.permissionError);
+			throw new Error(apartmentsText.saveError);
+		}
+
+		try {
+			setData(await loadApartments(membership.building.uuid));
+			setAnnouncement(apartmentsText.changesSaved);
+		} catch {
+			setHasError(true);
+		}
+	}
+
+	if (isLoading)
+		return (
+			<p role="status" className="mx-auto max-w-7xl rounded-2xl border border-[#dce5dd] bg-white p-6 text-sm text-[#5b6961]">
+				{apartmentsText.loading}
+			</p>
 		);
-		setSelectedApartmentId(null);
-		setAnnouncement((current) => ({ id: current.id + 1, text: apartmentsText.updatedPreview }));
-	}
 
-	function addFloor(floorNumber: number) {
-		if (!canManage)
-			return;
-
-		const floor = { id: `${membership.building.id}-floor-${floorNumber}`, number: floorNumber, apartments: [] };
-		setBuildingFloors((current) => [...current, floor]);
-		setFilter("all");
-		setFloorDialogOpen(false);
-		setAnnouncement((current) => ({
-			id: current.id + 1,
-			text: apartmentsText.floorAddedPreview.replace("{number}", number.format(floorNumber)),
-		}));
-	}
-
-	function addApartment(apartment: Apartment) {
-		if (!canManage || !addingApartmentFloor)
-			return;
-
-		setBuildingFloors((current) =>
-			current.map((floor) => {
-				if (floor.id === addingApartmentFloor.id)
-					return { ...floor, apartments: [...floor.apartments, apartment] };
-				return floor;
-			}),
+	if (hasError)
+		return (
+			<div className="mx-auto max-w-7xl rounded-2xl border border-[#dce5dd] bg-white p-6">
+				<p role="alert" className="text-sm text-[#5b6961]">
+					{apartmentsText.loadError}
+				</p>
+				<button
+					type="button"
+					onClick={() => window.location.reload()}
+					className="mt-4 min-h-11 cursor-pointer rounded-xl border border-[#7b8c81] px-4 py-2 text-sm font-bold text-[#245f51] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"
+				>
+					{t.calendar.retry}
+				</button>
+			</div>
 		);
-		setFilter("all");
-		setAddingApartmentFloorId(null);
-		setAnnouncement((current) => ({
-			id: current.id + 1,
-			text: apartmentsText.apartmentAddedPreview.replace("{number}", apartment.number),
-		}));
-	}
-
-	function deleteApartment() {
-		if (!canManage || !selectedApartment)
-			return;
-
-		setBuildingFloors((current) =>
-			current.map((floor) => ({
-				...floor,
-				apartments: floor.apartments.filter((apartment) => apartment.id !== selectedApartment.id),
-			})),
-		);
-		setSelectedApartmentId(null);
-		setAnnouncement((current) => ({
-			id: current.id + 1,
-			text: apartmentsText.apartmentDeletedPreview.replace("{number}", selectedApartment.number),
-		}));
-	}
-
-	function deleteFloor() {
-		if (!canManage || !deletingFloor || deletingFloor.apartments.length > 0)
-			return;
-		setBuildingFloors((current) => current.filter((floor) => floor.id !== deletingFloor.id));
-		setDeletingFloorId(null);
-		setAnnouncement((current) => ({
-			id: current.id + 1,
-			text: apartmentsText.floorDeletedPreview.replace("{number}", number.format(deletingFloor.number)),
-		}));
-	}
 
 	return (
 		<section aria-labelledby="apartments-title" className="mx-auto min-w-0 max-w-7xl space-y-6">
@@ -152,14 +196,18 @@ export function BuildingApartments({ membership, data }: { membership: BuildingM
 				{canManage && (
 					<button
 						type="button"
-						onClick={() => setFloorDialogOpen(true)}
-						className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#183d35] px-4 py-2 text-sm font-bold text-white hover:bg-[#245f51] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"
+						onClick={() => setIsAddingFloor(true)}
+						className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#183d35] px-4 py-2 text-sm font-bold text-white hover:bg-[#245f51] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"
 					>
 						<Plus aria-hidden="true" className="size-4" />
 						{apartmentsText.addFloor}
 					</button>
 				)}
 			</div>
+
+			<p role="status" className="text-sm text-[#245f51]">
+				{announcement}
+			</p>
 
 			<dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-5">
 				{statistics.map(({ label, value, icon: Icon }) => (
@@ -192,7 +240,7 @@ export function BuildingApartments({ membership, data }: { membership: BuildingM
 										className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51] ${filter === status ? "border-[#183d35] bg-[#183d35] text-white" : "border-[#7b8c81] bg-white text-[#5b6961] hover:bg-[#f7f8f4]"}`}
 									>
 										{filter === status && <Check aria-hidden="true" className="size-4" />}
-										{status === "all" ? apartmentsText.all : apartmentsText.statuses[status]}
+										{status === "all" ? apartmentsText.all : statusLabels[status]}
 									</button>
 								))}
 							</div>
@@ -205,7 +253,7 @@ export function BuildingApartments({ membership, data }: { membership: BuildingM
 								return (
 									<li key={status} className={`flex items-center gap-1.5 rounded-lg border px-2 py-1 ${apartmentStatusStyles[status]}`}>
 										<StatusIcon aria-hidden="true" className="size-4" />
-										{apartmentsText.statuses[status]}
+										{statusLabels[status]}
 									</li>
 								);
 							})}
@@ -262,38 +310,40 @@ export function BuildingApartments({ membership, data }: { membership: BuildingM
 												<div className="flex flex-wrap justify-end gap-2">
 													<button
 														type="button"
-														onClick={() => setAddingApartmentFloorId(floor.id)}
+														onClick={() => setEditingFloor(floor)}
+														aria-label={apartmentsText.editFloor + ": " + floorLabel}
+														className="flex min-h-11 items-center gap-2 rounded-xl border border-[#7b8c81] px-3 py-2 text-sm font-bold text-[#183d35] focus-visible:outline-2 focus-visible:outline-[#245f51]"
+													>
+														<Pencil aria-hidden="true" className="size-4" />
+														{apartmentsText.editFloor}
+													</button>
+													<button
+														type="button"
+														onClick={() => setAddingApartmentFloor(floor)}
 														aria-label={apartmentsText.addApartmentToFloor.replace("{floor}", floorLabel)}
-														className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#7b8c81] px-3 py-2 text-sm font-bold text-[#183d35] hover:bg-[#f7f8f4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"
+														className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#7b8c81] px-3 py-2 text-sm font-bold text-[#183d35] hover:bg-[#f7f8f4] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"
 													>
 														<Plus aria-hidden="true" className="size-4 shrink-0" />
 														{apartmentsText.addApartment}
 													</button>
 													<button
 														type="button"
-														onClick={() => setDeletingFloorId(floor.id)}
-														disabled={floor.apartments.length > 0}
+														onClick={() => setDeletingFloor(floor)}
 														aria-label={apartmentsText.deleteFloorLabel.replace("{floor}", floorLabel)}
-														aria-describedby={floor.apartments.length > 0 ? `delete-floor-hint-${floor.id}` : undefined}
 														className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#873d2d] px-3 py-2 text-sm font-bold text-[#873d2d] hover:bg-[#fff3ef] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#873d2d] disabled:cursor-not-allowed disabled:border-[#7b8c81] disabled:text-[#5b6961] disabled:hover:bg-white"
 													>
 														<Trash2 aria-hidden="true" className="size-4 shrink-0" />
 														{apartmentsText.deleteFloor}
 													</button>
 												</div>
-												{floor.apartments.length > 0 && (
-													<p id={`delete-floor-hint-${floor.id}`} className="text-xs leading-relaxed text-[#5b6961]">
-														{apartmentsText.floorNotEmpty}
-													</p>
-												)}
 											</div>
 										)}
 										{visibleApartments.length > 0 ? (
 											<ul className="grid min-w-0 grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
 												{visibleApartments.map((apartment) => {
 													const status = getApartmentStatus(apartment);
-													const isOwnApartment = apartment.ownerId === data.currentUserId;
-													const DoorIcon = apartment.occupied ? DoorClosed : DoorOpen;
+													const isOwnApartment = apartment.members?.some((member) => member.id === data.currentUserId);
+													const DoorIcon = status !== "vacant" ? DoorClosed : DoorOpen;
 													return (
 														<li key={apartment.id} className="min-w-0">
 															<button
@@ -309,7 +359,15 @@ export function BuildingApartments({ membership, data }: { membership: BuildingM
 																	<span className="sr-only">{apartmentsText.apartmentLabel} </span>
 																	<bdi>{apartment.number}</bdi>
 																</span>
-																<span className="mt-1 text-xs font-semibold">{apartmentsText.statuses[status]}</span>
+																<span className="mt-1 text-xs font-semibold">{statusLabels[status]}</span>
+																{apartment.externalName && <span className="mt-2 text-xs leading-relaxed wrap-anywhere"><bdi>{apartment.externalName}</bdi></span>}
+																{apartment.members && apartment.members.length > 0 && (
+																	<span className="mt-2 text-xs leading-relaxed wrap-anywhere">
+																		<bdi>
+																			{apartment.members.map((member) => member.name || apartmentsText.memberUnknown).join(lang === "ar" ? "، " : ", ")}
+																		</bdi>
+																	</span>
+																)}
 																{isOwnApartment && (
 																	<span className="mt-2 text-xs font-bold underline underline-offset-2">
 																		{apartmentsText.yourApartment}
@@ -333,35 +391,66 @@ export function BuildingApartments({ membership, data }: { membership: BuildingM
 				)}
 			</div>
 
-			{addingApartmentFloor && canManage && (
-				<AddApartmentDialog
-					floor={addingApartmentFloor}
-					apartments={apartments}
-					owners={data.owners}
-					onClose={() => setAddingApartmentFloorId(null)}
-					onAdd={addApartment}
-				/>
-			)}
-			{deletingFloor && canManage && (
-				<DeleteFloorDialog floor={deletingFloor} onClose={() => setDeletingFloorId(null)} onDelete={deleteFloor} />
-			)}
-			{floorDialogOpen && canManage && <FloorDialog floors={buildingFloors} onClose={() => setFloorDialogOpen(false)} onAdd={addFloor} />}
 			{selectedApartment && selectedFloor && (
 				<ApartmentDialog
 					key={selectedApartment.id}
 					apartment={selectedApartment}
+					availableMembers={data.availableMembers}
 					floor={selectedFloor}
-					owners={data.owners}
 					currentUserId={data.currentUserId}
 					canManage={canManage}
 					onClose={() => setSelectedApartmentId(null)}
-					onSave={saveApartment}
-					onDelete={deleteApartment}
+					onSave={async (number, floorNumber, assignment) => {
+						await changeApartments(`apartments/${selectedApartment.id}`, "PATCH", { number, floor_number: floorNumber, ...assignment });
+						setSelectedApartmentId(null);
+					}}
+					onDelete={async () => {
+						await changeApartments(`apartments/${selectedApartment.id}`, "DELETE");
+						setSelectedApartmentId(null);
+					}}
 				/>
 			)}
-			<p role="status" aria-atomic="true" className="sr-only">
-				<span key={announcement.id}>{announcement.text}</span>
-			</p>
+			{canManage && (isAddingFloor || editingFloor) && (
+				<FloorDialog
+					floors={floors}
+					floor={editingFloor ?? undefined}
+					onClose={() => {
+						setIsAddingFloor(false);
+						setEditingFloor(null);
+					}}
+					onSave={async (floorNumber, numbers) => {
+						await changeApartments(
+							editingFloor ? `floors/${editingFloor.number}` : "floors",
+							editingFloor ? "PATCH" : "POST",
+							editingFloor ? { floor_number: floorNumber } : { floor_number: floorNumber, apartments: numbers },
+						);
+						setIsAddingFloor(false);
+						setEditingFloor(null);
+					}}
+				/>
+			)}
+			{canManage && addingApartmentFloor && (
+				<AddApartmentDialog
+					floor={addingApartmentFloor}
+					apartments={apartments}
+					availableMembers={data.availableMembers}
+					onClose={() => setAddingApartmentFloor(null)}
+					onAdd={async (number, assignment) => {
+						await changeApartments("apartments", "POST", { number, floor_number: addingApartmentFloor.number, ...assignment });
+						setAddingApartmentFloor(null);
+					}}
+				/>
+			)}
+			{canManage && deletingFloor && (
+				<DeleteFloorDialog
+					floor={deletingFloor}
+					onClose={() => setDeletingFloor(null)}
+					onDelete={async () => {
+						await changeApartments(`floors/${deletingFloor.number}`, "DELETE");
+						setDeletingFloor(null);
+					}}
+				/>
+			)}
 		</section>
 	);
 }
