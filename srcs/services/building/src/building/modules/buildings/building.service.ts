@@ -1328,94 +1328,98 @@ export async function rejectBuildingRoleTransferService(
 }
 
 
+
 export async function changeBuildingMemberRoleService(
-	buildingId: string,
-	memberId: string,
-	userId: string,
-	newRole: "syndic" | "owner",
+    buildingId: string,
+    memberId: string,
+    userId: string,
+    newRole: "syndic" | "owner",
 ) {
-	return prisma.$transaction(async (tx) => {
-		// 1. Vérifier l'immeuble
-		const building = await tx.building.findFirst({
-			where: {
-				code: buildingId,
-			},
-		});
+    return prisma.$transaction(async (tx) => {
+        // 1. Récupérer l'immeuble et verrouiller sa ligne
+        const building = await tx.building.findFirst({
+            where: { code: buildingId },
+        });
 
-		if (!building) {
-			return null;
-		}
+        if (!building) return null;
 
-		// 2. Vérifier que l'utilisateur connecté possède
-		// le rôle qu'il souhaite transférer
-		const currentUser = await tx.buildingMember.findFirst({
-			where: {
-				building_id: building.id,
-				user_id: userId,
-				role: newRole,
-				status: "active",
-			},
-		});
+        await tx.$queryRaw`
+            SELECT id FROM buildings
+            WHERE id = ${building.id}::uuid
+            FOR UPDATE
+        `;
 
-		if (!currentUser) {
-			return { error: "PERMISSION_DENIED" as const };
-		}
+        // 2. Vérifier les permissions du demandeur
+        const currentUser = await tx.buildingMember.findFirst({
+            where: {
+                building_id: building.id,
+                user_id: userId,
+                status: "active",
+            },
+        });
 
-		// 3. Récupérer le membre cible
-		const targetMember = await tx.buildingMember.findFirst({
-			where: {
-				id: memberId,
-				building_id: building.id,
-				status: "active",
-			},
-		});
+        if (!currentUser) {
+            return { error: "PERMISSION_DENIED" as const };
+        }
 
-		if (!targetMember) {
-			return { error: "MEMBER_NOT_FOUND" as const };
-		}
+        // Seul Owner peut attribuer le rôle Syndic.
+        // Owner ou Syndic peut transférer le rôle Owner.
+        if (
+            (newRole === "syndic" && currentUser.role !== "owner") ||
+            (newRole === "owner" && currentUser.role !== "owner" &&
+                currentUser.role !== "syndic")
+        ) {
+            return { error: "PERMISSION_DENIED" as const };
+        }
 
-		if (
-			targetMember.user_id === userId ||
-			targetMember.role !== "resident"
-		) {
-			return { error: "INVALID_TARGET" as const };
-		}
+        // 3. Vérifier le résident cible
+        const targetMember = await tx.buildingMember.findFirst({
+            where: {
+                id: memberId,
+                building_id: building.id,
+                status: "active",
+            },
+        });
 
-		// 4. Récupérer l'ancien titulaire du rôle
-		const currentHolder = await tx.buildingMember.findFirst({
-			where: {
-				building_id: building.id,
-				role: newRole,
-				status: "active",
-			},
-		});
+        if (!targetMember) {
+            return { error: "MEMBER_NOT_FOUND" as const };
+        }
 
-		if (!currentHolder) {
-			return { error: "CURRENT_HOLDER_NOT_FOUND" as const };
-		}
+        if (
+            targetMember.user_id === userId ||
+            targetMember.role !== "resident"
+        ) {
+            return { error: "INVALID_TARGET" as const };
+        }
 
-		// 5. Vérifier que le titulaire est bien l'utilisateur connecté
-		if (currentHolder.id !== currentUser.id) {
-			return { error: "PERMISSION_DENIED" as const };
-		}
+        // 4. Chercher l'ancien titulaire du rôle
+        const currentHolder = await tx.buildingMember.findFirst({
+            where: {
+                building_id: building.id,
+                role: newRole,
+                status: "active",
+            },
+        });
 
-		// 6. Rétrograder l'ancien titulaire
-		await tx.buildingMember.update({
-			where: { id: currentHolder.id },
-			data: { role: "resident" },
-		});
+        // 5. Si un ancien titulaire existe, le rétrograder
+        if (currentHolder) {
+            await tx.buildingMember.update({
+                where: { id: currentHolder.id },
+                data: { role: "resident" },
+            });
+        }
 
-		// 7. Promouvoir le résident cible
-		const updatedMember = await tx.buildingMember.update({
-			where: { id: targetMember.id },
-			data: { role: newRole },
-			include: {
-				apartments: true,
-			},
-		});
+        // 6. Attribuer directement le rôle au résident
+        const updatedMember = await tx.buildingMember.update({
+            where: { id: targetMember.id },
+            data: { role: newRole },
+            include: {
+                apartments: true,
+            },
+        });
 
-		return updatedMember;
-	});
+        return updatedMember;
+    });
 }
 
 

@@ -1189,10 +1189,6 @@ export async function changeBuildingMemberRole(
 					status: 400,
 					message: "The target member cannot receive this role",
 				},
-				CURRENT_HOLDER_NOT_FOUND: {
-					status: 409,
-					message: "Current role holder not found",
-				},
 				ROLE_ALREADY_ASSIGNED: {
 					status: 409,
 					message: "This role is already assigned to this member",
