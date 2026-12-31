@@ -1139,7 +1139,6 @@ export async function createBuildingRoleTransferService(
                     current_holder_id: currentHolder?.id ?? null,
                     new_holder_id: newHolder.id,
                     role: data.role,
-                    leave_building: data.leave_building ?? false,
                 },
             }),
         };
@@ -1313,9 +1312,7 @@ export async function acceptBuildingRoleTransferService(
         if (currentHolder) {
             await tx.buildingMember.update({
                 where: { id: currentHolder.id },
-                data: transfer.leave_building
-                    ? { status: "inactive" }
-                    : { role: "resident" },
+                data: { role: "resident" },
             });
         }
 
@@ -1410,7 +1407,6 @@ export async function changeBuildingMemberRoleService(
     memberId: string,
     userId: string,
     newRole: "syndic" | "owner",
-    leaveBuilding: boolean = false,
 ) {
     const UUID_REGEX =
         /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -1482,15 +1478,19 @@ export async function changeBuildingMemberRoleService(
             },
         });
 
+		if (newRole === "owner" && currentHolder && currentUser.role !== "owner")
+    		return { error: "PERMISSION_DENIED" as const };
+
+		if (newRole === "syndic" && currentUser.role !== "owner" && currentHolder?.id !== currentUser.id)
+    		return { error: "PERMISSION_DENIED" as const };
+
         // 7. Release the current role
         if (currentHolder) {
             await tx.buildingMember.update({
                 where: {
                     id: currentHolder.id,
                 },
-                data: leaveBuilding
-                    ? { status: "inactive" }
-                    : { role: "resident" },
+                data: { role: "resident" },
             });
         }
 

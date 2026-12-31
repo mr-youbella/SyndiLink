@@ -360,10 +360,6 @@ export const createBuildingRoleTransferBodySchema = {
             type: "string",
             enum: ["owner", "syndic"],
         },
-        leave_building: {
-            type: "boolean",
-            default: false,
-        },
     },
     required: ["new_holder_id", "role"],
     additionalProperties: false,

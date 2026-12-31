@@ -230,7 +230,7 @@ function MemberDetails({
 					<Avatar initials={member.initials} large />
 
 					<div>
-						<h3 className="text-2xl font-bold">{member.name}</h3>
+						<h3 className="text-2xl font-bold">{member.user_id.split('-')[0]}</h3>
 						<p className="text-[#5d625f]">{member.username}</p>
 
 						<div className="mt-2">
@@ -335,7 +335,7 @@ function TransferModal({
 	type: TransferType;
 	loading: boolean;
 }) {
-	const [leaveBuilding, setLeaveBuilding] = useState(false);
+	// const [leaveBuilding, setLeaveBuilding] = useState(false);
 
 	const roleLabel = {
 		Owner: messages[lang].members.filters.owner,
@@ -408,7 +408,7 @@ function TransferModal({
 					<Avatar initials={member.initials} />
 
 					<div className="min-w-0 flex-1">
-						<b>{member.name}</b>
+						<b>{member.user_id.split('-')[0]}</b>
 
 						<p className="text-sm text-[#626662]">
 							{member.username}
@@ -421,28 +421,6 @@ function TransferModal({
 				</div>
 
 
-
-				{/* Leave Building */}
-				<label className="mt-5 flex cursor-pointer items-start gap-3">
-					<input
-						type="checkbox"
-						checked={leaveBuilding}
-						onChange={(event) =>
-							setLeaveBuilding(event.target.checked)
-						}
-						className="mt-1 h-5 w-5 accent-[#276344]"
-					/>
-
-					<span>
-						<b className="text-sm">
-							{messages[lang].members.transfer.leaveBuilding}
-						</b>
-
-						<span className="block text-xs text-[#666b67]">
-							{messages[lang].members.transfer.leaveHint}
-						</span>
-					</span>
-				</label>
 
 				{/* Actions */}
 				<div className="mt-6 flex flex-col-reverse gap-3 border-t border-[#e1e2e1] pt-4 sm:flex-row sm:justify-end">
@@ -457,7 +435,7 @@ function TransferModal({
 
 					<button
 						type="button"
-						onClick={() => onConfirm(leaveBuilding)}
+						onClick={() => onConfirm(false)}
 						disabled={loading}
 						className="rounded-xl bg-[#286344] px-7 py-3 font-semibold text-white hover:bg-[#1d5037] disabled:opacity-50"
 					>
@@ -544,7 +522,7 @@ export default function Members() {
 	const [copied, setCopied] = useState(false);
 
 	const filteredMembers = members.filter((member) => {
-		const matchesQuery = `${member.name} ${member.username}`
+		const matchesQuery = `${member.user_id.split('-')[0]} ${member.username}`
 			.toLowerCase()
 			.includes(query.toLowerCase());
 
@@ -572,13 +550,12 @@ export default function Members() {
 			console.error("Failed to copy invitation link:", error);
 		}
 	};
-	const handleConfirmTransfer = async (leaveBuilding: boolean) => {
+	const handleConfirmTransfer = async () => {
 		if (!transferTarget || !transferType) return;
 
 		await handleChangeRole(
 			transferTarget,
 			transferType,
-			leaveBuilding,
 		);
 	};
 	const handleOpenTransfer = (
@@ -596,6 +573,9 @@ export default function Members() {
 
 	const myRole = members.find((value) => value.isYou === true)?.role;
 	const isManager = myRole === "Owner" || myRole === "Syndic";
+	const hasOwner = members.some((member) => member.role === "Owner");
+
+	const canTransferOwnership = myRole === "Owner" || (myRole === "Syndic" && !hasOwner);
 	// const currentHolder = transferType
 	// 	? members.find((m) =>
 	// 		m.role === (transferType === "syndic" ? "Syndic" : "Owner")
@@ -653,7 +633,6 @@ export default function Members() {
 	const handleChangeRole = async (
 		member: Member,
 		newRole: "syndic" | "owner",
-		leaveBuilding: boolean,
 	) => {
 		if (changingRole) return;
 
@@ -672,7 +651,6 @@ export default function Members() {
 					credentials: "include",
 					body: JSON.stringify({
 						role: newRole,
-						leave_building: leaveBuilding,
 					}),
 				},
 			);
@@ -712,7 +690,7 @@ export default function Members() {
 		if (member.role !== "Resident" || !isManager) return;
 
 		const confirmed = window.confirm(
-			`Are you sure you want to remove ${member.name} from this building?`
+			`Are you sure you want to remove ${member.user_id.split('-')[0]} from this building?`
 		);
 
 		if (!confirmed) return;
@@ -1117,7 +1095,7 @@ export default function Members() {
 
 														<div>
 															<div className="font-semibold">
-																{member.name}
+																{member.user_id.split('-')[0]}
 
 																{member.isYou && (
 																	<span className="ms-2 rounded-md bg-[#deebdf] px-2 py-1 text-xs font-medium text-[#286044]">
@@ -1173,7 +1151,7 @@ export default function Members() {
 															)
 														}
 														className="grid h-10 w-12 place-items-center rounded-xl border border-[#dce0dc] hover:border-[#80a08c]"
-														aria-label={`${t.table.actions} ${member.name}`}
+														aria-label={`${t.table.actions} ${member.user_id.split('-')[0]}`}
 													>
 														<Ellipsis className="h-5 w-5" />
 													</button>
@@ -1225,11 +1203,14 @@ export default function Members() {
 																				}}
 																			>
 																				<ArrowRightLeft className="h-5 w-5" />
-																				{t.menu.replaceSyndic}
+
+																				{myRole === "Owner"
+																					? t.menu.replaceSyndic
+																					: t.menu.transferOwner}
 																			</button>
 																		)}
 
-																		{isManager && (member.role === "Resident" || member.role === "Syndic") && (
+																		{canTransferOwnership && !member.isYou && (member.role === "Resident" || member.role === "Syndic") && (
 																			<button
 																				type="button"
 																				disabled={changingRole}

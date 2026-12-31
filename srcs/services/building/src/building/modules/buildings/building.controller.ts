@@ -1137,7 +1137,6 @@ export async function changeBuildingMemberRole(
         };
         Body: {
             role: "syndic" | "owner";
-            leave_building?: boolean;
         };
     }>,
     reply: FastifyReply,
@@ -1153,7 +1152,7 @@ export async function changeBuildingMemberRole(
         }
 
         const { id, memberId } = request.params;
-        const { role, leave_building = false } = request.body;
+        const { role } = request.body;
 
         if (role !== "syndic" && role !== "owner") {
             return reply.code(400).send({
@@ -1167,7 +1166,6 @@ export async function changeBuildingMemberRole(
             memberId,
             userId,
             role,
-            leave_building,
         );
 
         if (!result) {
