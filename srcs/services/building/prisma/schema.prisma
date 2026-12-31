@@ -136,6 +136,7 @@ model Apartment {
     building_id  String @db.Uuid
     number       String @db.VarChar(50)
     floor_number Int    @default(0)
+    external_name String? @db.VarChar(120)
 
     building      Building               @relation(fields: [building_id], references: [id], onDelete: Cascade)
     members       ApartmentMember[]

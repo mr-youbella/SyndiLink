@@ -1,3 +1,4 @@
+import { apartmentRoutes } from "../apartments/routes/apartments.js";
 //construit et configure ton application Fastify.
 import Fastify from "fastify";//crée le serveur HTTP.
 
@@ -71,5 +72,6 @@ export async function buildApp() {
 	await app.register(buildingInternalRoutes, {
 		prefix: "/internal/buildings",
 	});
+	await app.register(apartmentRoutes);
 	return app;
 }
