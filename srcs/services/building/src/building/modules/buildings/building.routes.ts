@@ -280,6 +280,7 @@ export async function buildingRoutes(
 		};
 		Body: {
 			role: "syndic" | "owner";
+			leave_building?: boolean;
 		};
 	}>(
 		"/:id/members/:memberId/role",

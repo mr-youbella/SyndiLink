@@ -266,39 +266,48 @@ export async function getBuildingByIdService(
 // DELETE BUILDING
 // ===================================
 
+
 export async function deleteBuildingService(
-	buildingId: string,
-	userId: string,
+    buildingId: string,
+    userId: string,
 ) {
-	return prisma.$transaction(async (tx) => {
-		const building = await tx.building.findFirst({
-			where: {
-				id: buildingId,
-				created_by: userId,
-				members: {
-					some: {
-						user_id: userId,
-						role: {
-							in: ["owner", "syndic"],
-						},
-					},
-				},
-			},
-		});
+    return prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`
+            SELECT "id"
+            FROM "buildings"
+            WHERE "id" = ${buildingId}::uuid
+            FOR UPDATE
+        `;
 
-		if (!building) {
-			return null;
-		}
+        const building = await tx.building.findFirst({
+            where: {
+                id: buildingId,
+                members: {
+                    some: {
+                        user_id: userId,
+                        status: "active",
+                        role: {
+                            in: ["owner", "syndic"],
+                        },
+                    },
+                },
+            },
+        });
 
-		await tx.building.delete({
-			where: {
-				id: buildingId,
-			},
-		});
+        if (!building) {
+            return null;
+        }
 
-		return building;
-	});
+        await tx.building.delete({
+            where: {
+                id: buildingId,
+            },
+        });
+
+        return building;
+    });
 }
+
 
 
 
@@ -995,122 +1004,133 @@ export async function rejectBuildingJoinRequestService(
 // CREATE BUILDING ROLE TRANSFER
 // ===================================
 
+
 export async function createBuildingRoleTransferService(
-	buildingIdentifier: string,
-	userId: string,
-	data: CreateBuildingRoleTransferBody,
+    buildingIdentifier: string,
+    userId: string,
+    data: CreateBuildingRoleTransferBody,
 ) {
-	const UUID_REGEX =
-		/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    const UUID_REGEX =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-	const building = UUID_REGEX.test(buildingIdentifier)
-		? await prisma.building.findUnique({
-			where: { id: buildingIdentifier },
-			select: { id: true },
-		})
-		: await prisma.building.findUnique({
-			where: { code: buildingIdentifier },
-			select: { id: true },
-		});
+    const building = UUID_REGEX.test(buildingIdentifier)
+        ? await prisma.building.findUnique({
+              where: { id: buildingIdentifier },
+              select: { id: true },
+          })
+        : await prisma.building.findUnique({
+              where: { code: buildingIdentifier },
+              select: { id: true },
+          });
 
-	if (!building) return null;
+    if (!building) return null;
 
-	return prisma.$transaction(async (tx) => {
-		// Éviter les transferts concurrents sur le même immeuble.
-		await tx.$queryRaw`
+    return prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`
             SELECT "id"
             FROM "buildings"
             WHERE "id" = ${building.id}::uuid
             FOR UPDATE
         `;
 
-		// Seul le propriétaire peut lancer un transfert.
-		const requester = await tx.buildingMember.findFirst({
-			where: {
-				building_id: building.id,
-				user_id: userId,
-				status: "active",
-				role: "owner",
-			},
-		});
+        const requester = await tx.buildingMember.findFirst({
+            where: {
+                building_id: building.id,
+                user_id: userId,
+                status: "active",
+            },
+        });
 
-		if (!requester) {
-			return { error: "PERMISSION_DENIED" as const };
-		}
+        if (!requester) {
+            return { error: "PERMISSION_DENIED" as const };
+        }
 
-		// Vérifier le membre ciblé.
-		const newHolder = await tx.buildingMember.findFirst({
-			where: {
-				id: data.new_holder_id,
-				building_id: building.id,
-				status: "active",
-			},
-		});
+        const currentHolder = await tx.buildingMember.findFirst({
+            where: {
+                building_id: building.id,
+                role: data.role,
+                status: "active",
+            },
+        });
 
-		if (!newHolder) {
-			return { error: "TARGET_NOT_FOUND" as const };
-		}
+        // Autorisations selon le rôle demandé.
+        if (data.role === "syndic") {
+            // Seul le propriétaire ou le syndic actuel peut transférer le syndic.
+            if (
+                requester.role !== "owner" &&
+                !(requester.role === "syndic" &&
+                  currentHolder?.id === requester.id)
+            ) {
+                return { error: "PERMISSION_DENIED" as const };
+            }
 
-		if (newHolder.id === requester.id) {
-			return { error: "INVALID_TARGET" as const };
-		}
+            if (!currentHolder) {
+                return { error: "CURRENT_HOLDER_NOT_FOUND" as const };
+            }
+        }
 
-		// Le remplacement du syndic cible un résident.
-		if (
-			data.role === "syndic" &&
-			newHolder.role !== "resident"
-		) {
-			return { error: "INVALID_TARGET_ROLE" as const };
-		}
+        if (data.role === "owner") {
+            // Si un propriétaire existe, seul celui-ci peut transférer son rôle.
+            if (currentHolder) {
+                if (requester.id !== currentHolder.id) {
+                    return { error: "PERMISSION_DENIED" as const };
+                }
+            } else {
+                // Sans propriétaire, le syndic actif peut proposer un propriétaire.
+                if (requester.role !== "syndic") {
+                    return { error: "PERMISSION_DENIED" as const };
+                }
+            }
+        }
 
-		// Le nouveau propriétaire doit être résident ou syndic.
-		if (
-			data.role === "owner" &&
-			!["resident", "syndic"].includes(newHolder.role)
-		) {
-			return { error: "INVALID_TARGET_ROLE" as const };
-		}
+        const newHolder = await tx.buildingMember.findFirst({
+            where: {
+                id: data.new_holder_id,
+                building_id: building.id,
+                status: "active",
+            },
+        });
 
-		// Vérifier qu'aucune demande du même rôle n'est déjà en attente.
-		const existingRequest = await tx.buildingRoleTransfer.findFirst({
-			where: {
-				building_id: building.id,
-				role: data.role,
-				status: "pending",
-			},
-		});
+        if (!newHolder) {
+            return { error: "TARGET_NOT_FOUND" as const };
+        }
 
-		if (existingRequest) {
-			return { error: "TRANSFER_ALREADY_PENDING" as const };
-		}
+        if (newHolder.id === requester.id) {
+            return { error: "INVALID_TARGET" as const };
+        }
 
-		// Récupérer le titulaire actuel du rôle.
-		const currentHolder = await tx.buildingMember.findFirst({
-			where: {
-				building_id: building.id,
-				role: data.role,
-				status: "active",
-			},
-		});
+        // Le destinataire doit être résident.
+        if (newHolder.role !== "resident") {
+            return { error: "INVALID_TARGET_ROLE" as const };
+        }
 
-		if (data.role === "owner" && !currentHolder) {
-			return { error: "CURRENT_HOLDER_NOT_FOUND" as const };
-		}
+        const existingRequest = await tx.buildingRoleTransfer.findFirst({
+            where: {
+                building_id: building.id,
+                role: data.role,
+                status: "pending",
+            },
+        });
 
-		return {
-			transfer: await tx.buildingRoleTransfer.create({
-				data: {
-					building_id: building.id,
-					requested_by_id: userId,
-					current_holder_id: currentHolder?.id ?? null,
-					new_holder_id: newHolder.id,
-					role: data.role,
-					leave_building: data.leave_building ?? false,
-				},
-			}),
-		};
-	});
+        if (existingRequest) {
+            return { error: "TRANSFER_ALREADY_PENDING" as const };
+        }
+
+        return {
+            transfer: await tx.buildingRoleTransfer.create({
+                data: {
+                    building_id: building.id,
+                    requested_by_id: userId,
+                    current_holder_id: currentHolder?.id ?? null,
+                    new_holder_id: newHolder.id,
+                    role: data.role,
+                    leave_building: data.leave_building ?? false,
+                },
+            }),
+        };
+    });
 }
+
 
 // ===================================
 // GET BUILDING ROLE TRANSFERS
@@ -1164,103 +1184,144 @@ export async function getBuildingRoleTransfersService(
 // ACCEPT BUILDING ROLE TRANSFER
 // ===================================
 
+
 export async function acceptBuildingRoleTransferService(
-	buildingIdentifier: string,
-	requestId: string,
-	userId: string,
+    buildingIdentifier: string,
+    requestId: string,
+    userId: string,
 ) {
-	const UUID_REGEX =
-		/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    const UUID_REGEX =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-	const building = UUID_REGEX.test(buildingIdentifier)
-		? await prisma.building.findUnique({
-			where: { id: buildingIdentifier },
-			select: { id: true },
-		})
-		: await prisma.building.findUnique({
-			where: { code: buildingIdentifier },
-			select: { id: true },
-		});
+    const building = UUID_REGEX.test(buildingIdentifier)
+        ? await prisma.building.findUnique({
+              where: { id: buildingIdentifier },
+              select: { id: true },
+          })
+        : await prisma.building.findUnique({
+              where: { code: buildingIdentifier },
+              select: { id: true },
+          });
 
-	if (!building) return null;
+    if (!building) return null;
 
-	return prisma.$transaction(async (tx) => {
-		await tx.$queryRaw`
+    return prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`
             SELECT "id"
             FROM "buildings"
             WHERE "id" = ${building.id}::uuid
             FOR UPDATE
         `;
 
-		const transfer = await tx.buildingRoleTransfer.findFirst({
-			where: {
-				id: requestId,
-				building_id: building.id,
-			},
-		});
+        const transfer = await tx.buildingRoleTransfer.findFirst({
+            where: {
+                id: requestId,
+                building_id: building.id,
+            },
+        });
 
-		if (!transfer) {
-			return { error: "TRANSFER_NOT_FOUND" as const };
-		}
+        if (!transfer) {
+            return { error: "TRANSFER_NOT_FOUND" as const };
+        }
 
-		if (transfer.status !== "pending") {
-			return { error: "TRANSFER_NOT_PENDING" as const };
-		}
+        if (transfer.status !== "pending") {
+            return { error: "TRANSFER_NOT_PENDING" as const };
+        }
 
-		// Seul le destinataire peut accepter.
-		const newHolder = await tx.buildingMember.findFirst({
-			where: {
-				id: transfer.new_holder_id,
-				building_id: building.id,
-				user_id: userId,
-				status: "active",
-			},
-		});
+        const newHolder = await tx.buildingMember.findFirst({
+            where: {
+                id: transfer.new_holder_id,
+                building_id: building.id,
+                user_id: userId,
+                status: "active",
+                role: "resident",
+            },
+        });
 
-		if (!newHolder) {
-			return { error: "PERMISSION_DENIED" as const };
-		}
+        if (!newHolder) {
+            return { error: "PERMISSION_DENIED" as const };
+        }
 
-		// Vérifier que l'ancien titulaire existe toujours.
-		if (transfer.current_holder_id) {
-			const currentHolder = await tx.buildingMember.findFirst({
-				where: {
-					id: transfer.current_holder_id,
-					building_id: building.id,
-					role: transfer.role,
-					status: "active",
-				},
-			});
+        const requester = await tx.buildingMember.findFirst({
+            where: {
+                building_id: building.id,
+                user_id: transfer.requested_by_id,
+                status: "active",
+            },
+        });
 
-			if (!currentHolder) {
-				return { error: "CURRENT_HOLDER_NOT_FOUND" as const };
-			}
+        if (!requester) {
+            return { error: "STALE_TRANSFER" as const };
+        }
 
-			await tx.buildingMember.update({
-				where: { id: currentHolder.id },
-				data: transfer.leave_building
-					? { status: "inactive" }
-					: { role: "resident" },
-			});
-		}
+        const currentHolder = transfer.current_holder_id
+            ? await tx.buildingMember.findFirst({
+                  where: {
+                      id: transfer.current_holder_id,
+                      building_id: building.id,
+                      role: transfer.role,
+                      status: "active",
+                  },
+              })
+            : null;
 
-		// Attribuer le nouveau rôle.
-		await tx.buildingMember.update({
-			where: { id: newHolder.id },
-			data: { role: transfer.role },
-		});
+        if (transfer.current_holder_id && !currentHolder) {
+            return { error: "STALE_TRANSFER" as const };
+        }
 
-		return {
-			transfer: await tx.buildingRoleTransfer.update({
-				where: { id: transfer.id },
-				data: {
-					status: "accepted",
-					reviewed_at: new Date(),
-				},
-			}),
-		};
-	});
+        if (transfer.role === "syndic") {
+            const requesterIsOwner = requester.role === "owner";
+            const requesterIsCurrentSyndic =
+                requester.role === "syndic" &&
+                currentHolder?.id === requester.id;
+
+            if (!requesterIsOwner && !requesterIsCurrentSyndic) {
+                return { error: "STALE_TRANSFER" as const };
+            }
+
+            if (!currentHolder) {
+                return { error: "STALE_TRANSFER" as const };
+            }
+        }
+
+        if (transfer.role === "owner") {
+            if (currentHolder) {
+                if (requester.id !== currentHolder.id) {
+                    return { error: "STALE_TRANSFER" as const };
+                }
+            } else if (requester.role !== "syndic") {
+                return { error: "STALE_TRANSFER" as const };
+            }
+        }
+
+        // Libérer l'ancien titulaire, s'il existe.
+        if (currentHolder) {
+            await tx.buildingMember.update({
+                where: { id: currentHolder.id },
+                data: transfer.leave_building
+                    ? { status: "inactive" }
+                    : { role: "resident" },
+            });
+        }
+
+        // Utiliser impérativement le rôle demandé dans la demande.
+        await tx.buildingMember.update({
+            where: { id: newHolder.id },
+            data: { role: transfer.role },
+        });
+
+        return {
+            transfer: await tx.buildingRoleTransfer.update({
+                where: { id: transfer.id },
+                data: {
+                    status: "accepted",
+                    reviewed_at: new Date(),
+                },
+            }),
+        };
+    });
 }
+
 
 // ===================================
 // REJECT BUILDING ROLE TRANSFER
@@ -1330,31 +1391,46 @@ export async function rejectBuildingRoleTransferService(
 
 
 export async function changeBuildingMemberRoleService(
-    buildingId: string,
+    buildingIdentifier: string,
     memberId: string,
     userId: string,
     newRole: "syndic" | "owner",
+    leaveBuilding: boolean = false,
 ) {
+    const UUID_REGEX =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
     return prisma.$transaction(async (tx) => {
-        // 1. Récupérer l'immeuble et verrouiller sa ligne
-        const building = await tx.building.findFirst({
-            where: { code: buildingId },
-        });
+        // 1. Find building by UUID or public code
+        const building = UUID_REGEX.test(buildingIdentifier)
+            ? await tx.building.findUnique({
+                  where: { id: buildingIdentifier },
+                  select: { id: true },
+              })
+            : await tx.building.findUnique({
+                  where: { code: buildingIdentifier },
+                  select: { id: true },
+              });
 
         if (!building) return null;
 
+        // 2. Lock building to prevent concurrent role changes
         await tx.$queryRaw`
-            SELECT id FROM buildings
-            WHERE id = ${building.id}::uuid
+            SELECT "id"
+            FROM "buildings"
+            WHERE "id" = ${building.id}::uuid
             FOR UPDATE
         `;
 
-        // 2. Vérifier les permissions du demandeur
+        // 3. Verify current user is an active manager
         const currentUser = await tx.buildingMember.findFirst({
             where: {
                 building_id: building.id,
                 user_id: userId,
                 status: "active",
+                role: {
+                    in: ["owner", "syndic"],
+                },
             },
         });
 
@@ -1362,17 +1438,7 @@ export async function changeBuildingMemberRoleService(
             return { error: "PERMISSION_DENIED" as const };
         }
 
-        // Seul Owner peut attribuer le rôle Syndic.
-        // Owner ou Syndic peut transférer le rôle Owner.
-        if (
-            (newRole === "syndic" && currentUser.role !== "owner") ||
-            (newRole === "owner" && currentUser.role !== "owner" &&
-                currentUser.role !== "syndic")
-        ) {
-            return { error: "PERMISSION_DENIED" as const };
-        }
-
-        // 3. Vérifier le résident cible
+        // 4. Find target active member
         const targetMember = await tx.buildingMember.findFirst({
             where: {
                 id: memberId,
@@ -1385,6 +1451,7 @@ export async function changeBuildingMemberRoleService(
             return { error: "MEMBER_NOT_FOUND" as const };
         }
 
+        // 5. Target must be another resident
         if (
             targetMember.user_id === userId ||
             targetMember.role !== "resident"
@@ -1392,7 +1459,7 @@ export async function changeBuildingMemberRoleService(
             return { error: "INVALID_TARGET" as const };
         }
 
-        // 4. Chercher l'ancien titulaire du rôle
+        // 6. Find the current holder of the requested role
         const currentHolder = await tx.buildingMember.findFirst({
             where: {
                 building_id: building.id,
@@ -1401,18 +1468,26 @@ export async function changeBuildingMemberRoleService(
             },
         });
 
-        // 5. Si un ancien titulaire existe, le rétrograder
+        // 7. Release the current role
         if (currentHolder) {
             await tx.buildingMember.update({
-                where: { id: currentHolder.id },
-                data: { role: "resident" },
+                where: {
+                    id: currentHolder.id,
+                },
+                data: leaveBuilding
+                    ? { status: "inactive" }
+                    : { role: "resident" },
             });
         }
 
-        // 6. Attribuer directement le rôle au résident
+        // 8. Assign the role directly to the selected resident
         const updatedMember = await tx.buildingMember.update({
-            where: { id: targetMember.id },
-            data: { role: newRole },
+            where: {
+                id: targetMember.id,
+            },
+            data: {
+                role: newRole,
+            },
             include: {
                 apartments: true,
             },

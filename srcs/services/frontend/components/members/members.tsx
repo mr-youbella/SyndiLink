@@ -82,18 +82,7 @@ type ApiJoinRequest = {
 	}[];
 };
 
-type ApiRoleTransfer = {
-	id: string;
-	building_id: string;
-	requested_by_id: string;
-	current_holder_id: string | null;
-	new_holder_id: string;
-	role: "owner" | "syndic";
-	leave_building: boolean;
-	status: "pending" | "accepted" | "rejected";
-	created_at: string;
-	reviewed_at: string | null;
-};
+
 
 type ApiMember = {
 	id: string;
@@ -431,11 +420,7 @@ function TransferModal({
 					</span>
 				</div>
 
-				{/* Acceptance Notice */}
-				<div className="mt-6 rounded-xl bg-[#e7f1e7] p-4 text-sm leading-6">
-					{member.name.split(" ")[0]}{" "}
-					{messages[lang].members.transfer.acceptanceNotice}
-				</div>
+
 
 				{/* Leave Building */}
 				<label className="mt-5 flex cursor-pointer items-start gap-3">
@@ -553,10 +538,6 @@ export default function Members() {
 	// );
 	// const [transferTarget, setTransferTarget] = useState<Member | null>(null);
 	const [pendingRequests, setPendingRequests] = useState<JoinRequest[]>([]);
-	const [roleTransfers, setRoleTransfers] = useState<ApiRoleTransfer[]>([]);
-	const [loadingTransfers, setLoadingTransfers] = useState(false);
-	const [transfersError, setTransfersError] = useState<string | null>(null);
-	const [processingTransferId, setProcessingTransferId] = useState<string | null>(null);
 	const [loadingRequests, setLoadingRequests] = useState(true);
 	const [requestsError, setRequestsError] = useState<string | null>(null);
 	const [processingRequestId, setProcessingRequestId] = useState<string | null>(null);
@@ -591,20 +572,20 @@ export default function Members() {
 			console.error("Failed to copy invitation link:", error);
 		}
 	};
-	const handleConfirmTransfer = async () => {
+	const handleConfirmTransfer = async (leaveBuilding: boolean) => {
 		if (!transferTarget || !transferType) return;
 
-		await handleChangeRole(transferTarget, transferType);
+		await handleChangeRole(
+			transferTarget,
+			transferType,
+			leaveBuilding,
+		);
 	};
 	const handleOpenTransfer = (
 		member: Member,
 		type: TransferType,
 	) => {
-		if (member.role !== "Resident") return;
-
-		if (type === "syndic" && myRole !== "Owner") return;
-
-		if (type === "owner" && !isManager) return;
+		if (member.role !== "Resident" || !isManager) return;
 
 		setTransferType(type);
 		setTransferTarget(member);
@@ -614,7 +595,6 @@ export default function Members() {
 
 
 	const myRole = members.find((value) => value.isYou === true)?.role;
-	const currentMember = members.find((member) => member.isYou);
 	const isManager = myRole === "Owner" || myRole === "Syndic";
 	// const currentHolder = transferType
 	// 	? members.find((m) =>
@@ -669,9 +649,11 @@ export default function Members() {
 	//ajouuuuuuuuuuuuuuuuuuuuuuuuut
 	const [changingRole, setChangingRole] = useState(false);
 
+
 	const handleChangeRole = async (
 		member: Member,
-		newRole: "owner" | "syndic",
+		newRole: "syndic" | "owner",
+		leaveBuilding: boolean,
 	) => {
 		if (changingRole) return;
 
@@ -680,7 +662,7 @@ export default function Members() {
 			setMembersError(null);
 
 			const response = await fetch(
-				`${API_URL}/api/buildings/${encodeURIComponent(buildingId)}/members/${encodeURIComponent(member.id)}/role`,
+				`/api/buildings/${encodeURIComponent(buildingId)}/members/${encodeURIComponent(member.id)}/role`,
 				{
 					method: "PATCH",
 					headers: {
@@ -690,6 +672,7 @@ export default function Members() {
 					credentials: "include",
 					body: JSON.stringify({
 						role: newRole,
+						leave_building: leaveBuilding,
 					}),
 				},
 			);
@@ -697,48 +680,31 @@ export default function Members() {
 			const result = await response.json();
 
 			if (!response.ok || !result.success) {
-				throw new Error(result.message || "Failed to update member role.");
+				throw new Error(
+					result.message || "Failed to change member role.",
+				);
 			}
 
-			// Actualiser les membres
-			const refreshResponse = await fetch(
-				`${API_URL}/api/buildings/${encodeURIComponent(buildingId)}/members`,
-				{
-					headers: {
-						"x-user-id": developmentUserId,
-					},
-					credentials: "include",
-				},
-			);
-
-			const refreshResult = await refreshResponse.json();
-
-			if (!refreshResponse.ok || !refreshResult.success) {
-				throw new Error("Failed to refresh members.");
-			}
-
-			setMembers(
-				refreshResult.data.map((item: ApiMember) =>
-					mapMember(item, developmentUserId, locale),
-				),
-			);
-
+			// Fermer la fenêtre après la modification réussie.
 			setTransferTarget(null);
 			setTransferType(null);
-			setMenuFor(null);
+
+			// Actualiser la liste des membres.
+			await refreshMembers();
 
 		} catch (error) {
-			console.error("Failed to create role transfer:", error);
+			console.error("Change member role error:", error);
 
 			setMembersError(
 				error instanceof Error
 					? error.message
-					: "Something went wrong.",
+					: "Failed to change member role.",
 			);
 		} finally {
 			setChangingRole(false);
 		}
 	};
+
 
 	const [removingMemberId, setRemovingMemberId] = useState<string | null>(null);
 
@@ -897,160 +863,56 @@ export default function Members() {
 			isYou: member.user_id === currentUserId,
 		};
 	}
-	const fetchRoleTransfers = async () => {
-		try {
-			setLoadingTransfers(true);
-			setTransfersError(null);
-
-			const response = await fetch(
-				`${API_URL}/api/buildings/${encodeURIComponent(buildingId)}/role-transfers`,
-				{
-					headers: {
-						"x-user-id": developmentUserId,
-					},
-					credentials: "include",
+	const refreshMembers = async () => {
+		const response = await fetch(
+			`/api/buildings/${encodeURIComponent(buildingId)}/members`,
+			{
+				headers: {
+					"x-user-id": developmentUserId,
 				},
+				credentials: "include",
+			},
+		);
+
+		const result = await response.json();
+
+		if (!response.ok || !result.success) {
+			throw new Error(
+				result.message || "Failed to refresh members.",
 			);
-
-			const result = await response.json();
-
-			if (!response.ok || !result.success) {
-				throw new Error(
-					result.message || "Failed to fetch role transfer requests.",
-				);
-			}
-
-			setRoleTransfers(result.data);
-		} catch (error) {
-			console.error("Failed to fetch role transfers:", error);
-
-			setTransfersError(
-				error instanceof Error
-					? error.message
-					: "Unable to load role transfer requests.",
-			);
-		} finally {
-			setLoadingTransfers(false);
 		}
+
+		const updatedMembers: ApiMember[] = result.data;
+
+		setMembers(
+			updatedMembers.map((member) =>
+				mapMember(member, developmentUserId, locale),
+			),
+		);
 	};
-	const handleReviewTransfer = async (
-		requestId: string,
-		action: "accept" | "reject",
-	) => {
-		if (processingTransferId) return;
 
-		try {
-			setProcessingTransferId(requestId);
-			setTransfersError(null);
 
-			const response = await fetch(
-				`${API_URL}/api/buildings/${encodeURIComponent(buildingId)}/role-transfers/${encodeURIComponent(requestId)}/${action}`,
-				{
-					method: "PATCH",
-					headers: {
-						"x-user-id": developmentUserId,
-					},
-					credentials: "include",
-				},
-			);
-
-			const result = await response.json();
-
-			if (!response.ok || !result.success) {
-				throw new Error(
-					result.message || `Failed to ${action} transfer request.`,
-				);
-			}
-
-			// Recharger les demandes.
-			await fetchRoleTransfers();
-
-			// Si le résident accepte, recharger également les membres.
-			if (action === "accept") {
-				const refreshResponse = await fetch(
-					`${API_URL}/api/buildings/${encodeURIComponent(buildingId)}/members`,
-					{
-						headers: {
-							"x-user-id": developmentUserId,
-						},
-						credentials: "include",
-					},
-				);
-
-				const refreshResult = await refreshResponse.json();
-
-				if (!refreshResponse.ok || !refreshResult.success) {
-					throw new Error(
-						refreshResult.message || "Failed to refresh members.",
-					);
-				}
-
-				const updatedMembers: ApiMember[] = refreshResult.data;
-
-				setMembers(
-					updatedMembers.map((item) =>
-						mapMember(item, developmentUserId, locale),
-					),
-				);
-			}
-		} catch (error) {
-			console.error(`Failed to ${action} role transfer:`, error);
-
-			setTransfersError(
-				error instanceof Error
-					? error.message
-					: "Something went wrong.",
-			);
-		} finally {
-			setProcessingTransferId(null);
-		}
-	};
 	useEffect(() => {
-		fetchRoleTransfers();
-	}, [buildingId, developmentUserId]);
-	useEffect(() => {
-		async function fetchMembers() {
+		async function loadMembers() {
 			try {
 				setLoadingMembers(true);
 				setMembersError(null);
 
-				const response = await fetch(
-					`${API_URL}/api/buildings/${buildingId}/members`,
-					{
-						headers: {
-							// Utiliser le même mécanisme d'authentification
-							// que dans tes autres appels API.
-							"x-user-id": developmentUserId,
-						},
-						credentials: "include",
-					},
-				);
-
-				const result = await response.json();
-
-				if (!response.ok) {
-					throw new Error(
-						result.message || "Failed to fetch members",
-					);
-				}
-
-				const data = result.data;
-
-				const mappedMembers = data.map((member: ApiMember) =>
-					mapMember(member, developmentUserId, locale)
-				);
-
-				setMembers(mappedMembers);
+				await refreshMembers();
 			} catch (error) {
 				console.error(error);
-				setMembersError("Unable to load members.");
+				setMembersError(
+					error instanceof Error
+						? error.message
+						: "Unable to load members.",
+				);
 			} finally {
 				setLoadingMembers(false);
 			}
 		}
 
-		fetchMembers();
-	}, [buildingId, developmentUserId]);
+		loadMembers();
+	}, [buildingId, locale]);
 
 	useEffect(() => {
 		async function fetchJoinRequests() {
@@ -1352,7 +1214,7 @@ export default function Members() {
 																					.manageApartments
 																			}
 																		</button>
-																		{myRole === "Owner" && member.role === "Resident" && (
+																		{isManager && member.role === "Resident" && (
 																			<button
 																				type="button"
 																				disabled={changingRole}
@@ -1417,131 +1279,7 @@ export default function Members() {
 					</section>
 				)}
 
-				{tab === "requests" && (
-					<section className="mt-5 rounded-2xl border border-[#e0e3e0] bg-white p-5 shadow-sm">
-						<h2 className="text-2xl font-bold">
-							Role transfer requests
-						</h2>
 
-						<p className="mt-1 text-[#626862]">
-							Review requests to transfer building roles.
-						</p>
-
-						{loadingTransfers && (
-							<p className="py-8 text-center text-[#687069]">
-								Loading transfer requests...
-							</p>
-						)}
-
-						{transfersError && (
-							<p className="py-4 text-red-600">
-								{transfersError}
-							</p>
-						)}
-
-						{!loadingTransfers && !transfersError && (
-							<div className="mt-5 space-y-3">
-								{roleTransfers
-									.filter((request) => request.status === "pending")
-									.map((request) => {
-										const requester = members.find(
-											(member) =>
-												member.id === request.requested_by_id,
-										);
-
-										const target = members.find(
-											(member) =>
-												member.id === request.new_holder_id,
-										);
-
-										const isTarget =
-											currentMember?.id === request.new_holder_id;
-
-										return (
-											<div
-												key={request.id}
-												className="rounded-xl border border-[#e0e3e0] p-4"
-											>
-												<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-													<div>
-														<p className="font-semibold">
-															{request.role === "syndic"
-																? "Transfer to Syndic"
-																: "Transfer to Owner"}
-														</p>
-
-														<p className="mt-1 text-sm text-[#626862]">
-															From: {requester?.name ?? "Unknown member"}
-														</p>
-
-														<p className="text-sm text-[#626862]">
-															To: {target?.name ?? "Unknown member"}
-														</p>
-
-														<p className="mt-2 text-xs text-[#777]">
-															{new Date(
-																request.created_at,
-															).toLocaleString(locale)}
-														</p>
-													</div>
-
-													{isTarget && (
-														<div className="flex gap-2">
-															<button
-																type="button"
-																disabled={
-																	processingTransferId === request.id
-																}
-																onClick={() =>
-																	handleReviewTransfer(
-																		request.id,
-																		"accept",
-																	)
-																}
-																className="rounded-xl bg-[#286344] px-4 py-2 font-semibold text-white disabled:opacity-50"
-															>
-																Accept
-															</button>
-
-															<button
-																type="button"
-																disabled={
-																	processingTransferId === request.id
-																}
-																onClick={() =>
-																	handleReviewTransfer(
-																		request.id,
-																		"reject",
-																	)
-																}
-																className="rounded-xl border border-red-300 px-4 py-2 font-semibold text-red-600 disabled:opacity-50"
-															>
-																Reject
-															</button>
-														</div>
-													)}
-												</div>
-
-												{request.leave_building && (
-													<p className="mt-3 text-xs text-[#777]">
-														The requester wants to leave the building after acceptance.
-													</p>
-												)}
-											</div>
-										);
-									})}
-
-								{roleTransfers.filter(
-									(request) => request.status === "pending",
-								).length === 0 && (
-										<p className="py-8 text-center text-[#687069]">
-											No pending role transfer requests.
-										</p>
-									)}
-							</div>
-						)}
-					</section>
-				)}
 
 				{tab === "requests" && isManager && (
 					<section className="mt-5 rounded-2xl border border-[#e0e3e0] bg-white p-5 shadow-sm">

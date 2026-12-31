@@ -851,7 +851,7 @@ export async function createBuildingRoleTransfer(
 			const errors: Record<string, { status: number; message: string }> = {
 				PERMISSION_DENIED: {
 					status: 403,
-					message: "Only the owner can create a role transfer",
+					message: "You are not allowed to create this role transfer",
 				},
 				TARGET_NOT_FOUND: {
 					status: 404,
@@ -1011,6 +1011,10 @@ export async function acceptBuildingRoleTransfer(
 					status: 409,
 					message: "Current role holder not found",
 				},
+				STALE_TRANSFER: {
+					status: 409,
+					message: "This transfer request is no longer valid. Please create a new request.",
+				},
 			};
 
 			const errorCode = result.error;
@@ -1127,109 +1131,15 @@ export async function rejectBuildingRoleTransfer(
 }
 
 export async function changeBuildingMemberRole(
-	request: FastifyRequest<{
-		Params: {
-			id: string;
-			memberId: string;
-		};
-		Body: {
-			role: "syndic" | "owner";
-		};
-	}>,
-	reply: FastifyReply,
-) {
-	try {
-		const userId = request.user?.id;
-
-		if (!userId) {
-			return reply.code(401).send({
-				success: false,
-				message: "Unauthorized",
-			});
-		}
-
-		const { id, memberId } = request.params;
-		const { role } = request.body;
-
-		if (role !== "syndic" && role !== "owner") {
-			return reply.code(400).send({
-				success: false,
-				message: "Invalid role. Only syndic or owner is allowed",
-			});
-		}
-
-		const result = await changeBuildingMemberRoleService(
-			id,
-			memberId,
-			userId,
-			role,
-		);
-
-		if (!result) {
-			return reply.code(404).send({
-				success: false,
-				message: "Building not found",
-			});
-		}
-
-		if ("error" in result) {
-			const errors: Record<
-				string,
-				{ status: number; message: string }
-			> = {
-				PERMISSION_DENIED: {
-					status: 403,
-					message: "Only the owner can change member roles",
-				},
-				MEMBER_NOT_FOUND: {
-					status: 404,
-					message: "Target member not found",
-				},
-				INVALID_TARGET: {
-					status: 400,
-					message: "The target member cannot receive this role",
-				},
-				ROLE_ALREADY_ASSIGNED: {
-					status: 409,
-					message: "This role is already assigned to this member",
-				},
-			};
-
-			const errorCode = result.error;
-
-			if (!errorCode || !errors[errorCode]) {
-				return reply.code(400).send({
-					success: false,
-					message: "Invalid role change request",
-				});
-			}
-
-			const error = errors[errorCode];
-
-			return reply.code(error.status).send({
-				success: false,
-				message: error.message,
-			});
-		}
-
-		return reply.code(200).send({
-			success: true,
-			message: "Member role updated successfully",
-			data: result,
-		});
-	} catch (error) {
-		request.log.error(error);
-
-		return reply.code(500).send({
-			success: false,
-			message: "Failed to update member role",
-		});
-	}
-}
-
-export async function leaveBuilding(
     request: FastifyRequest<{
-        Params: { id: string };
+        Params: {
+            id: string;
+            memberId: string;
+        };
+        Body: {
+            role: "syndic" | "owner";
+            leave_building?: boolean;
+        };
     }>,
     reply: FastifyReply,
 ) {
@@ -1243,41 +1153,131 @@ export async function leaveBuilding(
             });
         }
 
-        const result = await leaveBuildingService(
-            request.params.id,
+        const { id, memberId } = request.params;
+        const { role, leave_building = false } = request.body;
+
+        if (role !== "syndic" && role !== "owner") {
+            return reply.code(400).send({
+                success: false,
+                message: "Invalid role",
+            });
+        }
+
+        const result = await changeBuildingMemberRoleService(
+            id,
+            memberId,
             userId,
+            role,
+            leave_building,
         );
 
         if (!result) {
             return reply.code(404).send({
                 success: false,
-                message: "Building membership not found",
+                message: "Building not found",
             });
         }
 
-        if ("error" in result && result.error === "LAST_MANAGER") {
-            return reply.code(409).send({
+        if ("error" in result) {
+            const errors: Record<
+                string,
+                { status: number; message: string }
+            > = {
+                PERMISSION_DENIED: {
+                    status: 403,
+                    message: "Only active owners or syndics can change roles",
+                },
+                MEMBER_NOT_FOUND: {
+                    status: 404,
+                    message: "Target member not found",
+                },
+                INVALID_TARGET: {
+                    status: 400,
+                    message: "The target must be another active resident",
+                },
+            };
+
+            const error = errors[result.error];
+
+            if (!error) {
+                return reply.code(400).send({
+                    success: false,
+                    message: "Invalid role change request",
+                });
+            }
+
+            return reply.code(error.status).send({
                 success: false,
-                code: "LAST_MANAGER",
-                message:
-                    "You cannot leave this building before transferring your role to another resident.",
+                message: error.message,
             });
         }
 
         return reply.code(200).send({
             success: true,
+            message: "Member role updated successfully",
             data: result,
-            building_deleted: result.building_deleted,
-            message: result.message,
         });
     } catch (error) {
         request.log.error(error);
 
         return reply.code(500).send({
             success: false,
-            message: "Failed to leave building",
+            message: "Failed to update member role",
         });
     }
+}
+
+export async function leaveBuilding(
+	request: FastifyRequest<{
+		Params: { id: string };
+	}>,
+	reply: FastifyReply,
+) {
+	try {
+		const userId = request.user?.id;
+
+		if (!userId) {
+			return reply.code(401).send({
+				success: false,
+				message: "Unauthorized",
+			});
+		}
+
+		const result = await leaveBuildingService(
+			request.params.id,
+			userId,
+		);
+
+		if (!result) {
+			return reply.code(404).send({
+				success: false,
+				message: "Building membership not found",
+			});
+		}
+
+		if ("error" in result && result.error === "LAST_MANAGER") {
+			return reply.code(409).send({
+				success: false,
+				code: "LAST_MANAGER",
+				message:
+					"You cannot leave this building before transferring your role to another resident.",
+			});
+		}
+
+		return reply.code(200).send({
+			success: true,
+			data: result,
+			building_deleted: result.building_deleted,
+			message: result.message,
+		});
+	} catch (error) {
+		request.log.error(error);
+
+		return reply.code(500).send({
+			success: false,
+			message: "Failed to leave building",
+		});
+	}
 }
 
 
