@@ -812,7 +812,7 @@ export default function Members() {
 	function mapMember(
 		member: ApiMember, currentUserId: string, locale: string,
 	): Member {
-		const name = member.name || "Unknown member";
+		const name = member.user_id.split("-")[0];
 
 		const roleMap: Record<ApiMember["role"], Role> = {
 			owner: "Owner",
