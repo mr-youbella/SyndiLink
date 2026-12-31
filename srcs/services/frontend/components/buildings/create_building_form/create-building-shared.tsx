@@ -1,5 +1,6 @@
+import { BuildingLogo } from "@/components/ui/building-logo";
 import type { ChangeEventHandler, InputHTMLAttributes, ReactNode } from 'react';
-import { Building2, Layers, MapPin, Wallet } from 'lucide-react';
+import { Layers, MapPin, Wallet } from 'lucide-react';
 import { messages } from '@/lib/langs/messages';
 import { useLanguage } from '@/lib/langs/language-provider';
 
@@ -15,7 +16,7 @@ export const button =
 export const muted = 'text-sm text-[#5b6961]';
 
 export const sections = [
-	{ id: 'details', Icon: Building2 },
+	{ id: 'details', Icon: BuildingLogo },
 	{ id: 'location', Icon: MapPin },
 	{ id: 'structure', Icon: Layers },
 	{ id: 'contribution', Icon: Wallet },
@@ -188,7 +189,7 @@ export function Section({
 			<div className="flex items-start gap-3">
 				<span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#eaf0e8] text-[#183d35]">
 					<Icon
-						size={20}
+						className="size-5"
 						aria-hidden="true"
 					/>
 				</span>

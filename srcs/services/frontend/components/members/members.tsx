@@ -1,5 +1,7 @@
 "use client";
 
+import { BuildingLogo } from "@/components/ui/building-logo";
+
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ReactQRCode } from "@lglab/react-qr-code";
@@ -12,7 +14,6 @@ import { removeBuildingMember } from "@/lib/api/buildings";
 import {
 	ArrowDown,
 	ArrowRightLeft,
-	Building2,
 	Check,
 	ChevronDown,
 	Copy,
@@ -309,7 +310,7 @@ function MemberDetails({
 						type="button"
 						className="mt-4 flex w-full items-center justify-center gap-3 rounded-xl border border-[#356c50] py-3 font-medium text-[#285b42] hover:bg-[#f1f7f3]"
 					>
-						<Building2 className="h-5 w-5" />
+						<BuildingLogo className="h-5 w-5" />
 						{messages[lang].members.details.manageApartments}
 					</button>
 				</section>
@@ -1186,7 +1187,7 @@ export default function Members() {
 
 																		>
 
-																			<Building2 className="h-5 w-5" />
+																			<BuildingLogo className="h-5 w-5" />
 																			{
 																				t.menu
 																					.manageApartments

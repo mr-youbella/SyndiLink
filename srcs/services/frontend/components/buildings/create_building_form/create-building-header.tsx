@@ -1,4 +1,5 @@
-import { Building2, ChevronRight, House } from 'lucide-react';
+import { BuildingLogo } from "@/components/ui/building-logo";
+import { ChevronRight, House } from 'lucide-react';
 import { muted, sections, type CreateBuildingTranslations, type SectionId } from './create-building-shared';
 
 type CreateBuildingHeaderProps = {
@@ -46,9 +47,9 @@ export default function CreateBuildingHeader({
 				</p>
 
 				<div className="mt-6 flex items-start gap-4">
-					<span className="hidden size-14 shrink-0 place-items-center rounded-2xl bg-[#183d35] text-white sm:grid">
-						<Building2
-							size={27}
+					<span className="hidden size-14 shrink-0 place-items-center rounded-2xl bg-[#eaf0e8] text-[#183d35] sm:grid">
+						<BuildingLogo
+							className="size-7"
 							aria-hidden="true"
 						/>
 					</span>

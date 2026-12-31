@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { BuildingLogo } from "./building-logo";
 
 export function Brand({ compact = false, href = "#home" }: { compact?: boolean; href?: string }) {
 	return (
@@ -7,13 +7,7 @@ export function Brand({ compact = false, href = "#home" }: { compact?: boolean; 
 			href={href}
 			aria-label="SyndiLink"
 		>
-			<Image
-				src="/images/syndilink-logo.svg"
-				alt=""
-				width={50}
-				height={50}
-				className="object-contain pointer-events-none"
-			/>
+			<BuildingLogo className="pointer-events-none size-12 sm:size-14" />
 			<span>
 				Syndi<span className="text-[#245f51]">Link</span>
 			</span>
