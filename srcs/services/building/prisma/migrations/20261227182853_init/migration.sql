@@ -22,7 +22,6 @@ CREATE TABLE "building_role_transfers" (
     "current_holder_id" UUID NOT NULL,
     "new_holder_id" UUID NOT NULL,
     "role" "BuildingRole" NOT NULL,
-    "leave_building" BOOLEAN NOT NULL DEFAULT false,
     "status" "RoleTransferStatus" NOT NULL DEFAULT 'pending',
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "reviewed_at" TIMESTAMPTZ(3),

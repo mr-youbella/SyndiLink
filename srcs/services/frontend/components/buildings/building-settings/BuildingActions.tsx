@@ -1,7 +1,7 @@
 import { LogOut, Trash } from "lucide-react";
 import { useState, useId, useRef, type ReactNode } from "react";
 import { Heading, action, danger, muted, outline, type SettingsText } from "./shared";
-import { deleteBuilding } from "@/lib/api/buildings";
+import { deleteBuilding, leaveBuilding } from "@/lib/api/buildings";
 
 type ConfirmActionProps = {
 	label: string;
@@ -48,13 +48,15 @@ export function ConfirmAction({
 							try {
 								await onConfirm();
 								dialog.current?.close();
+							} catch {
+								// L'erreur est déjà traitée dans onConfirm.
 							} finally {
 								setLoading(false);
 							}
 						}}
 						className={`${action} bg-[#873d2d] text-white hover:bg-[#6f3024] disabled:opacity-50`}
 					>
-						{loading ? "Deleting..." : confirm}
+						{loading ? "Processing..." : confirm}
 					</button>
 				</form>
 			</dialog>
@@ -98,7 +100,21 @@ export default function BuildingActions({
 							cancel={text.cancel}
 							confirm="Confirm departure"
 							icon={<LogOut aria-hidden="true" className="size-4 shrink-0" />}
-							onConfirm={() => onStatus("Departure simulated. Your membership was not changed.")}
+							onConfirm={async () => {
+								try {
+									await leaveBuilding(buildingId);
+
+									onStatus("You have left the building successfully.");
+									onDeleted();
+								} catch (error) {
+									const message =
+										error instanceof Error
+											? error.message
+											: "Failed to leave building.";
+
+									onStatus(message);
+								}
+							}}
 						/>
 					)}
 					{canDelete && (

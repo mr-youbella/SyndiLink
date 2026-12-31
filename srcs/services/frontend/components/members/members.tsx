@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { ReactQRCode } from "@lglab/react-qr-code";
 import { messages } from "@/lib/langs/messages";
 import { useRef } from "react";
 import { developmentUserId } from "@/lib/buildings/buildings";
+import { removeBuildingMember } from "@/lib/api/buildings";
+
 
 import {
 	ArrowDown,
@@ -27,7 +29,9 @@ import {
 } from "lucide-react";
 
 type Tab = "members" | "requests" | "invitations";
+// type TransferType = "owner" | "syndic";
 type TransferType = "owner" | "syndic";
+
 
 type Role = "Owner" | "Syndic" | "Resident";
 
@@ -77,6 +81,8 @@ type ApiJoinRequest = {
 		floor_number: number;
 	}[];
 };
+
+
 
 type ApiMember = {
 	id: string;
@@ -195,7 +201,7 @@ function MemberDetails({
 }: {
 	member: Member;
 	onClose: () => void;
-	onTransfer: () => void;
+	// onTransfer: () => void;
 	lang: "en" | "fr" | "ar";
 }) {
 	return (
@@ -224,7 +230,7 @@ function MemberDetails({
 					<Avatar initials={member.initials} large />
 
 					<div>
-						<h3 className="text-2xl font-bold">{member.name}</h3>
+						<h3 className="text-2xl font-bold">{member.user_id.split('-')[0]}</h3>
 						<p className="text-[#5d625f]">{member.username}</p>
 
 						<div className="mt-2">
@@ -316,16 +322,20 @@ function TransferModal({
 	member,
 	currentHolder,
 	onClose,
+	onConfirm,
 	lang,
 	type,
+	loading,
 }: {
 	member: Member;
-	currentHolder: Member;
+	currentHolder: Member | null;
 	onClose: () => void;
+	onConfirm: (leaveBuilding: boolean) => void;
 	lang: "en" | "fr" | "ar";
 	type: TransferType;
+	loading: boolean;
 }) {
-	const [leaveBuilding, setLeaveBuilding] = useState(false);
+	// const [leaveBuilding, setLeaveBuilding] = useState(false);
 
 	const roleLabel = {
 		Owner: messages[lang].members.filters.owner,
@@ -356,25 +366,31 @@ function TransferModal({
 				</p>
 
 				{/* Current Holder */}
+				{/* Current Holder */}
 				<p className="mt-6 text-sm font-medium">
 					{messages[lang].members.transfer.currentHolder}
 				</p>
 
-				<div className="mt-2 flex items-center gap-3 rounded-xl border border-[#dfe1df] p-3">
-					<Avatar initials={currentHolder.initials} />
+				{currentHolder ? (
+					<div className="mt-2 flex items-center gap-3 rounded-xl border border-[#dfe1df] p-3">
+						<Avatar initials={currentHolder.initials} />
 
-					<div className="min-w-0 flex-1">
-						<b>{currentHolder.name}</b>
+						<div className="min-w-0 flex-1">
+							<b>{currentHolder.name}</b>
+							<p className="text-sm text-[#626662]">
+								{currentHolder.username}
+							</p>
+						</div>
 
-						<p className="text-sm text-[#626662]">
-							{currentHolder.username}
-						</p>
+						<span className="rounded-lg bg-[#f0f0f0] px-3 py-2 text-sm">
+							{roleLabel[currentHolder.role]} → {roleLabel.Resident}
+						</span>
 					</div>
-
-					<span className="rounded-lg bg-[#f0f0f0] px-3 py-2 text-sm">
-						{roleLabel[currentHolder.role]} → {roleLabel.Resident}
-					</span>
-				</div>
+				) : (
+					<div className="mt-2 rounded-xl border border-dashed border-[#dfe1df] p-4 text-sm text-[#626662]">
+						No current role holder found.
+					</div>
+				)}
 
 				{/* Arrow */}
 				<div className="my-4 flex items-center gap-4 text-[#5f655f]">
@@ -392,7 +408,7 @@ function TransferModal({
 					<Avatar initials={member.initials} />
 
 					<div className="min-w-0 flex-1">
-						<b>{member.name}</b>
+						<b>{member.user_id.split('-')[0]}</b>
 
 						<p className="text-sm text-[#626662]">
 							{member.username}
@@ -400,43 +416,18 @@ function TransferModal({
 					</div>
 
 					<span className="rounded-lg bg-[#f0f0f0] px-3 py-2 text-sm">
-						{roleLabel.Resident} → {roleLabel[targetRole]}
+						{roleLabel[member.role]} → {roleLabel[targetRole]}
 					</span>
 				</div>
 
-				{/* Acceptance Notice */}
-				<div className="mt-6 rounded-xl bg-[#e7f1e7] p-4 text-sm leading-6">
-					{member.name.split(" ")[0]}{" "}
-					{messages[lang].members.transfer.acceptanceNotice}
-				</div>
 
-				{/* Leave Building */}
-				<label className="mt-5 flex cursor-pointer items-start gap-3">
-					<input
-						type="checkbox"
-						checked={leaveBuilding}
-						onChange={(event) =>
-							setLeaveBuilding(event.target.checked)
-						}
-						className="mt-1 h-5 w-5 accent-[#276344]"
-					/>
-
-					<span>
-						<b className="text-sm">
-							{messages[lang].members.transfer.leaveBuilding}
-						</b>
-
-						<span className="block text-xs text-[#666b67]">
-							{messages[lang].members.transfer.leaveHint}
-						</span>
-					</span>
-				</label>
 
 				{/* Actions */}
 				<div className="mt-6 flex flex-col-reverse gap-3 border-t border-[#e1e2e1] pt-4 sm:flex-row sm:justify-end">
 					<button
 						type="button"
 						onClick={onClose}
+						disabled={loading}
 						className="rounded-xl border-2 border-[#2d6949] px-7 py-3 font-semibold"
 					>
 						{messages[lang].members.transfer.cancel}
@@ -444,10 +435,11 @@ function TransferModal({
 
 					<button
 						type="button"
-						onClick={onClose}
-						className="rounded-xl bg-[#286344] px-7 py-3 font-semibold text-white hover:bg-[#1d5037]"
+						onClick={() => onConfirm(false)}
+						disabled={loading}
+						className="rounded-xl bg-[#286344] px-7 py-3 font-semibold text-white hover:bg-[#1d5037] disabled:opacity-50"
 					>
-						{messages[lang].members.transfer.sendRequest}
+						{loading ? "Processing..." : "Confirm"}
 					</button>
 				</div>
 			</div>
@@ -501,23 +493,36 @@ export default function Members() {
 	];
 	const [loadingMembers, setLoadingMembers] = useState(true);
 	const [membersError, setMembersError] = useState<string | null>(null);
+	const router = useRouter();
 
 	const [tab, setTab] = useState<Tab>("members");
 	const [query, setQuery] = useState("");
 	const [role, setRole] = useState("All roles");
 	const [menuFor, setMenuFor] = useState<string | null>(null);
 	const [selected, setSelected] = useState<Member | null>(null);
-	const [transferType, setTransferType] = useState<"owner" | "syndic" | null>(
-		null,
-	);
-	const [transferTarget, setTransferTarget] = useState<Member | null>(null);
+	const [transferType, setTransferType] =
+		useState<TransferType | null>(null);
+
+	const [transferTarget, setTransferTarget] =
+		useState<Member | null>(null);
+
+	const currentHolder = transferType
+		? members.find((m) =>
+			m.role === (transferType === "syndic" ? "Syndic" : "Owner")
+		) ?? null
+		: null;
+	// const [transferType, setTransferType] = useState<"owner" | "syndic" | null>(
+	// 	null,
+	// );
+	// const [transferTarget, setTransferTarget] = useState<Member | null>(null);
 	const [pendingRequests, setPendingRequests] = useState<JoinRequest[]>([]);
 	const [loadingRequests, setLoadingRequests] = useState(true);
 	const [requestsError, setRequestsError] = useState<string | null>(null);
+	const [processingRequestId, setProcessingRequestId] = useState<string | null>(null);
 	const [copied, setCopied] = useState(false);
 
 	const filteredMembers = members.filter((member) => {
-		const matchesQuery = `${member.name} ${member.username}`
+		const matchesQuery = `${member.user_id.split('-')[0]} ${member.username}`
 			.toLowerCase()
 			.includes(query.toLowerCase());
 
@@ -525,12 +530,6 @@ export default function Members() {
 
 		return matchesQuery && matchesRole;
 	});
-
-	const removeRequest = (username: string) => {
-		setPendingRequests((currentRequests) =>
-			currentRequests.filter((request) => request.username !== username),
-		);
-	};
 
 	const invitationLink =
 		typeof window !== "undefined"
@@ -551,12 +550,37 @@ export default function Members() {
 			console.error("Failed to copy invitation link:", error);
 		}
 	};
+	const handleConfirmTransfer = async () => {
+		if (!transferTarget || !transferType) return;
+
+		await handleChangeRole(
+			transferTarget,
+			transferType,
+		);
+	};
+	const handleOpenTransfer = (
+		member: Member,
+		type: TransferType,
+	) => {
+		if ((member.role !== "Resident" && member.role !== "Syndic") || !isManager) return;
+
+		setTransferType(type);
+		setTransferTarget(member);
+	};
 
 	// const statLabels = [t.stats.owner, t.stats.syndic, t.stats.residents];
 
 
 	const myRole = members.find((value) => value.isYou === true)?.role;
 	const isManager = myRole === "Owner" || myRole === "Syndic";
+	const hasOwner = members.some((member) => member.role === "Owner");
+
+	const canTransferOwnership = myRole === "Owner" || (myRole === "Syndic" && !hasOwner);
+	// const currentHolder = transferType
+	// 	? members.find((m) =>
+	// 		m.role === (transferType === "syndic" ? "Syndic" : "Owner")
+	// 	) ?? null
+	// 	: null;
 	const qrRef = useRef<HTMLDivElement>(null);
 
 	const downloadQr = () => {
@@ -602,10 +626,193 @@ export default function Members() {
 
 	const API_URL = process.env.NEXT_PUBLIC_BUILDINGS_WS_ORIGIN;
 
+	//ajouuuuuuuuuuuuuuuuuuuuuuuuut
+	const [changingRole, setChangingRole] = useState(false);
+
+
+	const handleChangeRole = async (
+		member: Member,
+		newRole: "syndic" | "owner",
+	) => {
+		if (changingRole) return;
+
+		try {
+			setChangingRole(true);
+			setMembersError(null);
+
+			const response = await fetch(
+				`/api/buildings/${encodeURIComponent(buildingId)}/members/${encodeURIComponent(member.id)}/role`,
+				{
+					method: "PATCH",
+					headers: {
+						"Content-Type": "application/json",
+						"x-user-id": developmentUserId,
+					},
+					credentials: "include",
+					body: JSON.stringify({
+						role: newRole,
+					}),
+				},
+			);
+
+			const result = await response.json();
+
+			if (!response.ok || !result.success) {
+				throw new Error(
+					result.message || "Failed to change member role.",
+				);
+			}
+
+			// Fermer la fenêtre après la modification réussie.
+			setTransferTarget(null);
+			setTransferType(null);
+
+			// Actualiser la liste des membres.
+			await refreshMembers();
+
+		} catch (error) {
+			console.error("Change member role error:", error);
+
+			setMembersError(
+				error instanceof Error
+					? error.message
+					: "Failed to change member role.",
+			);
+		} finally {
+			setChangingRole(false);
+		}
+	};
+
+
+	const [removingMemberId, setRemovingMemberId] = useState<string | null>(null);
+
+	const handleRemoveResident = async (member: Member) => {
+		if (member.role !== "Resident" || !isManager) return;
+
+		const confirmed = window.confirm(
+			`Are you sure you want to remove ${member.user_id.split('-')[0]} from this building?`
+		);
+
+		if (!confirmed) return;
+
+		try {
+			setRemovingMemberId(member.id);
+			setMembersError(null);
+
+			await removeBuildingMember(buildingId, member.user_id);
+
+			setMembers((previous) =>
+				previous.filter((item) => item.id !== member.id)
+			);
+
+			setMenuFor(null);
+			setSelected(null);
+		} catch (error) {
+			setMembersError(
+				error instanceof Error
+					? error.message
+					: "Failed to remove resident."
+			);
+		} finally {
+			setRemovingMemberId(null);
+		}
+	};
+
+
+	const handleReviewRequest = async (
+		requestId: string,
+		action: "approve" | "reject",
+	) => {
+		try {
+			setProcessingRequestId(requestId);
+			setRequestsError(null);
+
+			const response = await fetch(
+				`${API_URL}/api/buildings/${encodeURIComponent(buildingId)}/requests/${requestId}/${action}`,
+				{
+					method: "PATCH",
+					headers: {
+						"x-user-id": developmentUserId,
+					},
+					credentials: "include",
+				},
+			);
+
+			const result = await response.json();
+
+			if (!response.ok || !result.success) {
+				throw new Error(
+					result.message || `Failed to ${action} request`,
+				);
+			}
+
+			// Actualiser les demandes depuis le backend
+			const refreshResponse = await fetch(
+				`${API_URL}/api/buildings/${encodeURIComponent(buildingId)}/requests`,
+				{
+					headers: {
+						"x-user-id": developmentUserId,
+					},
+					credentials: "include",
+				},
+			);
+
+			const refreshResult = await refreshResponse.json();
+
+			if (!refreshResponse.ok || !refreshResult.success) {
+				throw new Error(
+					refreshResult.message || "Failed to refresh requests",
+				);
+			}
+
+			const data: ApiJoinRequest[] = refreshResult.data;
+
+			const mappedRequests: JoinRequest[] = data.map((request) => {
+				const name = request.name || "Unknown applicant";
+
+				return {
+					id: request.id,
+					user_id: request.user_id,
+					name,
+					username: request.username
+						? `@${request.username.replace(/^@/, "")}`
+						: "",
+					initials: name
+						.split(" ")
+						.filter(Boolean)
+						.map((part) => part[0])
+						.join("")
+						.slice(0, 2)
+						.toUpperCase(),
+					avatar_url: request.avatar_url,
+					apartments: request.apartments,
+					requested: new Date(request.created_at).toLocaleString(locale),
+				};
+			});
+
+			setPendingRequests(mappedRequests);
+
+			// Après approbation, actualiser également les membres
+			if (action === "approve") {
+				window.location.reload();
+			}
+		} catch (error) {
+			console.error(`Failed to ${action} request:`, error);
+
+			setRequestsError(
+				error instanceof Error
+					? error.message
+					: "Something went wrong",
+			);
+		} finally {
+			setProcessingRequestId(null);
+		}
+	};
+
 	function mapMember(
 		member: ApiMember, currentUserId: string, locale: string,
 	): Member {
-		const name = member.name || "Unknown member";
+		const name = member.user_id.split("-")[0];
 
 		const roleMap: Record<ApiMember["role"], Role> = {
 			owner: "Owner",
@@ -634,49 +841,56 @@ export default function Members() {
 			isYou: member.user_id === currentUserId,
 		};
 	}
+	const refreshMembers = async () => {
+		const response = await fetch(
+			`/api/buildings/${encodeURIComponent(buildingId)}/members`,
+			{
+				headers: {
+					"x-user-id": developmentUserId,
+				},
+				credentials: "include",
+			},
+		);
+
+		const result = await response.json();
+
+		if (!response.ok || !result.success) {
+			throw new Error(
+				result.message || "Failed to refresh members.",
+			);
+		}
+
+		const updatedMembers: ApiMember[] = result.data;
+
+		setMembers(
+			updatedMembers.map((member) =>
+				mapMember(member, developmentUserId, locale),
+			),
+		);
+	};
+
+
 	useEffect(() => {
-		async function fetchMembers() {
+		async function loadMembers() {
 			try {
 				setLoadingMembers(true);
 				setMembersError(null);
 
-				const response = await fetch(
-					`${API_URL}/api/buildings/${buildingId}/members`,
-					{
-						headers: {
-							// Utiliser le même mécanisme d'authentification
-							// que dans tes autres appels API.
-							"x-user-id": developmentUserId,
-						},
-						credentials: "include",
-					},
-				);
-
-				const result = await response.json();
-
-				if (!response.ok) {
-					throw new Error(
-						result.message || "Failed to fetch members",
-					);
-				}
-
-				const data = result.data;
-
-				const mappedMembers = data.map((member: ApiMember) =>
-					mapMember(member, developmentUserId, locale)
-				);
-
-				setMembers(mappedMembers);
+				await refreshMembers();
 			} catch (error) {
 				console.error(error);
-				setMembersError("Unable to load members.");
+				setMembersError(
+					error instanceof Error
+						? error.message
+						: "Unable to load members.",
+				);
 			} finally {
 				setLoadingMembers(false);
 			}
 		}
 
-		fetchMembers();
-	}, [buildingId, developmentUserId]);
+		loadMembers();
+	}, [buildingId, locale]);
 
 	useEffect(() => {
 		async function fetchJoinRequests() {
@@ -868,7 +1082,7 @@ export default function Members() {
 									<tbody>
 										{filteredMembers.map((member) => (
 											<tr
-												key={member.username}
+												key={member.id}
 												className="border-b border-[#e7e8e7] last:border-0 hover:bg-[#fafcfa]"
 											>
 												<td className="px-6 py-3">
@@ -881,7 +1095,7 @@ export default function Members() {
 
 														<div>
 															<div className="font-semibold">
-																{member.name}
+																{member.user_id.split('-')[0]}
 
 																{member.isYou && (
 																	<span className="ms-2 rounded-md bg-[#deebdf] px-2 py-1 text-xs font-medium text-[#286044]">
@@ -931,19 +1145,19 @@ export default function Members() {
 														onClick={() =>
 															setMenuFor(
 																menuFor ===
-																	member.username
+																	member.user_id
 																	? null
-																	: member.username,
+																	: member.user_id,
 															)
 														}
 														className="grid h-10 w-12 place-items-center rounded-xl border border-[#dce0dc] hover:border-[#80a08c]"
-														aria-label={`${t.table.actions} ${member.name}`}
+														aria-label={`${t.table.actions} ${member.user_id.split('-')[0]}`}
 													>
 														<Ellipsis className="h-5 w-5" />
 													</button>
 
 													{menuFor ===
-														member.username && (
+														member.user_id && (
 															<div className="absolute inset-e-4 top-12 z-20 w-56 rounded-xl border border-[#e0e2e0] bg-white p-2 shadow-xl">
 																{/* Visible pour tous les rôles */}
 																<button
@@ -968,87 +1182,64 @@ export default function Members() {
 																		<button
 																			type="button"
 																			className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-[#f1f5f2]"
+																			onClick={() => router.push(`/${lang}/buildings/${buildingId}/apartments`)}
+
 																		>
+
 																			<Building2 className="h-5 w-5" />
 																			{
 																				t.menu
 																					.manageApartments
 																			}
 																		</button>
+																		{isManager && member.role === "Resident" && (
+																			<button
+																				type="button"
+																				disabled={changingRole}
+																				className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-[#f1f5f2] disabled:opacity-50"
+																				onClick={() => {
+																					handleOpenTransfer(member, "syndic");
+																					setMenuFor(null);
+																				}}
+																			>
+																				<ArrowRightLeft className="h-5 w-5" />
 
-																		{/* Visible uniquement pour Owner */}
-																		{isManager &&
-																			myRole ===
-																			"Owner" &&
-																			member.role ===
-																			"Resident" && (
-																				<button
-																					type="button"
-																					className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-[#f1f5f2]"
-																					onClick={() => {
-																						setTransferTarget(
-																							member,
-																						);
-																						setTransferType(
-																							"syndic",
-																						);
-																						setMenuFor(
-																							null,
-																						);
-																					}}
-																				>
-																					<ArrowRightLeft className="h-5 w-5" />
-																					{
-																						t
-																							.menu
-																							.replaceSyndic
-																					}
-																				</button>
-																			)}
+																				{myRole === "Owner"
+																					? t.menu.replaceSyndic
+																					: t.menu.transferOwner}
+																			</button>
+																		)}
 
-																		{isManager &&
-																			(member.role ===
-																				"Resident" ||
-																				(myRole ===
-																					"Owner" &&
-																					member.role ===
-																					"Syndic")) && (
-																				<button
-																					type="button"
-																					onClick={() => {
-																						setTransferTarget(
-																							member,
-																						);
-																						setTransferType(
-																							"owner",
-																						);
-																						setMenuFor(
-																							null,
-																						);
-																					}}
-																					className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-[#f1f5f2]"
-																				>
-																					<UserRoundCog className="h-5 w-5" />
-																					{
-																						t
-																							.menu
-																							.transferOwner
-																					}
-																				</button>
-																			)}
+																		{canTransferOwnership && !member.isYou && (member.role === "Resident" || member.role === "Syndic") && (
+																			<button
+																				type="button"
+																				disabled={changingRole}
+																				onClick={() => {
+																					handleOpenTransfer(member, "owner");
+																					setMenuFor(null);
+																				}}
+																				className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-[#f1f5f2] disabled:cursor-not-allowed disabled:opacity-50"
+																			>
+																				<UserRoundCog className="h-5 w-5" />
+																				{t.menu.transferOwner}
+																			</button>
+																		)}
 
 																		<div className="my-1 border-t border-[#e4e5e4]" />
 
-																		<button
-																			type="button"
-																			className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[#a8322d] hover:bg-red-50"
-																		>
-																			<Trash2 className="h-5 w-5" />
-																			{
-																				t.menu
-																					.removeResident
-																			}
-																		</button>
+																		{member.role === "Resident" && !member.isYou && (
+																			<button
+																				type="button"
+																				disabled={removingMemberId === member.id}
+																				onClick={() => handleRemoveResident(member)}
+																				className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[#a8322d] hover:bg-red-50 disabled:opacity-50"
+																			>
+																				<Trash2 className="h-5 w-5" />
+																				{removingMemberId === member.id
+																					? "Removing..."
+																					: t.menu.removeResident}
+																			</button>
+																		)}
 																	</>
 																)}
 															</div>
@@ -1069,7 +1260,9 @@ export default function Members() {
 					</section>
 				)}
 
-				{tab === "requests" && (
+
+
+				{tab === "requests" && isManager && (
 					<section className="mt-5 rounded-2xl border border-[#e0e3e0] bg-white p-5 shadow-sm">
 						<h2 className="text-2xl font-bold">
 							{t.requests.title}
@@ -1090,114 +1283,112 @@ export default function Members() {
 							</p>
 						)}
 						{!loadingRequests && !requestsError && (
-						<div className="mt-5 w-full overflow-x-auto">
-							<table
-								className={`w-full min-w-200 table-fixed ${lang === "ar" ? "text-right" : "text-left"} text-sm`}
-							>
-								<thead className="border-b border-[#dfe2df] text-[#4c514d]">
-									<tr>
-										<th className="py-3 font-semibold">
-											{t.requests.applicant}
-										</th>
+							<div className="mt-5 w-full overflow-x-auto">
+								<table
+									className={`w-full min-w-200 table-fixed ${lang === "ar" ? "text-right" : "text-left"} text-sm`}
+								>
+									<thead className="border-b border-[#dfe2df] text-[#4c514d]">
+										<tr>
+											<th className="py-3 font-semibold">
+												{t.requests.applicant}
+											</th>
 
-										<th className="py-3 font-semibold">
-											{t.requests.requestedApartments}
-										</th>
+											<th className="py-3 font-semibold">
+												{t.requests.requestedApartments}
+											</th>
 
-										<th className="py-3 font-semibold">
-											{t.requests.requested}
-										</th>
+											<th className="py-3 font-semibold">
+												{t.requests.requested}
+											</th>
 
-										<th className="py-3 font-semibold">
-											{t.requests.actions}
-										</th>
-									</tr>
-								</thead>
-
-								<tbody>
-									{!loadingRequests && !requestsError && pendingRequests.map((request) => (
-										<tr
-											key={request.id}
-											className="border-b border-[#e5e7e5] last:border-0"
-										>
-											<td className="py-3">
-												<div className="flex items-center gap-2">
-													<Avatar
-														initials={
-															request.initials
-														}
-													/>
-
-													<div>
-														<b>{request.name}</b>
-
-														<p className="text-[#687069]">
-															{request.username}
-														</p>
-													</div>
-												</div>
-											</td>
-
-											<td className="py-3">
-												<div className="flex gap-1">
-													{request.apartments.length > 0
-														? request.apartments.map((apartment) => (
-															<span
-																key={apartment.id}
-																className="rounded-lg bg-[#efefef] px-3 py-1.5"
-															>
-																{apartment.number}
-															</span>
-														))
-														: "—"}
-												</div>
-											</td>
-
-											<td className="py-3">
-												{request.requested}
-											</td>
-
-											<td className="py-2">
-												<div className="flex gap-2">
-													<button
-														type="button"
-														onClick={() =>
-															removeRequest(
-																request.username,
-															)
-														}
-														className="flex items-center gap-2 rounded-xl bg-[#286344] px-5 py-2 font-semibold text-white"
-													>
-														<Check className="h-5 w-5" />
-														{t.requests.approve}
-													</button>
-
-													<button
-														type="button"
-														onClick={() =>
-															removeRequest(
-																request.username,
-															)
-														}
-														className="flex items-center gap-2 rounded-xl border border-[#ad3934] px-5 py-2 font-semibold text-[#a8322d]"
-													>
-														<X className="h-5 w-5" />
-														{t.requests.reject}
-													</button>
-												</div>
-											</td>
+											<th className="py-3 font-semibold">
+												{t.requests.actions}
+											</th>
 										</tr>
-									))}
-								</tbody>
-							</table>
+									</thead>
 
-							{pendingRequests.length === 0 && (
-								<p className="py-12 text-center text-[#687069]">
-									{t.requests.empty}
-								</p>
-							)}
-						</div>
-					)}
+									<tbody>
+										{!loadingRequests && !requestsError && pendingRequests.map((request) => (
+											<tr
+												key={request.id}
+												className="border-b border-[#e5e7e5] last:border-0"
+											>
+												<td className="py-3">
+													<div className="flex items-center gap-2">
+														<Avatar
+															initials={
+																request.initials
+															}
+														/>
+
+														<div>
+															<b>{request.name}</b>
+
+															<p className="text-[#687069]">
+																{request.username}
+															</p>
+														</div>
+													</div>
+												</td>
+
+												<td className="py-3">
+													<div className="flex gap-1">
+														{request.apartments.length > 0
+															? request.apartments.map((apartment) => (
+																<span
+																	key={apartment.id}
+																	className="rounded-lg bg-[#efefef] px-3 py-1.5"
+																>
+																	{apartment.number}
+																</span>
+															))
+															: "—"}
+													</div>
+												</td>
+
+												<td className="py-3">
+													{request.requested}
+												</td>
+
+												<td className="py-2">
+													<div className="flex gap-2">
+														<button
+															type="button"
+															onClick={() => handleReviewRequest(request.id, "approve")}
+															disabled={processingRequestId === request.id}
+															className="flex items-center gap-2 rounded-xl bg-[#286344] px-5 py-2 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+														>
+															<Check className="h-5 w-5" />
+															{processingRequestId === request.id
+																? "Processing..."
+																: t.requests.approve}
+														</button>
+
+														<button
+															type="button"
+															onClick={() => handleReviewRequest(request.id, "reject")}
+															disabled={processingRequestId === request.id}
+															className="flex items-center gap-2 rounded-xl border border-[#ad3934] px-5 py-2 font-semibold text-[#a8322d] disabled:cursor-not-allowed disabled:opacity-50"
+														>
+															<X className="h-5 w-5" />
+															{processingRequestId === request.id
+																? "Processing..."
+																: t.requests.reject}
+														</button>
+													</div>
+												</td>
+											</tr>
+										))}
+									</tbody>
+								</table>
+
+								{pendingRequests.length === 0 && (
+									<p className="py-12 text-center text-[#687069]">
+										{t.requests.empty}
+									</p>
+								)}
+							</div>
+						)}
 					</section>
 				)}
 
@@ -1271,34 +1462,41 @@ export default function Members() {
 				)}
 			</div>
 
+			{/* {
+				selected && (
+					<MemberDetails
+						member={selected}
+						lang={locale}
+						onClose={() => setSelected(null)}
+						onTransfer={() => {
+							setTransferTarget(selected);
+							setSelected(null);
+						}}
+					/>
+				)
+			} */}
 			{selected && (
 				<MemberDetails
 					member={selected}
 					lang={locale}
 					onClose={() => setSelected(null)}
-					onTransfer={() => {
-						setTransferTarget(selected);
-						setSelected(null);
-					}}
 				/>
 			)}
 
 			{transferTarget && transferType && (
 				<TransferModal
 					member={transferTarget}
-					currentHolder={members.find(
-						(m) =>
-							m.role ===
-							(transferType === "syndic" ? "Syndic" : "Owner"),
-					)!}
+					currentHolder={currentHolder}
 					type={transferType}
+					lang={locale}
+					loading={changingRole}
 					onClose={() => {
 						setTransferTarget(null);
 						setTransferType(null);
 					}}
-					lang={locale}
+					onConfirm={handleConfirmTransfer}
 				/>
 			)}
-		</main>
+		</main >
 	);
 }
