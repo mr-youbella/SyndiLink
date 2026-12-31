@@ -140,7 +140,22 @@ export async function getBuildingsService(
 	const page = query.page ?? 1;
 	const limit = query.limit ?? 20;
 
+	const debugMembers = await prisma.buildingMember.findMany({
+    where: {
+        user_id: userId,
+        status: "active",
+    },
+    select: {
+        user_id: true,
+        building_id: true,
+        role: true,
+        status: true,
+    },
+});
 
+
+console.log("BUILDINGS DEBUG USER:", userId);
+console.log("BUILDINGS DEBUG MEMBERS:", debugMembers);
 	if (query.scope === "explore") {
 		const [buildings, total] = await prisma.$transaction([
 			prisma.building.findMany({
@@ -1453,8 +1468,7 @@ export async function changeBuildingMemberRoleService(
 
         // 5. Target must be another resident
         if (
-            targetMember.user_id === userId ||
-            targetMember.role !== "resident"
+            targetMember.user_id === userId
         ) {
             return { error: "INVALID_TARGET" as const };
         }

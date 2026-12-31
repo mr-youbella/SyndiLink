@@ -416,7 +416,7 @@ function TransferModal({
 					</div>
 
 					<span className="rounded-lg bg-[#f0f0f0] px-3 py-2 text-sm">
-						{roleLabel.Resident} → {roleLabel[targetRole]}
+						{roleLabel[member.role]} → {roleLabel[targetRole]}
 					</span>
 				</div>
 
@@ -585,7 +585,7 @@ export default function Members() {
 		member: Member,
 		type: TransferType,
 	) => {
-		if (member.role !== "Resident" || !isManager) return;
+		if ((member.role !== "Resident" && member.role !== "Syndic") || !isManager) return;
 
 		setTransferType(type);
 		setTransferTarget(member);
@@ -1229,7 +1229,7 @@ export default function Members() {
 																			</button>
 																		)}
 
-																		{isManager && member.role === "Resident" && (
+																		{isManager && (member.role === "Resident" || member.role === "Syndic") && (
 																			<button
 																				type="button"
 																				disabled={changingRole}

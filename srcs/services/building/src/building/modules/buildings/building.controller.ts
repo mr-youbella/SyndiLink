@@ -163,7 +163,6 @@ export async function getBuildings(
 				message: "Unauthorized",
 			});
 		}
-
 		const result = await getBuildingsService(
 			userId,
 			request.query,
