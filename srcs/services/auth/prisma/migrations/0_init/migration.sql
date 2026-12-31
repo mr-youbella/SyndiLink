@@ -1,24 +1,29 @@
-/*
-  Warnings:
+-- CreateSchema
+CREATE SCHEMA IF NOT EXISTS "public";
 
-  - A unique constraint covering the columns `[username]` on the table `User` will be added. If there are existing duplicate values, this will fail.
-
-*/
 -- CreateEnum
 CREATE TYPE "OAuthProvider" AS ENUM ('GOOGLE');
 
 -- CreateEnum
 CREATE TYPE "AuthTokenPurpose" AS ENUM ('EMAIL_VERIFICATION', 'PASSWORD_RESET', 'TWO_FACTOR');
 
--- AlterTable
-ALTER TABLE "User" ADD COLUMN     "avatarFileId" UUID,
-ADD COLUMN     "emailTwoFactorEnabled" BOOLEAN NOT NULL DEFAULT false,
-ADD COLUMN     "emailVerifiedAt" TIMESTAMP(3),
-ADD COLUMN     "fullName" TEXT,
-ADD COLUMN     "language" TEXT NOT NULL DEFAULT 'en',
-ADD COLUMN     "phoneNumber" TEXT,
-ADD COLUMN     "username" TEXT,
-ALTER COLUMN "passwordHash" DROP NOT NULL;
+-- CreateTable
+CREATE TABLE "User" (
+    "id" UUID NOT NULL,
+    "email" TEXT NOT NULL,
+    "passwordHash" TEXT,
+    "emailVerifiedAt" TIMESTAMP(3),
+    "emailTwoFactorEnabled" BOOLEAN NOT NULL DEFAULT false,
+    "username" TEXT,
+    "fullName" TEXT,
+    "avatarFileId" UUID,
+    "phoneNumber" TEXT,
+    "language" TEXT NOT NULL DEFAULT 'en',
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "User_pkey" PRIMARY KEY ("id")
+);
 
 -- CreateTable
 CREATE TABLE "Session" (
@@ -63,6 +68,15 @@ CREATE TABLE "AuthToken" (
 );
 
 -- CreateIndex
+CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "User_username_key" ON "User"("username");
+
+-- CreateIndex
+CREATE INDEX "User_createdAt_idx" ON "User"("createdAt");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "Session_refreshTokenHash_key" ON "Session"("refreshTokenHash");
 
 -- CreateIndex
@@ -89,12 +103,6 @@ CREATE INDEX "AuthToken_userId_purpose_idx" ON "AuthToken"("userId", "purpose");
 -- CreateIndex
 CREATE INDEX "AuthToken_expiresAt_idx" ON "AuthToken"("expiresAt");
 
--- CreateIndex
-CREATE UNIQUE INDEX "User_username_key" ON "User"("username");
-
--- CreateIndex
-CREATE INDEX "User_createdAt_idx" ON "User"("createdAt");
-
 -- AddForeignKey
 ALTER TABLE "Session" ADD CONSTRAINT "Session_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
@@ -103,3 +111,4 @@ ALTER TABLE "OAuthAccount" ADD CONSTRAINT "OAuthAccount_userId_fkey" FOREIGN KEY
 
 -- AddForeignKey
 ALTER TABLE "AuthToken" ADD CONSTRAINT "AuthToken_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
