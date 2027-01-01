@@ -199,7 +199,7 @@ export function ApartmentDialog({ apartment, floor, availableMembers, currentUse
 												)}
 												<div className="min-w-0">
 													<p className="text-sm font-bold wrap-anywhere">
-														<bdi>{member.name || apartmentsText.memberUnknown}</bdi>
+														<bdi>{member.id.split('-')[0] || apartmentsText.memberUnknown}</bdi>
 													</p>
 													{member.id === currentUserId && (
 														<p className="mt-1 text-xs font-semibold text-[#245f51]">{apartmentsText.you}</p>
