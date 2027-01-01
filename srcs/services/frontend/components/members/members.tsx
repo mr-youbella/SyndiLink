@@ -522,6 +522,8 @@ export default function Members() {
 	const [role, setRole] = useState("All roles");
 	const [menuFor, setMenuFor] = useState<string | null>(null);
 	const [selected, setSelected] = useState<Member | null>(null);
+	const [removeTarget, setRemoveTarget] = useState<{ member: Member; action: "resident" | "syndic" } | null>(null);
+	const removeDialog = useRef<HTMLDialogElement>(null);
 	const [transferType, setTransferType] =
 		useState<TransferType | null>(null);
 
@@ -556,7 +558,7 @@ export default function Members() {
 
 	const invitationLink =
 		typeof window !== "undefined"
-			? `${window.location.origin}/${lang}/buildings/${buildingId}`
+			? `${window.location.origin}/${lang}/explore-buildings/${buildingId}`
 			: "";
 
 	const copyInvite = async () => {
@@ -663,7 +665,7 @@ export default function Members() {
 
 	const handleChangeRole = async (
 		member: Member,
-		newRole: "syndic" | "owner",
+		newRole: "syndic" | "owner" | "resident",
 	) => {
 		if (changingRole) return;
 
@@ -719,13 +721,7 @@ export default function Members() {
 	const [removingMemberId, setRemovingMemberId] = useState<string | null>(null);
 
 	const handleRemoveResident = async (member: Member) => {
-		if (member.role !== "Resident" || !isManager) return;
-
-		const confirmed = window.confirm(
-			`Are you sure you want to remove ${member.user_id.split('-')[0]} from this building?`
-		);
-
-		if (!confirmed) return;
+		if (member.role !== "Resident" || !isManager || member.isYou || removingMemberId) return;
 
 		try {
 			setRemovingMemberId(member.id);
@@ -750,6 +746,28 @@ export default function Members() {
 		}
 	};
 
+
+	function openRemoveDialog(member: Member, action: "resident" | "syndic") {
+		if (changingRole || removingMemberId)
+			return;
+
+		setMenuFor(null);
+		setRemoveTarget({ member, action });
+		removeDialog.current?.showModal();
+	}
+
+	async function confirmRemove() {
+		if (!removeTarget || changingRole || removingMemberId)
+			return;
+
+		const { member, action } = removeTarget;
+		removeDialog.current?.close();
+
+		if (action === "resident")
+			await handleRemoveResident(member);
+		else if (myRole === "Owner" && member.role === "Syndic")
+			await handleChangeRole(member, "resident");
+	}
 
 	const handleReviewRequest = async (
 		requestId: string,
@@ -800,7 +818,7 @@ export default function Members() {
 			const data: ApiJoinRequest[] = refreshResult.data;
 
 			const mappedRequests: JoinRequest[] = data.map((request) => {
-				const name = request.name || "Unknown applicant";
+				const name = request.id.split("-")[0];
 
 				return {
 					id: request.id,
@@ -979,7 +997,7 @@ export default function Members() {
 				const data: ApiJoinRequest[] = result.data;
 
 				const mappedRequests: JoinRequest[] = data.map((request) => {
-					const name = request.name || "Unknown applicant";
+					const name = request.id.split("-")[0];
 
 					return {
 						id: request.id,
@@ -1300,13 +1318,25 @@ export default function Members() {
 																			</button>
 																		)}
 
+																		{myRole === "Owner" && member.role === "Syndic" && (
+																			<button
+																				type="button"
+																				disabled={changingRole}
+																				className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[#a8322d] hover:bg-red-50 disabled:opacity-50"
+																				onClick={() => openRemoveDialog(member, "syndic")}
+																			>
+																				<UserRoundCog className="h-5 w-5" />
+																				{t.menu.removeSyndicRole}
+																			</button>
+																		)}
+
 																		<div className="my-1 border-t border-[#e4e5e4]" />
 
 																		{member.role === "Resident" && !member.isYou && (
 																			<button
 																				type="button"
 																				disabled={removingMemberId === member.id}
-																				onClick={() => handleRemoveResident(member)}
+																				onClick={() => openRemoveDialog(member, "resident")}
 																				className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[#a8322d] hover:bg-red-50 disabled:opacity-50"
 																			>
 																				<Trash2 className="h-5 w-5" />
@@ -1544,7 +1574,7 @@ export default function Members() {
 					</section>
 				)}
 			</div>
-			
+
 			{selected && (
 				<MemberDetails
 					member={selected}
@@ -1569,6 +1599,52 @@ export default function Members() {
 					onConfirm={handleConfirmTransfer}
 				/>
 			)}
+
+			<dialog
+				ref={removeDialog}
+				aria-labelledby="remove-member-title"
+				aria-describedby="remove-member-description"
+				onClose={() => setRemoveTarget(null)}
+				className="m-auto w-11/12 max-w-md rounded-2xl border border-[#dce5dd] bg-white p-6 text-[#183d35] backdrop:bg-black/40"
+			>
+				<h2 id="remove-member-title" className="text-xl font-bold">
+					{removeTarget?.action === "resident" ? t.menu.removeResident : t.menu.removeSyndicRole}
+				</h2>
+
+				<p id="remove-member-description" className="mt-3 text-sm leading-6 text-[#5b6961]">
+					{removeTarget?.action === "resident" ? {
+						en: "Are you sure you want to remove this resident from the building? They will lose access to its workspace.",
+						fr: "Voulez-vous retirer ce résident de l'immeuble ? Il perdra l'accès à son espace de travail.",
+						ar: "هل تريد إزالة هذا المقيم من العمارة؟ سيفقد إمكانية الوصول إلى مساحة عملها.",
+					}[locale] : t.menu.confirmRemoveSyndicRole}
+				</p>
+
+				{removeTarget && (
+					<p dir="auto" className="mt-3 break-words text-sm font-bold">
+						{removeTarget.member.name || removeTarget.member.username || removeTarget.member.user_id.split("-")[0]}
+					</p>
+				)}
+
+				<div className="mt-6 flex flex-wrap justify-end gap-3">
+					<button
+						autoFocus
+						type="button"
+						onClick={() => removeDialog.current?.close()}
+						className="min-h-11 cursor-pointer rounded-xl border border-[#dce5dd] px-4 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]"
+					>
+						{t.transfer.cancel}
+					</button>
+
+					<button
+						type="button"
+						disabled={!removeTarget || changingRole || Boolean(removingMemberId)}
+						onClick={confirmRemove}
+						className="min-h-11 cursor-pointer rounded-xl bg-[#b42332] px-4 font-semibold text-white hover:bg-[#91202b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b42332] disabled:opacity-50"
+					>
+						{removeTarget?.action === "resident" ? t.menu.removeResident : t.menu.removeSyndicRole}
+					</button>
+				</div>
+			</dialog>
 		</main >
 	);
 }

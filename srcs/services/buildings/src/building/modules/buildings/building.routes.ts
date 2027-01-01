@@ -206,7 +206,7 @@ export async function buildingRoutes(
 			memberId: string;
 		};
 		Body: {
-			role: "syndic" | "owner";
+			role: "syndic" | "owner" | "resident";
 		};
 	}>(
 		"/:id/members/:memberId/role",

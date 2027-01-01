@@ -964,7 +964,7 @@ export async function changeBuildingMemberRoleService(
 	buildingIdentifier: string,
 	memberId: string,
 	userId: string,
-	newRole: "syndic" | "owner",
+	newRole: "syndic" | "owner" | "resident"
 ) {
 	const UUID_REGEX =
 		/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -1018,6 +1018,20 @@ export async function changeBuildingMemberRoleService(
 
 		if (!targetMember) {
 			return { error: "MEMBER_NOT_FOUND" as const };
+		}
+
+		if (newRole === "resident") {
+			if (currentUser.role !== "owner")
+				return { error: "PERMISSION_DENIED" as const };
+
+			if (targetMember.role !== "syndic")
+				return { error: "INVALID_TARGET" as const };
+
+			return tx.buildingMember.update({
+				where: { id: targetMember.id },
+				data: { role: "resident" },
+				include: { apartments: true },
+			});
 		}
 
 		// 5. Target must be another resident

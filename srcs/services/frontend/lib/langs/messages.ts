@@ -1001,7 +1001,9 @@ export const messages = {
 				transferOwnRole: "Transfer own role",
 				assignOwner: "Assign owner",
 				becomeOwner: "Become owner",
-				removeResident: "Remove resident"
+				removeResident: "Remove resident",
+				removeSyndicRole: "Remove syndic role",
+				confirmRemoveSyndicRole: "Remove the syndic role from this member? They will remain a resident.",
 			},
 			details: {
 				title: "Member details",
@@ -2384,7 +2386,9 @@ export const messages = {
 				transferOwnRole: "Transférer mon rôle",
 				assignOwner: "Désigner un propriétaire",
 				becomeOwner: "Devenir propriétaire",
-				removeResident: "Supprimer le résident"
+				removeResident: "Supprimer le résident",
+				removeSyndicRole: "Retirer le rôle de syndic",
+				confirmRemoveSyndicRole: "Retirer le rôle de syndic à ce membre ? Il restera résident.",
 			},
 			details: {
 				title: "Détails du membre",
@@ -3769,7 +3773,9 @@ export const messages = {
 				transferOwnRole: "نقل دوري",
 				assignOwner: "تعيين المالك",
 				becomeOwner: "أصبح المالك",
-				removeResident: "إزالة الساكن"
+				removeResident: "إزالة الساكن",
+				removeSyndicRole: "إزالة دور السانديك",
+				confirmRemoveSyndicRole: "هل تريد إزالة دور السانديك من هذا العضو؟ سيبقى مقيماً في العمارة.",
 			},
 			details: {
 				title: "تفاصيل العضو",

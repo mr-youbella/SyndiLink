@@ -801,98 +801,102 @@ export async function rejectBuildingJoinRequest(
 }
 
 export async function changeBuildingMemberRole(
-    request: FastifyRequest<{
-        Params: {
-            id: string;
-            memberId: string;
-        };
-        Body: {
-            role: "syndic" | "owner";
-        };
-    }>,
-    reply: FastifyReply,
+	request: FastifyRequest<{
+		Params: {
+			id: string;
+			memberId: string;
+		};
+		Body: {
+			role: "syndic" | "owner" | "resident";
+		};
+	}>,
+	reply: FastifyReply,
 ) {
-    try {
-        const userId = request.user?.id;
+	try {
+		const userId = request.user?.id;
 
-        if (!userId) {
-            return reply.code(401).send({
-                success: false,
-                message: "Unauthorized",
-            });
-        }
+		if (!userId) {
+			return reply.code(401).send({
+				success: false,
+				message: "Unauthorized",
+			});
+		}
 
-        const { id, memberId } = request.params;
-        const { role } = request.body;
+		const { id, memberId } = request.params;
+		const { role } = request.body;
 
-        if (role !== "syndic" && role !== "owner") {
-            return reply.code(400).send({
-                success: false,
-                message: "Invalid role",
-            });
-        }
+		if (
+			role !== "syndic" &&
+			role !== "owner" &&
+			role !== "resident"
+		) {
+			return reply.code(400).send({
+				success: false,
+				message: "Invalid role",
+			});
+		}
 
-        const result = await changeBuildingMemberRoleService(
-            id,
-            memberId,
-            userId,
-            role,
-        );
+		const result = await changeBuildingMemberRoleService(
+			id,
+			memberId,
+			userId,
+			role,
+		);
 
-        if (!result) {
-            return reply.code(404).send({
-                success: false,
-                message: "Building not found",
-            });
-        }
+		if (!result) {
+			return reply.code(404).send({
+				success: false,
+				message: "Building not found",
+			});
+		}
 
-        if ("error" in result) {
-            const errors: Record<
-                string,
-                { status: number; message: string }
-            > = {
-                PERMISSION_DENIED: {
-                    status: 403,
-                    message: "Only active owners or syndics can change roles",
-                },
-                MEMBER_NOT_FOUND: {
-                    status: 404,
-                    message: "Target member not found",
-                },
-                INVALID_TARGET: {
-                    status: 400,
-                    message: "The target must be another active resident",
-                },
-            };
+		if ("error" in result) {
+			const errors: Record<
+				string,
+				{ status: number; message: string }
+			> = {
+				PERMISSION_DENIED: {
+					status: 403,
+					message: "Only active owners or syndics can change roles",
+				},
+				MEMBER_NOT_FOUND: {
+					status: 404,
+					message: "Target member not found",
+				},
+				INVALID_TARGET: {
+					status: 400,
+					message: "The target must be another active resident",
+				},
+			};
 
-            const error = errors[result.error];
+			const error = errors[result.error];
 
-            if (!error) {
-                return reply.code(400).send({
-                    success: false,
-                    message: "Invalid role change request",
-                });
-            }
+			if (!error) {
+				return reply.code(400).send({
+					success: false,
+					message: "Invalid role change request",
+				});
+			}
 
-            return reply.code(error.status).send({
-                success: false,
-                message: error.message,
-            });
-        }
+			return reply.code(error.status).send({
+				success: false,
+				message: error.message,
+			});
+		}
 
-        return reply.code(200).send({
-            success: true,
-            message: "Member role updated successfully",
-            data: result,
-        });
-    } catch (error) {
-        request.log.error(error);
+		return reply.code(200).send({
+			success: true,
+			message: "Member role updated successfully",
+			data: result,
+		});
+	} catch (error) {
+		request.log.error(error);
 
-        return reply.code(500).send({
-            success: false,
-            message: "Failed to update member role",
-        });
-    }
+		return reply.code(500).send({
+			success: false,
+			message: "Failed to update member role",
+		});
+	}
 }
 
 export async function leaveBuilding(
