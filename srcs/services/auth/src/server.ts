@@ -380,7 +380,13 @@ app.post("/api/auth/reset-password", async (req, reply) => {
 	}));
 });
 
-app.get("/api/auth/google", async (req, reply) => {
+app.get<{
+    Querystring: {
+        lang?: string;
+    };
+}>("/api/auth/google", async (req, reply) => {
+	const requestedLang = req.query.lang;
+	const lang = ["en", "fr", "ar"].includes(requestedLang ?? "") ? requestedLang! : "en";
 	try{
 		const state = randomBytes(32).toString("hex");
 		const nonce = randomBytes(32).toString("hex");
@@ -395,6 +401,7 @@ app.get("/api/auth/google", async (req, reply) => {
 		reply.setCookie("google_oauth_state", state, cookieOptions);
 		reply.setCookie("google_oauth_code_verifier", codeVerifier, cookieOptions);
 		reply.setCookie("google_oauth_nonce", nonce, cookieOptions);
+		reply.setCookie("google_oauth_lang", lang, cookieOptions);
 		const authorizationUrl = googleClient.generateAuthUrl({
 			scope: ["openid", "email", "profile"],
 			state,
@@ -407,9 +414,7 @@ app.get("/api/auth/google", async (req, reply) => {
 	}
 	catch(error){
 		req.log.error(error, "Google OAuth initialization failed");
-		return (reply.code(500).send({
-            message: "Unable to start Google authentication.",
-        }));
+		return(reply.redirect(`${process.env.FRONTEND_URL}/${lang}/login?oauth_error=authentication_failed`));
 	}
 });
 
@@ -420,6 +425,11 @@ app.get<{
 		error?: string,
 	};
 }>("/api/auth/google/callback", async (req, reply) => {
+	const requestedLang = req.cookies.google_oauth_lang;
+    const lang = ["en", "fr", "ar"].includes(requestedLang ?? "") ? requestedLang! : "en";
+    const redirectToLogin = (errorCode: string) => {
+        return (reply.redirect(`${process.env.FRONTEND_URL}/${lang}/login?oauth_error=${errorCode}`));
+    };
 	try{
 		const { code, state, error } = req.query;
 		const savedState = req.cookies.google_oauth_state;
@@ -429,41 +439,30 @@ app.get<{
 		reply.clearCookie("google_oauth_state", cookiePath);
 		reply.clearCookie("google_oauth_code_verifier", cookiePath);
 		reply.clearCookie("google_oauth_nonce", cookiePath);
+		reply.clearCookie("google_oauth_lang", cookiePath);
 		if (!savedState || !codeVerifier || !savedNonce || !state)
-			return(reply.code(400).send({
-				message: "Invalid Google authentication request.",
-		}));
+			return redirectToLogin("invalid_request");
 		const receivedStateBuffer = Buffer.from(state);
 		const savedStateBuffer = Buffer.from(savedState);
 		if (receivedStateBuffer.length !== savedStateBuffer.length || !timingSafeEqual(receivedStateBuffer, savedStateBuffer))
-			return (reply.code(400).send({
-				message: "Invalid Google authentication state.",
-			}));
+			return redirectToLogin("invalid_state");
 		if (error)
-			return(reply.code(400).send({
-				message: "Google authentication was cancelled or rejected.",
-		}));
+			return redirectToLogin("google_cancelled");
 		if (!code)
-			return(reply.code(400).send({
-				message: "Google authorization code is missing.",
-		}));
+			return redirectToLogin("authentication_failed");
 		const { tokens } = await googleClient.getToken({
 			code,
 			codeVerifier,
 		});
 		if(!tokens.id_token)
-			return(reply.code(400).send({
-				message: "Google ID token is missing.",
-			}));
+			return redirectToLogin("authentication_failed");
 		const ticket = await googleClient.verifyIdToken({
 			idToken: tokens.id_token,
 			audience: process.env.GOOGLE_CLIENT_ID,
 		});
 		const payload = ticket.getPayload();
 		if (!payload || !payload.sub || !payload.email || payload.email_verified !== true || payload.nonce !== savedNonce)
-			return(reply.code(401).send({
-				message: "Google identity verification failed.",
-			}));
+			return redirectToLogin("identity_verification_failed");
 		const googleId = payload.sub;
 		const email = payload.email.toLowerCase().trim();
 		const existingOAuthAccount = await prisma.oAuthAccount.findUnique({
@@ -492,9 +491,7 @@ app.get<{
 				},
 			});
 			if (existingUser)
-				return(reply.code(409).send({
-					message: "An account with this email already exists. Please sign in using your existing method.",
-				}));
+				return redirectToLogin("account_exists");
 			user = await prisma.user.create({
 				data: {
 					email,
@@ -519,14 +516,14 @@ app.get<{
 			maxAge: 7 * 24 * 60 * 60,
 		});
 		const completeProfile = Boolean(user.fullName?.trim() && user.username?.trim());
-		const redirect = completeProfile ? "/en/my-workspace" : "/en/complete-profile";
+		const redirect = completeProfile ? `/${lang}/my-workspace` : `/${lang}/complete-profile`;
 		return reply.redirect(`${process.env.FRONTEND_URL}${redirect}`);
 	}
-	catch(error){
+	catch (error) {
 		req.log.error(error, "Google OAuth callback failed");
-		return (reply.code(500).send({
-			message: "Google authentication failed.",
-		}));
+		return(reply.redirect(
+			`${process.env.FRONTEND_URL}/${lang}/login?oauth_error=authentication_failed`
+		));
 	}
 });
 
