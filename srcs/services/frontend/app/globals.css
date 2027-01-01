@@ -27,6 +27,17 @@
 	--ring: #C47E65;
 }
 
+@layer base {
+	button:not(:disabled) {
+		cursor: pointer;
+	}
+
+	button:disabled {
+		cursor: not-allowed;
+	}
+}
+
+
 .phone-input .PhoneInputCountry {
 	height: 100%;
 	padding-inline: 10px 12px;
