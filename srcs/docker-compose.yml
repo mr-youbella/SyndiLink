@@ -35,6 +35,8 @@ services:
       DATABASE_URL: ${CALENDAR_DATABASE_URL:?Set CALENDAR_DATABASE_URL in srcs/.env}
       NODE_ENV: ${CALENDAR_NODE_ENV:-production}
       CALENDAR_DEV_AUTH: ${CALENDAR_DEV_AUTH:-false}
+      BUILDINGS_INTERNAL_URL: http://buildings:5000
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?Set INTERNAL_SERVICE_TOKEN in srcs/.env}
     networks:
       - syndilink-network
     depends_on:

@@ -7,6 +7,7 @@ import { createEventsServicePlugin } from "@schedule-x/events-service";
 import { ScheduleXCalendar, useNextCalendarApp } from "@schedule-x/react";
 import { CalendarDays, ChevronRight, Clock3, Megaphone, Plus, Users, Wrench } from "lucide-react";
 import { useEffect, useState } from "react";
+import { developmentUserId } from "@/lib/buildings/buildings";
 import { calendarTimeZone, type BuildingEvent, type BuildingEventDraft } from "@/lib/calendar/building-calendar";
 import { useLanguage } from "@/lib/langs/language-provider";
 import type { BuildingMembership } from "@/lib/workspace/mock-memberships";
@@ -22,7 +23,7 @@ const eventIcons = { meeting: Users, maintenance: Wrench, announcement: Megaphon
 const eventTypes = ["meeting", "maintenance", "announcement"] as const;
 
 async function fetchBuildingEvents(buildingId: string, signal?: AbortSignal): Promise<BuildingEvent[]> {
-	const response = await fetch(`/api/calendar/${buildingId}/events`, { cache: "no-store", signal });
+	const response = await fetch(`/api/calendar/${buildingId}/events`, { headers: { "x-user-id": developmentUserId }, cache: "no-store", signal });
 
 	if (!response.ok)
 		throw new Error("Calendar events could not be loaded.");
@@ -53,6 +54,7 @@ export function BuildingCalendar({ membership, today, asOf }: { membership: Buil
 	const { lang, t } = useLanguage();
 	const calendarText = t.calendar;
 	const canManage = membership.role === "owner" || membership.role === "syndic";
+	const [currentTime, setCurrentTime] = useState(asOf);
 	const [events, setEvents] = useState<BuildingEvent[]>([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [loadError, setLoadError] = useState("");
@@ -63,7 +65,7 @@ export function BuildingCalendar({ membership, today, asOf }: { membership: Buil
 	const [announcement, setAnnouncement] = useState({ id: 0, text: "" });
 	const [eventsService] = useState(() => createEventsServicePlugin());
 	const selectedEvent = events.find((event) => event.id === selectedEventId) ?? null;
-	const upcomingEvents = events.filter((event) => Temporal.Instant.compare(event.end, asOf) > 0);
+	const upcomingEvents = events.filter((event) => Temporal.Instant.compare(event.end, currentTime) > 0);
 	upcomingEvents.sort((first, second) => Temporal.ZonedDateTime.compare(first.start, second.start));
 	const locales = { en: "en-US", fr: "fr-FR", ar: "ar-EG" };
 
@@ -99,6 +101,11 @@ export function BuildingCalendar({ membership, today, asOf }: { membership: Buil
 		plugins: [eventsService],
 		callbacks: { onEventClick: (event) => openEventDialog(String(event.id)) },
 	});
+
+	useEffect(() => {
+		const interval = window.setInterval(() => setCurrentTime(new Date().toISOString()), 60_000);
+		return () => window.clearInterval(interval);
+	}, []);
 
 	useEffect(() => {
 		const controller = new AbortController();
@@ -158,7 +165,7 @@ export function BuildingCalendar({ membership, today, asOf }: { membership: Buil
 		try {
 			const response = await fetch(path, {
 				method: isExistingEvent ? "PATCH" : "POST",
-				headers: { "Content-Type": "application/json" },
+				headers: { "Content-Type": "application/json", "x-user-id": developmentUserId },
 				body: JSON.stringify({ title: event.title, description: event.description, type: event.type, start_at: Temporal.ZonedDateTime.from(event.start).toInstant().toString(), end_at: Temporal.ZonedDateTime.from(event.end).toInstant().toString() }),
 			});
 
@@ -185,7 +192,7 @@ export function BuildingCalendar({ membership, today, asOf }: { membership: Buil
 		setRequestError("");
 
 		try {
-			const response = await fetch(`/api/calendar/${membership.building.uuid}/events/${id}`, { method: "DELETE" });
+			const response = await fetch(`/api/calendar/${membership.building.uuid}/events/${id}`, { method: "DELETE", headers: { "x-user-id": developmentUserId } });
 
 			if (!response.ok) {
 				setRequestError(calendarText.deleteError);

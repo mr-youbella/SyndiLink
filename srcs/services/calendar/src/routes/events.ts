@@ -1,17 +1,13 @@
 import type { FastifyInstance } from "fastify";
 import type { EventType } from "../generated/prisma/enums.js";
 import { database } from "../database.js";
+import { getActiveBuildingMember } from "../buildings.js";
 
 type BuildingParams = { buildingId: string };
 type EventParams = BuildingParams & { eventId: string };
 type EventInput = { title: string; description?: string | null; type: EventType; start_at: string; end_at: string };
 
-const developmentUserId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
-const developmentMemberships: Record<string, "owner" | "syndic" | "resident"> = {
-	"11111111-1111-4111-8111-111111111111": "owner",
-	"22222222-2222-4222-8222-222222222222": "syndic",
-	"33333333-3333-4333-8333-333333333333": "resident",
-};
+const userIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const buildingParams = { type: "object", required: ["buildingId"], additionalProperties: false, properties: { buildingId: { type: "string", format: "uuid" } } };
 const eventParams = { ...buildingParams, required: ["buildingId", "eventId"], properties: { ...buildingParams.properties, eventId: { type: "string", format: "uuid" } } };
@@ -31,12 +27,23 @@ export async function eventRoutes(server: FastifyInstance) {
 		if (process.env.NODE_ENV !== "development" || process.env.CALENDAR_DEV_AUTH !== "true")
 			return reply.code(401).send({ error: "Authentication is required. Development access is disabled." });
 
-		const role = developmentMemberships[request.params.buildingId];
+		const userId = request.headers["x-user-id"];
 
-		if (!role)
-			return reply.code(403).send({ error: "You are not a member of this building." });
+		if (typeof userId !== "string" || !userIdPattern.test(userId))
+			return reply.code(401).send({ error: "Missing or invalid x-user-id." });
 
-		if (request.method !== "GET" && role === "resident")
+		let member;
+		try {
+			member = await getActiveBuildingMember(request.params.buildingId, userId.toLowerCase());
+		} catch (error) {
+			request.log.error({ err: error }, "Building membership verification failed");
+			return reply.code(503).send({ error: "Unable to verify building membership. Try again later." });
+		}
+
+		if (!member)
+			return reply.code(403).send({ error: "You are not an active member of this building." });
+
+		if (request.method !== "GET" && member.role === "resident")
 			return reply.code(403).send({ error: "Only an owner or syndic can manage calendar events." });
 	});
 
@@ -53,7 +60,7 @@ export async function eventRoutes(server: FastifyInstance) {
 		if (!Number.isFinite(startAt.getTime()) || !Number.isFinite(endAt.getTime()) || endAt <= startAt)
 			return reply.code(400).send({ error: "The end time must be after a valid start time." });
 
-		const event = await database.event.create({ data: { building_id: buildingId, created_by: developmentUserId, title: body.title.trim(), description: body.description ?? null, type: body.type, start_at: startAt, end_at: endAt } });
+		const event = await database.event.create({ data: { building_id: buildingId, created_by: request.headers["x-user-id"] as string, title: body.title.trim(), description: body.description ?? null, type: body.type, start_at: startAt, end_at: endAt } });
 		return reply.code(201).send(event);
 	});
 
