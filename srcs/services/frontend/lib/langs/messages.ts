@@ -553,6 +553,7 @@ export const messages = {
 				identity_verification_failed: "We couldn't verify your Google account.",
 				account_exists: "An account with this email already exists. Please sign in using your existing method.",
 				authentication_failed: "Google sign-in failed. Please try again.",
+				google_unavailable: "Google sign-in is currently unavailable. Please use another sign-in method.",
 			},
 		},
 		forgotPassword: {
@@ -1945,6 +1946,7 @@ export const messages = {
 				identity_verification_failed: "Nous n'avons pas pu vérifier votre compte Google.",
 				account_exists: "Un compte avec cette adresse e-mail existe déjà. Veuillez utiliser votre méthode de connexion habituelle.",
 				authentication_failed: "La connexion avec Google a échoué. Veuillez réessayer.",
+				google_unavailable: "La connexion avec Google est actuellement indisponible. Veuillez utiliser une autre méthode de connexion.",
 			},
 		},
 		forgotPassword: {
@@ -3318,7 +3320,7 @@ export const messages = {
 			Register: "إنشاء حساب",
 			signInButton: "تسجيل الدخول",
 			passwordError: "يرجى إدخال كلمة مرور صالحة.",
-			confirmPasswordError: "كلمتا المرور غير متطابقتين. حاول مرة أخرى.".at,
+			confirmPasswordError: "كلمتا المرور غير متطابقتين. حاول مرة أخرى.",
 
 			googleErrors: {
 				google_cancelled: "تم إلغاء تسجيل الدخول باستخدام Google.",
@@ -3327,6 +3329,7 @@ export const messages = {
 				identity_verification_failed: "تعذر التحقق من حساب Google الخاص بك.",
 				account_exists: "يوجد حساب بالفعل بهذا البريد الإلكتروني. يرجى تسجيل الدخول باستخدام الطريقة المعتادة.",
 				authentication_failed: "فشل تسجيل الدخول باستخدام Google. يرجى المحاولة مرة أخرى.",
+				google_unavailable: "تسجيل الدخول باستخدام Google غير متاح حاليًا. يُرجى استخدام طريقة أخرى لتسجيل الدخول.",
 			},
 		},
 		forgotPassword: {

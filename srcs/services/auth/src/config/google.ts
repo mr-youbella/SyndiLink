@@ -4,11 +4,12 @@ const clientId = process.env.GOOGLE_CLIENT_ID;
 const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
 const redirectUri = process.env.GOOGLE_REDIRECT_URI;
 
-if (!clientId || !clientSecret || !redirectUri)
-	throw new Error("Google OAuth environment variables are missing.");
+export const googleOAuthEnabled = Boolean(
+    clientId && clientSecret && redirectUri
+);
 
-export const googleClient = new OAuth2Client({
+export const googleClient = googleOAuthEnabled ? new OAuth2Client({
 	clientId,
 	clientSecret,
 	redirectUri
-});
+}) : null;

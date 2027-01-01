@@ -12,7 +12,7 @@ import { registerSchema, verifyEmailSchema, resendVerificationSchema, loginSchem
 import { Prisma } from "./generated/prisma/client.js";
 import { randomInt, createHash, randomBytes, timingSafeEqual, } from "node:crypto";
 import { sendVerificationEmail, sendPasswordResetEmail } from "./lib/mailer.js";
-import { googleClient } from "./config/google.js";
+import { googleClient, googleOAuthEnabled} from "./config/google.js";
 import cookie from "@fastify/cookie";
 import { CodeChallengeMethod } from "google-auth-library";
 import { createSession } from "./utils/session.js";
@@ -388,6 +388,10 @@ app.get<{
 	const requestedLang = req.query.lang;
 	const lang = ["en", "fr", "ar"].includes(requestedLang ?? "") ? requestedLang! : "en";
 	try{
+		if (!googleOAuthEnabled || !googleClient)
+			return(reply.redirect(
+				`${process.env.FRONTEND_URL}/${lang}/login?oauth_error=google_unavailable`
+			));
 		const state = randomBytes(32).toString("hex");
 		const nonce = randomBytes(32).toString("hex");
 		const { codeVerifier, codeChallenge } = await googleClient.generateCodeVerifierAsync();
@@ -431,6 +435,8 @@ app.get<{
         return (reply.redirect(`${process.env.FRONTEND_URL}/${lang}/login?oauth_error=${errorCode}`));
     };
 	try{
+		if (!googleOAuthEnabled || !googleClient)
+    		return (redirectToLogin("google_unavailable"));
 		const { code, state, error } = req.query;
 		const savedState = req.cookies.google_oauth_state;
 		const codeVerifier = req.cookies.google_oauth_code_verifier;
