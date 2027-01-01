@@ -85,8 +85,6 @@ services:
     depends_on:
       buildings-db:
         condition: service_healthy
-      polls-db:
-        condition: service_healthy
 
     healthcheck:
       test:
