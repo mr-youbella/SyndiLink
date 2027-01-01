@@ -20,10 +20,6 @@ type BuildingSettingsProps = {
 	buildingCode: string;
 	buildingId?: string;
 	lang: string;
-	viewer: {
-		id: string;
-		creatorBuilding: "syndic" | "owner" | "unassigned";
-	};
 	building: { createdByUserId: string };
 	membership?: BuildingMembership;
 };
@@ -33,7 +29,7 @@ const views = [
 	["personal", "Membership & notifications"],
 ] as const;
 
-export default function BuildingSettings({ initialDetails, buildingCode, buildingId, lang, viewer, membership }: BuildingSettingsProps) {
+export default function BuildingSettings({ initialDetails, buildingCode, buildingId, lang, membership }: BuildingSettingsProps) {
 	const router = useRouter();
 	const locale = resolveLocale(lang);
 	const text = messages[locale].settings;

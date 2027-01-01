@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 
 import BuildingSettings from "@/components/buildings/building-settings/BuildingSettings";
 import { cities } from "@/lib/explore/mock-buildings";
-import { developmentUserId } from "@/lib/buildings/buildings";
 import { getBuildingWorkspace } from "@/lib/buildings/workspace";
 import { isLang } from "@/lib/langs/messages";
 
@@ -34,7 +33,6 @@ export default async function SettingsPage({ params }: SettingsPageProps) {
 			key={building.id}
 			lang={lang}
 			buildingCode={building.id}
-			viewer={{ id: developmentUserId, creatorBuilding: building.creatorRole }}
 			building={{ createdByUserId: building.createdByUserId ?? building.creatorRole }}
 			membership={membership}
 			initialDetails={{
