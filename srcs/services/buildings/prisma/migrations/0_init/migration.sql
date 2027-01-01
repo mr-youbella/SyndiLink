@@ -10,9 +10,6 @@ CREATE TYPE "MembershipStatus" AS ENUM ('active', 'inactive');
 -- CreateEnum
 CREATE TYPE "JoinRequestStatus" AS ENUM ('pending', 'accepted', 'rejected', 'cancelled');
 
--- CreateEnum
-CREATE TYPE "RoleTransferStatus" AS ENUM ('pending', 'accepted', 'rejected', 'cancelled');
-
 -- CreateTable
 CREATE TABLE "buildings" (
     "id" UUID NOT NULL,
@@ -102,21 +99,6 @@ CREATE TABLE "users" (
     CONSTRAINT "users_pkey" PRIMARY KEY ("id")
 );
 
--- CreateTable
-CREATE TABLE "building_role_transfers" (
-    "id" UUID NOT NULL,
-    "building_id" UUID NOT NULL,
-    "requested_by_id" UUID NOT NULL,
-    "current_holder_id" UUID,
-    "new_holder_id" UUID NOT NULL,
-    "role" "BuildingRole" NOT NULL,
-    "status" "RoleTransferStatus" NOT NULL DEFAULT 'pending',
-    "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "reviewed_at" TIMESTAMPTZ(3),
-
-    CONSTRAINT "building_role_transfers_pkey" PRIMARY KEY ("id")
-);
-
 -- CreateIndex
 CREATE UNIQUE INDEX "buildings_code_key" ON "buildings"("code");
 
@@ -134,15 +116,6 @@ CREATE UNIQUE INDEX "apartments_building_id_number_key" ON "apartments"("buildin
 
 -- CreateIndex
 CREATE UNIQUE INDEX "users_username_key" ON "users"("username");
-
--- CreateIndex
-CREATE INDEX "building_role_transfers_building_id_status_idx" ON "building_role_transfers"("building_id", "status");
-
--- CreateIndex
-CREATE INDEX "building_role_transfers_new_holder_id_status_idx" ON "building_role_transfers"("new_holder_id", "status");
-
--- CreateIndex
-CREATE INDEX "building_role_transfers_requested_by_id_status_idx" ON "building_role_transfers"("requested_by_id", "status");
 
 -- AddForeignKey
 ALTER TABLE "building_members" ADD CONSTRAINT "building_members_building_id_fkey" FOREIGN KEY ("building_id") REFERENCES "buildings"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -164,7 +137,4 @@ ALTER TABLE "apartment_members" ADD CONSTRAINT "apartment_members_apartment_id_f
 
 -- AddForeignKey
 ALTER TABLE "apartment_members" ADD CONSTRAINT "apartment_members_building_member_id_fkey" FOREIGN KEY ("building_member_id") REFERENCES "building_members"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "building_role_transfers" ADD CONSTRAINT "building_role_transfers_building_id_fkey" FOREIGN KEY ("building_id") REFERENCES "buildings"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 

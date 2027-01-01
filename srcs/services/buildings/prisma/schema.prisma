@@ -29,13 +29,6 @@ enum JoinRequestStatus {
     cancelled
 }
 
-enum RoleTransferStatus {
-    pending
-    accepted
-    rejected
-    cancelled
-}
-
 // ===============================
 // BUILDINGS
 // ===============================
@@ -61,7 +54,6 @@ model Building {
     created_by String   @db.Uuid
     created_at DateTime @default(now()) @db.Timestamptz(3)
     updated_at DateTime @updatedAt @db.Timestamptz(3)
-	role_transfers BuildingRoleTransfer[]
 
     members       BuildingMember[]
     apartments    Apartment[]
@@ -171,23 +163,4 @@ model User {
     updated_at DateTime @updatedAt @db.Timestamptz(3)
 
     @@map("users")
-}
-
-model BuildingRoleTransfer {
-    id                String             @id @default(uuid()) @db.Uuid
-    building_id       String             @db.Uuid
-    requested_by_id   String             @db.Uuid
-    current_holder_id String?            @db.Uuid
-    new_holder_id     String             @db.Uuid
-    role              BuildingRole
-    status            RoleTransferStatus @default(pending)
-    created_at        DateTime           @default(now()) @db.Timestamptz(3)
-    reviewed_at       DateTime?          @db.Timestamptz(3)
-
-    building Building @relation(fields: [building_id], references: [id], onDelete: Cascade)
-
-    @@index([building_id, status])
-    @@index([new_holder_id, status])
-    @@index([requested_by_id, status])
-    @@map("building_role_transfers")
 }
