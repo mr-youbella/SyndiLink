@@ -95,6 +95,37 @@ services:
           "fetch('http://127.0.0.1:5000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
         ]
 
+  jwt-secret:
+    image: alpine:3.22
+    restart: "no"
+    volumes:
+      - jwt-secret:/jwt-secret
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        apk add --no-cache openssl
+
+        if [ -f /jwt-secret/secret ]; then
+          if [ "$(wc -c < /jwt-secret/secret)" -ne 65 ]; then
+            echo "Error: Existing JWT secret is invalid."
+            exit 1
+          fi
+
+          chown 1000:1000 /jwt-secret/secret
+          chmod 400 /jwt-secret/secret
+          echo "Existing JWT secret permissions updated."
+          exit 0
+        fi
+
+        umask 077
+        openssl rand -hex 32 > /jwt-secret/secret
+
+        chown 1000:1000 /jwt-secret/secret
+        chmod 400 /jwt-secret/secret
+
+        echo "JWT HS256 secret generated successfully."
+
   auth:
     build: ./services/auth
     container_name: syndilink-auth
@@ -111,13 +142,16 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI}
-      JWT_PRIVATE_KEY_PATH: ${JWT_PRIVATE_KEY_PATH}
-      JWT_PUBLIC_KEY_PATH: ${JWT_PUBLIC_KEY_PATH}
+      JWT_SECRET_PATH: /run/jwt-secret/secret
+    volumes:
+      - jwt-secret:/run/jwt-secret:ro
     networks:
       - syndilink-network
     depends_on:
       auth-db:
         condition: service_healthy
+      jwt-secret:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4001/health').then(response => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 5s
@@ -231,3 +265,5 @@ volumes:
 
   auth-data:
     name: auth-data
+  jwt-secret:
+    name: syndilink-jwt-secret
