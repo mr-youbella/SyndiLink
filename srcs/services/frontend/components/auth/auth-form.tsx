@@ -2,7 +2,7 @@
 
 import Header from "@/components/header/header";
 import { useLanguage } from "@/lib/langs/language-provider";
-import { useState, type SubmitEvent } from "react";
+import { useState, type SubmitEvent, useEffect } from "react";
 import { House, Eye, ArrowLeft, ArrowRight, EyeOff } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -88,7 +88,7 @@ export default function AuthPage( {type}: {type: PageType})
 				router.push(`/${lang}/verify-email`);
 			}
 			else
-				router.push(`/${lang}/my-workspace`);
+    			router.push(data.completeProfile ? `/${lang}/my-workspace` : `/${lang}/complete-profile`);
 		}
 		catch{
 			setServerError("Something went wrong. Please try again.");
@@ -101,6 +101,19 @@ export default function AuthPage( {type}: {type: PageType})
 	const loginText = t.auth;
 	const [isLoading, setIsLoading] = useState(false);
 	const [serverError, setServerError] = useState("");
+	useEffect(() => {
+		const params = new URLSearchParams(window.location.search);
+		const errorCode = params.get("oauth_error");
+		if (!errorCode)
+			return;
+		const errorMessage =
+			loginText.googleErrors[
+				errorCode as keyof typeof loginText.googleErrors
+			];
+		if (errorMessage)
+			setServerError(errorMessage);
+		window.history.replaceState({}, "", window.location.pathname);
+	}, [loginText]);
 	return (
 		<div className="min-h-screen flex flex-col">
 			<Header lang={lang} />
@@ -137,7 +150,8 @@ export default function AuthPage( {type}: {type: PageType})
 								<p className="font-light text-sm sm:text-base lg:text-sm text-[#6B756D] mt-1.5">{type === "register" ? loginText.subtitle : loginText.signInDescription}</p>
 							</div>
 							<div className="mt-6 sm:mt-8 lg:mt-6">
-								<button className="w-full h-12 sm:h-13.5 lg:h-11 text-sm sm:text-base lg:text-sm font-semibold border border-[#D9DCD5] rounded-[10px] flex items-center justify-center gap-2.5 hover:bg-[#F7F8F3] cursor-pointer focus-visible:outline-offset-4 focus-visible:outline-[#245f51]">
+								<button className="w-full h-12 sm:h-13.5 lg:h-11 text-sm sm:text-base lg:text-sm font-semibold border border-[#D9DCD5] rounded-[10px] flex items-center justify-center gap-2.5 hover:bg-[#F7F8F3] cursor-pointer focus-visible:outline-offset-4 focus-visible:outline-[#245f51]"
+										onClick={() => window.open(`/api/auth/google?lang=${lang}`, "_self")}>
 									<Image
     									src="/images/google-logo.png"
     									alt="Google"

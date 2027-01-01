@@ -10,12 +10,19 @@ import { prisma } from "./lib/prisma.js";
 import { verifyPassword, hashPassword } from "./utils/password.js";
 import { registerSchema, verifyEmailSchema, resendVerificationSchema, loginSchema, forgotPasswordSchema, resetPasswordSchema } from "./schemas/auth.schema.js";
 import { Prisma } from "./generated/prisma/client.js";
-import { randomInt, createHash, randomBytes } from "node:crypto";
+import { randomInt, createHash, randomBytes, timingSafeEqual, } from "node:crypto";
 import { sendVerificationEmail, sendPasswordResetEmail } from "./lib/mailer.js";
-
+import { googleClient, googleOAuthEnabled} from "./config/google.js";
+import cookie from "@fastify/cookie";
+import { CodeChallengeMethod } from "google-auth-library";
+import { createSession } from "./utils/session.js";
+import { generateAccessToken } from "./utils/jwt.js";
+import { generateRefreshToken, hashRefreshToken } from "./utils/token.js";
 const app = Fastify({
     logger: true,
 });
+
+await app.register(cookie);
 
 //disconnect prisma when fastify closes
 app.addHook("onClose", async () => {
@@ -248,8 +255,19 @@ app.post("/api/auth/login", async (req, reply) => {
 			message: "Invalid email or password",
 		}))
 	}
-	return( reply.code(200).send({
+	const refreshToken = await createSession(user.id, req);
+	const accessToken = await generateAccessToken(user.id);
+	reply.setCookie("refresh_token", refreshToken, {
+		path: "/api/auth",
+		httpOnly: true,
+		secure: true,
+		sameSite: "lax",
+		maxAge: 7 * 24 * 60 * 60,
+	});
+	return (reply.send({
 		message: "Login successful",
+		accessToken,
+		completeProfile: Boolean(user.fullName?.trim() && user.username?.trim()),
 	}));
 });
 
@@ -362,6 +380,219 @@ app.post("/api/auth/reset-password", async (req, reply) => {
 	return(reply.code(200).send({
 		message: "Password reset successfully",
 	}));
+});
+
+app.get<{
+    Querystring: {
+        lang?: string;
+    };
+}>("/api/auth/google", async (req, reply) => {
+	const requestedLang = req.query.lang;
+	const lang = ["en", "fr", "ar"].includes(requestedLang ?? "") ? requestedLang! : "en";
+	try{
+		if (!googleOAuthEnabled || !googleClient)
+			return(reply.redirect(
+				`${process.env.FRONTEND_URL}/${lang}/login?oauth_error=google_unavailable`
+			));
+		const state = randomBytes(32).toString("hex");
+		const nonce = randomBytes(32).toString("hex");
+		const { codeVerifier, codeChallenge } = await googleClient.generateCodeVerifierAsync();
+		const cookieOptions = {
+			path: "/api/auth/google/callback",
+			httpOnly: true,
+			secure: true,
+			sameSite: "lax" as const,
+			maxAge: 600,
+		};
+		reply.setCookie("google_oauth_state", state, cookieOptions);
+		reply.setCookie("google_oauth_code_verifier", codeVerifier, cookieOptions);
+		reply.setCookie("google_oauth_nonce", nonce, cookieOptions);
+		reply.setCookie("google_oauth_lang", lang, cookieOptions);
+		const authorizationUrl = googleClient.generateAuthUrl({
+			scope: ["openid", "email", "profile"],
+			state,
+			nonce,
+			code_challenge: codeChallenge,
+			code_challenge_method: CodeChallengeMethod.S256,
+			prompt: "select_account",
+		});
+		return (reply.redirect(authorizationUrl));
+	}
+	catch(error){
+		req.log.error(error, "Google OAuth initialization failed");
+		return(reply.redirect(`${process.env.FRONTEND_URL}/${lang}/login?oauth_error=authentication_failed`));
+	}
+});
+
+app.get<{
+	Querystring: {
+		code?: string,
+		state?: string,
+		error?: string,
+	};
+}>("/api/auth/google/callback", async (req, reply) => {
+	const requestedLang = req.cookies.google_oauth_lang;
+    const lang = ["en", "fr", "ar"].includes(requestedLang ?? "") ? requestedLang! : "en";
+    const redirectToLogin = (errorCode: string) => {
+        return (reply.redirect(`${process.env.FRONTEND_URL}/${lang}/login?oauth_error=${errorCode}`));
+    };
+	try{
+		if (!googleOAuthEnabled || !googleClient)
+    		return (redirectToLogin("google_unavailable"));
+		const { code, state, error } = req.query;
+		const savedState = req.cookies.google_oauth_state;
+		const codeVerifier = req.cookies.google_oauth_code_verifier;
+		const savedNonce = req.cookies.google_oauth_nonce;
+		const cookiePath = { path: "/api/auth/google/callback" };
+		reply.clearCookie("google_oauth_state", cookiePath);
+		reply.clearCookie("google_oauth_code_verifier", cookiePath);
+		reply.clearCookie("google_oauth_nonce", cookiePath);
+		reply.clearCookie("google_oauth_lang", cookiePath);
+		if (!savedState || !codeVerifier || !savedNonce || !state)
+			return redirectToLogin("invalid_request");
+		const receivedStateBuffer = Buffer.from(state);
+		const savedStateBuffer = Buffer.from(savedState);
+		if (receivedStateBuffer.length !== savedStateBuffer.length || !timingSafeEqual(receivedStateBuffer, savedStateBuffer))
+			return redirectToLogin("invalid_state");
+		if (error)
+			return redirectToLogin("google_cancelled");
+		if (!code)
+			return redirectToLogin("authentication_failed");
+		const { tokens } = await googleClient.getToken({
+			code,
+			codeVerifier,
+		});
+		if(!tokens.id_token)
+			return redirectToLogin("authentication_failed");
+		const ticket = await googleClient.verifyIdToken({
+			idToken: tokens.id_token,
+			audience: process.env.GOOGLE_CLIENT_ID,
+		});
+		const payload = ticket.getPayload();
+		if (!payload || !payload.sub || !payload.email || payload.email_verified !== true || payload.nonce !== savedNonce)
+			return redirectToLogin("identity_verification_failed");
+		const googleId = payload.sub;
+		const email = payload.email.toLowerCase().trim();
+		const existingOAuthAccount = await prisma.oAuthAccount.findUnique({
+			where: {
+				provider_providerAccountId: {
+					provider: "GOOGLE",
+					providerAccountId: googleId,
+				},
+			},
+			include: {
+				user: true,
+			},
+		});
+		let user;
+		if (existingOAuthAccount){
+			user = existingOAuthAccount.user;
+			req.log.info(
+				{userId: user.id},
+				"Existing Google account found",
+			);
+		}
+		else{
+			const existingUser = await prisma.user.findUnique({
+				where: {
+					email,
+				},
+			});
+			if (existingUser)
+				return redirectToLogin("account_exists");
+			user = await prisma.user.create({
+				data: {
+					email,
+					fullName: payload.name ?? null,
+					emailVerifiedAt: new Date(),
+					oauthAccounts: {
+						create: {
+							provider: "GOOGLE",
+							providerAccountId: googleId,
+						},
+					},
+				},
+			});
+			req.log.info( { userId: user.id },"New Google user created", );
+		}
+		const refreshToken = await createSession(user.id, req);
+		reply.setCookie("refresh_token", refreshToken, {
+			path: "/api/auth",
+			httpOnly: true,
+			secure: true,
+			sameSite: "lax",
+			maxAge: 7 * 24 * 60 * 60,
+		});
+		const completeProfile = Boolean(user.fullName?.trim() && user.username?.trim());
+		const redirect = completeProfile ? `/${lang}/my-workspace` : `/${lang}/complete-profile`;
+		return reply.redirect(`${process.env.FRONTEND_URL}${redirect}`);
+	}
+	catch (error) {
+		req.log.error(error, "Google OAuth callback failed");
+		return(reply.redirect(
+			`${process.env.FRONTEND_URL}/${lang}/login?oauth_error=authentication_failed`
+		));
+	}
+});
+
+app.post("/api/auth/refresh", async (req, reply) => {
+	try{
+		const refreshToken = req.cookies.refresh_token;
+		if (!refreshToken)
+			return(reply.code(401).send({
+				message: "Authentication required.",
+			}));
+		const refreshTokenHash = hashRefreshToken(refreshToken);
+		const session = await prisma.session.findUnique({
+			where: { refreshTokenHash },
+		});
+		const now = new Date();
+		if (!session || session.revokedAt || session.expiresAt <= now)
+		{
+			reply.clearCookie("refresh_token", { path: "/api/auth" });
+			return(reply.code(401).send({
+				message: "Invalid or expired session."
+			}));
+		}
+		const newRefreshToken = generateRefreshToken();
+		const newrefreshTokenHash = hashRefreshToken(newRefreshToken);
+		const expiresAt = new Date();
+		expiresAt.setDate(expiresAt.getDate() + 7);
+		const accessToken = await generateAccessToken(session.userId);
+		const updated = await prisma.session.updateMany({
+            where: {
+                id: session.id,
+                refreshTokenHash,
+                revokedAt: null,
+                expiresAt: { gt: now },
+            },
+            data: {
+                refreshTokenHash: newrefreshTokenHash,
+                expiresAt,
+                lastUsedAt: now,
+            },
+        });
+		if (updated.count !== 1){
+			reply.clearCookie("refresh_token", { path: "/api/auth" });
+			return(reply.code(401).send({
+				message: "Invalid or expired session."}));
+		}
+		reply.setCookie("refresh_token", newRefreshToken, {
+            path: "/api/auth",
+            httpOnly: true,
+            secure: true,
+            sameSite: "lax",
+            maxAge: 7 * 24 * 60 * 60,
+        });
+        return(reply.send({ accessToken }));
+	}
+	catch(error){
+		req.log.error(error, "Token refresh failed");
+
+        return(reply.code(500).send({
+            message: "Internal server error.",
+        }));
+	}
 });
 
 console.log(
