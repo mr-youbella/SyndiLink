@@ -88,7 +88,7 @@ export default function AuthPage( {type}: {type: PageType})
 				router.push(`/${lang}/verify-email`);
 			}
 			else
-				router.push(`/${lang}/my-workspace`);
+    			router.push(data.completeProfile ? `/${lang}/my-workspace` : `/${lang}/complete-profile`);
 		}
 		catch{
 			setServerError("Something went wrong. Please try again.");

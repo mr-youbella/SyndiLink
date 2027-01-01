@@ -262,9 +262,11 @@ app.post("/api/auth/login", async (req, reply) => {
 		sameSite: "lax",
 		maxAge: 7 * 24 * 60 * 60,
 	});
-	return( reply.code(200).send({
+	const completeProfile = Boolean(user.fullName?.trim() && user.username?.trim());
+	return reply.code(200).send({
 		message: "Login successful",
-	}));
+		completeProfile,
+	});
 });
 
 app.post("/api/auth/forgot-password", async (req, reply) => {
@@ -516,7 +518,9 @@ app.get<{
 			sameSite: "lax",
 			maxAge: 7 * 24 * 60 * 60,
 		});
-		return reply.redirect(`${process.env.FRONTEND_URL}/en/my-workspace`);
+		const completeProfile = Boolean(user.fullName?.trim() && user.username?.trim());
+		const redirect = completeProfile ? "/en/my-workspace" : "/en/complete-profile";
+		return reply.redirect(`${process.env.FRONTEND_URL}${redirect}`);
 	}
 	catch(error){
 		req.log.error(error, "Google OAuth callback failed");
