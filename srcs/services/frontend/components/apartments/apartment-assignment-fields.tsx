@@ -24,7 +24,7 @@ export function ApartmentAssignmentFields({ members, selectedMembers = [], exter
 					{members.map((member) => (
 						<label key={member.id} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-[#dce5dd] p-3 text-sm text-[#1f2925]">
 							<input type="checkbox" name="memberIds" value={member.id} defaultChecked={selectedMembers.some((selected) => selected.id === member.id)} className="size-4 accent-[#183d35] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245f51]" />
-							<bdi>{member.name || t.apartments.memberUnknown}</bdi>
+							<bdi>{member.id.split('-')[0]}</bdi>
 						</label>
 					))}
 				</fieldset>

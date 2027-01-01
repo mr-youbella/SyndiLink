@@ -364,7 +364,7 @@ export function BuildingApartments({ membership }: { membership: BuildingMembers
 																{apartment.members && apartment.members.length > 0 && (
 																	<span className="mt-2 text-xs leading-relaxed wrap-anywhere">
 																		<bdi>
-																			{apartment.members.map((member) => member.name || apartmentsText.memberUnknown).join(lang === "ar" ? "، " : ", ")}
+																			{apartment.members.map((member) => member.id.split('-')[0]).join(lang === "ar" ? "، " : ", ")}
 																		</bdi>
 																	</span>
 																)}
