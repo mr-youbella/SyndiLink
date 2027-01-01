@@ -29,6 +29,7 @@ export default function CreateBuildingForm() {
 		gps,
 		locating,
 		message,
+		serverError,
 		fileRef,
 		dialog,
 		numbers,
@@ -151,6 +152,7 @@ export default function CreateBuildingForm() {
 						<CreateBuildingControls
 							t={t}
 							message={message}
+							serverError={serverError}
 							dialog={dialog}
 							discard={discard}
 							submitting={submitting}

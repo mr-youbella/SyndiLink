@@ -1,3 +1,4 @@
+
 import type { RefObject } from 'react';
 import { Check } from 'lucide-react';
 import {
@@ -11,6 +12,7 @@ import {
 type CreateBuildingControlsProps = {
 	t: CreateBuildingTranslations;
 	message: SubmitStatus | null;
+	serverError: string | null;
 	dialog: RefObject<HTMLDialogElement | null>;
 	discard: () => void;
 	submitting: boolean;
@@ -19,6 +21,7 @@ type CreateBuildingControlsProps = {
 export default function CreateBuildingControls({
 	t,
 	message,
+	serverError,
 	dialog,
 	discard,
 	submitting,
@@ -30,15 +33,25 @@ export default function CreateBuildingControls({
 					{message && (
 						<p
 							role="alert"
-							className={`mb-4 rounded-xl border p-3 text-sm font-semibold ${message === "validated"
+							className={`mb-4 rounded-xl border p-3 text-sm font-semibold ${
+								message === "validated"
 									? "border-green-200 bg-green-50 text-green-800"
 									: "border-red-200 bg-red-50 text-red-800"
-								}`}
+							}`}
 						>
 							{t[message]}
 						</p>
 					)}
 				</div>
+
+				{serverError && (
+					<p
+						role="alert"
+						className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-800"
+					>
+						{serverError}
+					</p>
+				)}
 
 				<div className="flex flex-wrap items-center justify-between gap-3">
 					<p className={muted}>
@@ -61,7 +74,6 @@ export default function CreateBuildingControls({
 							disabled={submitting}
 						>
 							{submitting ? "Creating..." : t.submit}
-
 							<Check size={17} aria-hidden="true" />
 						</button>
 					</div>
