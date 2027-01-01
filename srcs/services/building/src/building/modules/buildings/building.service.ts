@@ -94,9 +94,6 @@ export async function createBuildingService(
 
             status: "active",
 
-            notificationPreference: {
-              create: {},
-            },
           },
         },
       },
@@ -106,11 +103,6 @@ export async function createBuildingService(
           orderBy: [{ floor_number: "asc" }, { number: "asc" }],
         },
 
-        members: {
-          include: {
-            notificationPreference: true,
-          },
-        },
       },
     });
 
@@ -255,9 +247,6 @@ export async function getBuildingByIdService(
           status: "active",
         },
 
-        include: {
-          notificationPreference: true,
-        },
       },
 
       _count: {
@@ -424,9 +413,6 @@ export async function updateBuildingService(
             status: "active",
           },
 
-          include: {
-            notificationPreference: true,
-          },
         },
 
         _count: {
