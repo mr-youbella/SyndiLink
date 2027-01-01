@@ -77,6 +77,7 @@ export type SubmitStatus =
 	| 'incompleteGps'
 	| 'validated';
 
+
 export type PluralCategory = ReturnType<
 	Intl.PluralRules['select']
 >;

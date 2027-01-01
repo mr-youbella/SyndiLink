@@ -2,7 +2,7 @@ import dotenv from "dotenv";
 import path from "node:path";
 
 dotenv.config({
-    path: path.resolve(process.cwd(), "../../.env"),
+	path: path.resolve(process.cwd(), "../../.env"),
 });
 
 import Fastify from "fastify";
@@ -14,18 +14,18 @@ import { randomInt, createHash, randomBytes } from "node:crypto";
 import { sendVerificationEmail, sendPasswordResetEmail } from "./lib/mailer.js";
 
 const app = Fastify({
-    logger: true,
+	logger: true,
 });
 
 //disconnect prisma when fastify closes
 app.addHook("onClose", async () => {
-    await prisma.$disconnect();
+	await prisma.$disconnect();
 });
 
 app.post("/api/auth/register", async (req, reply) => {
 	const result = registerSchema.safeParse(req.body);
-	if (!result.success){
-		return(reply.code(400).send({
+	if (!result.success) {
+		return (reply.code(400).send({
 			message: "Validation failed",
 		}));
 	}
@@ -33,13 +33,13 @@ app.post("/api/auth/register", async (req, reply) => {
 	const existUser = await prisma.user.findUnique({
 		where: { email },
 	});
-	if (existUser){
-		return(reply.code(409).send({
+	if (existUser) {
+		return (reply.code(409).send({
 			message: "Email already registered",
 		}));
 	}
 	const hashPass = await hashPassword(password);
-	try{
+	try {
 		const user = await prisma.user.create({
 			data: {
 				email,
@@ -63,35 +63,35 @@ app.post("/api/auth/register", async (req, reply) => {
 			user: {
 				email: user.email,
 			},
-    	});
+		});
 	}
-	catch(error){
+	catch (error) {
 		if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002")
-			return(reply.code(409).send({
+			return (reply.code(409).send({
 				message: "Email already registered",
-		}));
+			}));
 		throw error;
 	}
 });
 
 app.post("/api/auth/verify-email", async (req, reply) => {
-    const result = verifyEmailSchema.safeParse(req.body);
-    if (!result.success) {
-        return reply.code(400).send({
-            message: "Validation failed",
-        });
-    }
-    const { email, code } = result.data;
+	const result = verifyEmailSchema.safeParse(req.body);
+	if (!result.success) {
+		return reply.code(400).send({
+			message: "Validation failed",
+		});
+	}
+	const { email, code } = result.data;
 	const user = await prisma.user.findUnique({
-    	where: { email },
+		where: { email },
 	});
 	if (!user) {
-		return(reply.code(404).send({
+		return (reply.code(404).send({
 			message: "Invalid verification request",
 		}));
 	}
-	if (user.emailVerifiedAt){
-		return(reply.code(400).send({
+	if (user.emailVerifiedAt) {
+		return (reply.code(400).send({
 			message: "Email is already verified",
 		}))
 	}
@@ -106,7 +106,7 @@ app.post("/api/auth/verify-email", async (req, reply) => {
 		},
 	});
 	if (!token) {
-		return(reply.code(400).send({
+		return (reply.code(400).send({
 			message: "Invalid or expired verification code",
 		}));
 	}
@@ -124,7 +124,7 @@ app.post("/api/auth/verify-email", async (req, reply) => {
 				consumedAt: new Date(),
 			},
 		});
-		return(reply.code(400).send({
+		return (reply.code(400).send({
 			message: "Verification code has expired",
 		}))
 	}
@@ -140,7 +140,7 @@ app.post("/api/auth/verify-email", async (req, reply) => {
 				...(attempts >= 5 ? { consumedAt: new Date() } : {}),
 			},
 		});
-		return(reply.code(attempts >= 5 ? 429 : 400).send({
+		return (reply.code(attempts >= 5 ? 429 : 400).send({
 			message: attempts >= 5 ? "Too many incorrect attempts. Request a new verification code." : "Invalid verification code",
 		}));
 	}
@@ -162,7 +162,7 @@ app.post("/api/auth/verify-email", async (req, reply) => {
 			}
 		}),
 	]);
-	return(reply.code(200).send({
+	return (reply.code(200).send({
 		message: "Email verified successfully",
 	}));
 });
@@ -170,21 +170,21 @@ app.post("/api/auth/verify-email", async (req, reply) => {
 app.post("/api/auth/resend-verification", async (req, reply) => {
 	const result = resendVerificationSchema.safeParse(req.body);
 	if (!result.success) {
-        return reply.code(400).send({
-            message: "Validation failed",
-        });
-    }
+		return reply.code(400).send({
+			message: "Validation failed",
+		});
+	}
 	const { email } = result.data;
 	const user = await prisma.user.findUnique({
-    	where: { email },
+		where: { email },
 	});
 	if (!user) {
-		return(reply.code(404).send({
+		return (reply.code(404).send({
 			message: "Invalid verification request",
 		}));
 	}
-	if (user.emailVerifiedAt){
-		return(reply.code(400).send({
+	if (user.emailVerifiedAt) {
+		return (reply.code(400).send({
 			message: "Email is already verified",
 		}))
 	}
@@ -211,52 +211,52 @@ app.post("/api/auth/resend-verification", async (req, reply) => {
 		}),
 	]);
 	await sendVerificationEmail(user.email, verificationCode);
-	return( reply.code(200).send({
+	return (reply.code(200).send({
 		message: "A new verification code has been sent to your email",
 	}));
 });
 
 app.post("/api/auth/login", async (req, reply) => {
 	const result = loginSchema.safeParse(req.body);
-	if(!result.success){
+	if (!result.success) {
 		return reply.code(400).send({
-            message: "Invalid email or password format",
-        });
+			message: "Invalid email or password format",
+		});
 	}
 	const { email, password } = result.data;
 	const user = await prisma.user.findUnique({
 		where: { email },
 	});
 	if (!user) {
-		return(reply.code(401).send({
+		return (reply.code(401).send({
 			message: "Invalid email or password",
 		}));
 	}
 	if (!user.emailVerifiedAt) {
-		return(reply.code(403).send({
+		return (reply.code(403).send({
 			message: "Please verify your email before signing in",
 		}));
 	}
-	if (!user.passwordHash){
-		return(reply.code(401).send({
+	if (!user.passwordHash) {
+		return (reply.code(401).send({
 			message: "Invalid email or password",
 		}))
 	}
 	const isValidPass = await verifyPassword(password, user.passwordHash);
-	if(!isValidPass){
-		return(reply.code(401).send({
+	if (!isValidPass) {
+		return (reply.code(401).send({
 			message: "Invalid email or password",
 		}))
 	}
-	return( reply.code(200).send({
+	return (reply.code(200).send({
 		message: "Login successful",
 	}));
 });
 
 app.post("/api/auth/forgot-password", async (req, reply) => {
 	const result = forgotPasswordSchema.safeParse(req.body);
-	if (!result.success){
-		return(reply.code(400).send({
+	if (!result.success) {
+		return (reply.code(400).send({
 			message: "Invalid email",
 		}));
 	}
@@ -264,8 +264,8 @@ app.post("/api/auth/forgot-password", async (req, reply) => {
 	const user = await prisma.user.findUnique({
 		where: { email },
 	});
-	if (!user){
-		return(reply.code(200).send({
+	if (!user) {
+		return (reply.code(200).send({
 			message: "If the email exists, a password reset link will be sent.",
 		}));
 	}
@@ -293,15 +293,15 @@ app.post("/api/auth/forgot-password", async (req, reply) => {
 	]);
 	const resetLink = `${process.env.FRONTEND_URL}/en/reset-password?token=${resetToken}`;
 	await sendPasswordResetEmail(user.email, resetLink);
-		return reply.code(200).send({
-			message: "If the email exists, a password reset link will be sent.",
-		});
+	return reply.code(200).send({
+		message: "If the email exists, a password reset link will be sent.",
+	});
 })
 
 app.post("/api/auth/reset-password", async (req, reply) => {
 	const result = resetPasswordSchema.safeParse(req.body);
 	if (!result.success)
-		return(reply.code(400).send({
+		return (reply.code(400).send({
 			message: "Invalid token or password",
 		}));
 	const { token, password } = result.data;
@@ -349,7 +349,7 @@ app.post("/api/auth/reset-password", async (req, reply) => {
 			});
 		});
 	}
- 	catch (error) {
+	catch (error) {
 		if (error instanceof Error && error.message === "INVALID_RESET_TOKEN")
 			return reply.code(400).send({
 				message: "Invalid or expired reset link",
@@ -359,41 +359,41 @@ app.post("/api/auth/reset-password", async (req, reply) => {
 			message: "Something went wrong",
 		});
 	}
-	return(reply.code(200).send({
+	return (reply.code(200).send({
 		message: "Password reset successfully",
 	}));
 });
 
 console.log(
-    "AUTH_DATABASE_URL loaded:",
-    Boolean(process.env.AUTH_DATABASE_URL)
+	"AUTH_DATABASE_URL loaded:",
+	Boolean(process.env.AUTH_DATABASE_URL)
 );
 
 // Health check route
 app.get("/health", async (_request, _reply) => {
 	await prisma.$queryRaw`SELECT 1`;
-    return {
-        status: "ok",
-        service: "auth",
-    };
+	return {
+		status: "ok",
+		service: "auth",
+	};
 });
 
 // Start server
 const start = async () => {
-    try {
+	try {
 		await prisma.$connect();
-        await app.listen({
-            port: 4001,
-            host: "0.0.0.0",
-        });
+		await app.listen({
+			port: 4001,
+			host: "0.0.0.0",
+		});
 
-        console.log("Auth service running on port 4001");
-    }
+		console.log("Auth service running on port 4001");
+	}
 	catch (error) {
-        app.log.error(error);
-        await app.close();
-        process.exit(1);
-    }
+		app.log.error(error);
+		await app.close();
+		process.exit(1);
+	}
 };
 
 start();

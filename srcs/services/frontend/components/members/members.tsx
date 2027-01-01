@@ -199,12 +199,18 @@ function MemberDetails({
 	member,
 	onClose,
 	lang,
+	buildingId,
+	buildingName,
 }: {
 	member: Member;
 	onClose: () => void;
 	// onTransfer: () => void;
 	lang: "en" | "fr" | "ar";
+	buildingId: string;
+	buildingName: string;
 }) {
+	const router = useRouter();
+
 	return (
 		<div className="fixed inset-0 z-40 bg-black/35" onMouseDown={onClose}>
 			<aside
@@ -264,12 +270,12 @@ function MemberDetails({
 						<dt className="text-[#606560]">
 							{messages[lang].members.details.building}
 						</dt>
-						<dd>مبنى سكني</dd>
+						<dd>{buildingName}</dd>
 
 						<dt className="text-[#606560]">
 							{messages[lang].members.details.buildingCode}
 						</dt>
-						<dd>SL-KHO-001</dd>
+						<dd>{buildingId}</dd>
 					</dl>
 				</section>
 
@@ -309,6 +315,7 @@ function MemberDetails({
 					<button
 						type="button"
 						className="mt-4 flex w-full items-center justify-center gap-3 rounded-xl border border-[#356c50] py-3 font-medium text-[#285b42] hover:bg-[#f1f7f3]"
+						onClick={() => router.push(`/${lang}/buildings/${buildingId}/apartments`)}
 					>
 						<BuildingLogo className="h-5 w-5" />
 						{messages[lang].members.details.manageApartments}
@@ -488,6 +495,7 @@ export default function Members() {
 	const t = messages[locale].members;
 
 	const [members, setMembers] = useState<Member[]>([]);
+	const [buildingName, setBuildingName] = useState("");
 	const stats = [
 		{
 			label: t.stats.owner,
@@ -534,6 +542,7 @@ export default function Members() {
 	const [requestsError, setRequestsError] = useState<string | null>(null);
 	const [processingRequestId, setProcessingRequestId] = useState<string | null>(null);
 	const [copied, setCopied] = useState(false);
+	const [serverError, setServerError] = useState<string | null>(null);
 
 	const filteredMembers = members.filter((member) => {
 		const matchesQuery = `${member.user_id.split('-')[0]} ${member.username}`
@@ -562,6 +571,12 @@ export default function Members() {
 			}, 1600);
 		} catch (error) {
 			console.error("Failed to copy invitation link:", error);
+			const errorMessage =
+				error instanceof Error
+					? error.message
+					: "An unexpected error occurred.";
+
+			setServerError(errorMessage);
 		}
 	};
 	const handleConfirmTransfer = async () => {
@@ -825,6 +840,34 @@ export default function Members() {
 			setProcessingRequestId(null);
 		}
 	};
+	//fetch name of building
+	useEffect(() => {
+		async function fetchBuilding() {
+			try {
+				const response = await fetch(
+					`/api/buildings/${encodeURIComponent(buildingId)}`,
+					{
+						headers: {
+							"x-user-id": developmentUserId,
+						},
+						credentials: "include",
+					},
+				);
+
+				const result = await response.json();
+
+				if (!response.ok || !result.success) {
+					throw new Error(result.message || "Failed to fetch building.");
+				}
+
+				setBuildingName(result.data.name);
+			} catch (error) {
+				console.error("Failed to fetch building:", error);
+			}
+		}
+
+		fetchBuilding();
+	}, [buildingId]);
 
 	function mapMember(
 		member: ApiMember, currentUserId: string, locale: string,
@@ -1466,6 +1509,14 @@ export default function Members() {
 										: t.invitations.copyLink}
 								</button>
 							</div>
+							{serverError && (
+								<p
+									role="alert"
+									className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-800"
+								>
+									{serverError}
+								</p>
+							)}
 
 							<p className="mt-10 text-sm text-[#626862]">
 								{t.invitations.reviewNotice}
@@ -1493,25 +1544,14 @@ export default function Members() {
 					</section>
 				)}
 			</div>
-
-			{/* {
-				selected && (
-					<MemberDetails
-						member={selected}
-						lang={locale}
-						onClose={() => setSelected(null)}
-						onTransfer={() => {
-							setTransferTarget(selected);
-							setSelected(null);
-						}}
-					/>
-				)
-			} */}
+			
 			{selected && (
 				<MemberDetails
 					member={selected}
 					lang={locale}
 					onClose={() => setSelected(null)}
+					buildingId={buildingId}
+					buildingName={buildingName}
 				/>
 			)}
 

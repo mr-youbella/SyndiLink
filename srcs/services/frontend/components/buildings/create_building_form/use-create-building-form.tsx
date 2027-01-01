@@ -40,6 +40,7 @@ export default function useCreateBuildingForm() {
 	const [gps, setGps] = useState<GpsStatus | null>(null);
 	const [locating, setLocating] = useState(false);
 	const [message, setMessage] = useState<SubmitStatus | null>(null);
+	const [serverError, setServerError] = useState<string | null>(null);
 
 	const fileRef = useRef<HTMLInputElement>(null);
 	const dialog = useRef<HTMLDialogElement>(null);
@@ -97,6 +98,7 @@ export default function useCreateBuildingForm() {
 			}));
 
 			setMessage(null);
+			setServerError(null);
 		},
 	});
 
@@ -353,6 +355,13 @@ export default function useCreateBuildingForm() {
 
 		} catch (error) {
 			console.error("Create building error:", error);
+
+			const errorMessage =
+				error instanceof Error
+					? error.message
+					: "An unexpected error occurred.";
+
+			setServerError(errorMessage);
 		} finally {
 			setSubmitting(false);
 		}
@@ -438,5 +447,6 @@ export default function useCreateBuildingForm() {
 		clearMessage,
 		discard,
 		submitting,
+		serverError,
 	};
 }
