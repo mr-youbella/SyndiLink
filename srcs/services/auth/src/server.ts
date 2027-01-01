@@ -16,7 +16,8 @@ import { googleClient, googleOAuthEnabled} from "./config/google.js";
 import cookie from "@fastify/cookie";
 import { CodeChallengeMethod } from "google-auth-library";
 import { createSession } from "./utils/session.js";
-
+import { generateAccessToken } from "./utils/jwt.js";
+import { generateRefreshToken, hashRefreshToken } from "./utils/token.js";
 const app = Fastify({
     logger: true,
 });
@@ -255,6 +256,7 @@ app.post("/api/auth/login", async (req, reply) => {
 		}))
 	}
 	const refreshToken = await createSession(user.id, req);
+	const accessToken = await generateAccessToken(user.id);
 	reply.setCookie("refresh_token", refreshToken, {
 		path: "/api/auth",
 		httpOnly: true,
@@ -262,11 +264,11 @@ app.post("/api/auth/login", async (req, reply) => {
 		sameSite: "lax",
 		maxAge: 7 * 24 * 60 * 60,
 	});
-	const completeProfile = Boolean(user.fullName?.trim() && user.username?.trim());
-	return reply.code(200).send({
+	return (reply.send({
 		message: "Login successful",
-		completeProfile,
-	});
+		accessToken,
+		completeProfile: Boolean(user.fullName?.trim() && user.username?.trim()),
+	}));
 });
 
 app.post("/api/auth/forgot-password", async (req, reply) => {
@@ -530,6 +532,66 @@ app.get<{
 		return(reply.redirect(
 			`${process.env.FRONTEND_URL}/${lang}/login?oauth_error=authentication_failed`
 		));
+	}
+});
+
+app.post("/api/auth/refresh", async (req, reply) => {
+	try{
+		const refreshToken = req.cookies.refresh_token;
+		if (!refreshToken)
+			return(reply.code(401).send({
+				message: "Authentication required.",
+			}));
+		const refreshTokenHash = hashRefreshToken(refreshToken);
+		const session = await prisma.session.findUnique({
+			where: { refreshTokenHash },
+		});
+		const now = new Date();
+		if (!session || session.revokedAt || session.expiresAt <= now)
+		{
+			reply.clearCookie("refresh_token", { path: "/api/auth" });
+			return(reply.code(401).send({
+				message: "Invalid or expired session."
+			}));
+		}
+		const newRefreshToken = generateRefreshToken();
+		const newrefreshTokenHash = hashRefreshToken(newRefreshToken);
+		const expiresAt = new Date();
+		expiresAt.setDate(expiresAt.getDate() + 7);
+		const accessToken = await generateAccessToken(session.userId);
+		const updated = await prisma.session.updateMany({
+            where: {
+                id: session.id,
+                refreshTokenHash,
+                revokedAt: null,
+                expiresAt: { gt: now },
+            },
+            data: {
+                refreshTokenHash: newrefreshTokenHash,
+                expiresAt,
+                lastUsedAt: now,
+            },
+        });
+		if (updated.count !== 1){
+			reply.clearCookie("refresh_token", { path: "/api/auth" });
+			return(reply.code(401).send({
+				message: "Invalid or expired session."}));
+		}
+		reply.setCookie("refresh_token", newRefreshToken, {
+            path: "/api/auth",
+            httpOnly: true,
+            secure: true,
+            sameSite: "lax",
+            maxAge: 7 * 24 * 60 * 60,
+        });
+        return(reply.send({ accessToken }));
+	}
+	catch(error){
+		req.log.error(error, "Token refresh failed");
+
+        return(reply.code(500).send({
+            message: "Internal server error.",
+        }));
 	}
 });
 
