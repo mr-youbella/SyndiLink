@@ -10,12 +10,18 @@ import { prisma } from "./lib/prisma.js";
 import { verifyPassword, hashPassword } from "./utils/password.js";
 import { registerSchema, verifyEmailSchema, resendVerificationSchema, loginSchema, forgotPasswordSchema, resetPasswordSchema } from "./schemas/auth.schema.js";
 import { Prisma } from "./generated/prisma/client.js";
-import { randomInt, createHash, randomBytes } from "node:crypto";
+import { randomInt, createHash, randomBytes, timingSafeEqual, } from "node:crypto";
 import { sendVerificationEmail, sendPasswordResetEmail } from "./lib/mailer.js";
+import { googleClient } from "./config/google.js";
+import cookie from "@fastify/cookie";
+import { CodeChallengeMethod } from "google-auth-library";
+import { createSession } from "./utils/session.js";
 
 const app = Fastify({
     logger: true,
 });
+
+await app.register(cookie);
 
 //disconnect prisma when fastify closes
 app.addHook("onClose", async () => {
@@ -248,6 +254,14 @@ app.post("/api/auth/login", async (req, reply) => {
 			message: "Invalid email or password",
 		}))
 	}
+	const refreshToken = await createSession(user.id, req);
+	reply.setCookie("refresh_token", refreshToken, {
+		path: "/api/auth",
+		httpOnly: true,
+		secure: true,
+		sameSite: "lax",
+		maxAge: 7 * 24 * 60 * 60,
+	});
 	return( reply.code(200).send({
 		message: "Login successful",
 	}));
@@ -362,6 +376,154 @@ app.post("/api/auth/reset-password", async (req, reply) => {
 	return(reply.code(200).send({
 		message: "Password reset successfully",
 	}));
+});
+
+app.get("/api/auth/google", async (req, reply) => {
+	try{
+		const state = randomBytes(32).toString("hex");
+		const nonce = randomBytes(32).toString("hex");
+		const { codeVerifier, codeChallenge } = await googleClient.generateCodeVerifierAsync();
+		const cookieOptions = {
+			path: "/api/auth/google/callback",
+			httpOnly: true,
+			secure: true,
+			sameSite: "lax" as const,
+			maxAge: 600,
+		};
+		reply.setCookie("google_oauth_state", state, cookieOptions);
+		reply.setCookie("google_oauth_code_verifier", codeVerifier, cookieOptions);
+		reply.setCookie("google_oauth_nonce", nonce, cookieOptions);
+		const authorizationUrl = googleClient.generateAuthUrl({
+			scope: ["openid", "email", "profile"],
+			state,
+			nonce,
+			code_challenge: codeChallenge,
+			code_challenge_method: CodeChallengeMethod.S256,
+			prompt: "select_account",
+		});
+		return (reply.redirect(authorizationUrl));
+	}
+	catch(error){
+		req.log.error(error, "Google OAuth initialization failed");
+		return (reply.code(500).send({
+            message: "Unable to start Google authentication.",
+        }));
+	}
+});
+
+app.get<{
+	Querystring: {
+		code?: string,
+		state?: string,
+		error?: string,
+	};
+}>("/api/auth/google/callback", async (req, reply) => {
+	try{
+		const { code, state, error } = req.query;
+		const savedState = req.cookies.google_oauth_state;
+		const codeVerifier = req.cookies.google_oauth_code_verifier;
+		const savedNonce = req.cookies.google_oauth_nonce;
+		const cookiePath = { path: "/api/auth/google/callback" };
+		reply.clearCookie("google_oauth_state", cookiePath);
+		reply.clearCookie("google_oauth_code_verifier", cookiePath);
+		reply.clearCookie("google_oauth_nonce", cookiePath);
+		if (!savedState || !codeVerifier || !savedNonce || !state)
+			return(reply.code(400).send({
+				message: "Invalid Google authentication request.",
+		}));
+		const receivedStateBuffer = Buffer.from(state);
+		const savedStateBuffer = Buffer.from(savedState);
+		if (receivedStateBuffer.length !== savedStateBuffer.length || !timingSafeEqual(receivedStateBuffer, savedStateBuffer))
+			return (reply.code(400).send({
+				message: "Invalid Google authentication state.",
+			}));
+		if (error)
+			return(reply.code(400).send({
+				message: "Google authentication was cancelled or rejected.",
+		}));
+		if (!code)
+			return(reply.code(400).send({
+				message: "Google authorization code is missing.",
+		}));
+		const { tokens } = await googleClient.getToken({
+			code,
+			codeVerifier,
+		});
+		if(!tokens.id_token)
+			return(reply.code(400).send({
+				message: "Google ID token is missing.",
+			}));
+		const ticket = await googleClient.verifyIdToken({
+			idToken: tokens.id_token,
+			audience: process.env.GOOGLE_CLIENT_ID,
+		});
+		const payload = ticket.getPayload();
+		if (!payload || !payload.sub || !payload.email || payload.email_verified !== true || payload.nonce !== savedNonce)
+			return(reply.code(401).send({
+				message: "Google identity verification failed.",
+			}));
+		const googleId = payload.sub;
+		const email = payload.email.toLowerCase().trim();
+		const existingOAuthAccount = await prisma.oAuthAccount.findUnique({
+			where: {
+				provider_providerAccountId: {
+					provider: "GOOGLE",
+					providerAccountId: googleId,
+				},
+			},
+			include: {
+				user: true,
+			},
+		});
+		let user;
+		if (existingOAuthAccount){
+			user = existingOAuthAccount.user;
+			req.log.info(
+				{userId: user.id},
+				"Existing Google account found",
+			);
+		}
+		else{
+			const existingUser = await prisma.user.findUnique({
+				where: {
+					email,
+				},
+			});
+			if (existingUser)
+				return(reply.code(409).send({
+					message: "An account with this email already exists. Please sign in using your existing method.",
+				}));
+			user = await prisma.user.create({
+				data: {
+					email,
+					fullName: payload.name ?? null,
+					emailVerifiedAt: new Date(),
+					oauthAccounts: {
+						create: {
+							provider: "GOOGLE",
+							providerAccountId: googleId,
+						},
+					},
+				},
+			});
+			req.log.info( { userId: user.id },"New Google user created", );
+		}
+		const refreshToken = await createSession(user.id, req);
+		reply.setCookie("refresh_token", refreshToken, {
+			path: "/api/auth",
+			httpOnly: true,
+			secure: true,
+			sameSite: "lax",
+			maxAge: 7 * 24 * 60 * 60,
+		});
+		return reply.redirect(`${process.env.FRONTEND_URL}/en/my-workspace`);
+	}
+	catch(error){
+		req.log.error(error, "Google OAuth callback failed");
+		return (reply.code(500).send({
+			message: "Google authentication failed.",
+		}));
+	}
 });
 
 console.log(

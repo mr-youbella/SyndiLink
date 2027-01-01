@@ -137,7 +137,8 @@ export default function AuthPage( {type}: {type: PageType})
 								<p className="font-light text-sm sm:text-base lg:text-sm text-[#6B756D] mt-1.5">{type === "register" ? loginText.subtitle : loginText.signInDescription}</p>
 							</div>
 							<div className="mt-6 sm:mt-8 lg:mt-6">
-								<button className="w-full h-12 sm:h-13.5 lg:h-11 text-sm sm:text-base lg:text-sm font-semibold border border-[#D9DCD5] rounded-[10px] flex items-center justify-center gap-2.5 hover:bg-[#F7F8F3] cursor-pointer focus-visible:outline-offset-4 focus-visible:outline-[#245f51]">
+								<button className="w-full h-12 sm:h-13.5 lg:h-11 text-sm sm:text-base lg:text-sm font-semibold border border-[#D9DCD5] rounded-[10px] flex items-center justify-center gap-2.5 hover:bg-[#F7F8F3] cursor-pointer focus-visible:outline-offset-4 focus-visible:outline-[#245f51]"
+										onClick={() => window.open("/api/auth/google", "_self")}>
 									<Image
     									src="/images/google-logo.png"
     									alt="Google"
