@@ -1,4 +1,5 @@
 import { apartmentRoutes } from "../apartments/routes/apartments.js";
+import { prisma } from "./config/database.js";
 //construit et configure ton application Fastify.
 import Fastify from "fastify";//crée le serveur HTTP.
 
@@ -52,11 +53,14 @@ export async function buildApp() {
 		Quand tu visites /health, tu reçois une réponse JSON indiquant que le service est opérationnel.
 		Attention : cette route vérifie principalement que le serveur répond, pas que PostgreSQL fonctionne.
 	*/
-	app.get("/health", async () => ({
-		success: true,
-		service: "buildings",
-		status: "healthy",
-	}));
+	app.get("/health", async () => {
+		await prisma.$queryRaw`SELECT 1`;
+		return {
+			success: true,
+			service: "buildings",
+			status: "healthy",
+		};
+	});
 
 	// Building routes
 	/*
