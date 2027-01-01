@@ -268,6 +268,8 @@ export default function useCreateBuildingForm() {
 
 		if (submitting) return;
 
+		setServerError(null);
+		setMessage(null);
 		const units = floors.flatMap((floor) =>
 			floor.units.map((unit) => unit.trim().toLowerCase()),
 		);
@@ -404,6 +406,7 @@ export default function useCreateBuildingForm() {
 		setLocating(false);
 		setMessage(null);
 		setActive("details");
+		setServerError(null);
 
 		dialog.current?.close();
 	}

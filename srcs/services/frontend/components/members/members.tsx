@@ -318,7 +318,7 @@ function MemberDetails({
 						onClick={() => router.push(`/${lang}/buildings/${buildingId}/apartments`)}
 					>
 						<BuildingLogo className="h-5 w-5" />
-						{messages[lang].members.details.manageApartments}
+						{messages[lang].members.details.openApartments}
 					</button>
 				</section>
 			</aside>
