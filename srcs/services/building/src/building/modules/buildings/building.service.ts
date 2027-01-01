@@ -884,6 +884,13 @@ export async function approveBuildingJoinRequestService(
 
     // Attribuer les appartements demandés.
     if (joinRequest.apartments.length > 0) {
+      await tx.apartment.updateMany({
+        where: {
+          building_id: building.id,
+          id: { in: joinRequest.apartments.map((item) => item.apartment_id) },
+        },
+        data: { external_name: null },
+      });
       await tx.apartmentMember.createMany({
         data: joinRequest.apartments.map((item) => ({
           apartment_id: item.apartment_id,

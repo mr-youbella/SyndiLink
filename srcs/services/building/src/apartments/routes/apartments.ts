@@ -110,7 +110,9 @@ async function saveAssignments(transaction: Prisma.TransactionClient, buildingId
 		return;
 
 	const apartment = await transaction.apartment.findUniqueOrThrow({ where: { id: apartmentId }, include: { members: true } });
-	const externalName = body.external_name === undefined ? apartment.external_name : body.external_name?.trim() || null;
+	let externalName = body.external_name === undefined ? apartment.external_name : body.external_name?.trim() || null;
+	if (body.memberIds && body.memberIds.length > 0)
+		externalName = null;
 	const hasMembers = body.memberIds === undefined ? apartment.members.length > 0 : body.memberIds.length > 0;
 	if (externalName && hasMembers)
 		fail(400, "ASSIGNMENT_CONFLICT", "Choose building members or an unregistered name, not both");
