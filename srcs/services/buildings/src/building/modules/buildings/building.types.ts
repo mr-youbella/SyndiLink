@@ -68,14 +68,3 @@ export interface ReviewBuildingJoinRequestParams {
     id: string;
     requestId: string;
 }
-
-export interface CreateBuildingRoleTransferBody {
-    new_holder_id: string;
-    role: "owner" | "syndic";
-    leave_building?: boolean;
-}
-
-export interface BuildingRoleTransferParams {
-    id: string;
-    requestId: string;
-}

@@ -41,8 +41,6 @@ import type {
 	BuildingQuery,
 	BuildingMembersParams,
 	ReviewBuildingJoinRequestParams,
-	CreateBuildingRoleTransferBody,
-	BuildingRoleTransferParams,
 } from "./building.types.js";
 
 import {
@@ -58,18 +56,6 @@ import type {
 	BuildingJoinRequestParams
 } from "./building.types.js";
 
-import {
-	createBuildingRoleTransfer,
-	getBuildingRoleTransfers,
-	acceptBuildingRoleTransfer,
-	rejectBuildingRoleTransfer,
-} from "./building.controller.js";
-
-import {
-	buildingRoleTransferParamsSchema,
-	buildingRoleTransferRequestParamsSchema,
-	createBuildingRoleTransferBodySchema,
-} from "./building.schema.js";
 
 
 export async function buildingRoutes(
@@ -211,65 +197,6 @@ export async function buildingRoutes(
 			preHandler: authenticateUser,
 		},
 		rejectBuildingJoinRequest,
-	);
-
-
-	// Create a role transfer request
-	app.post<{
-		Params: { id: string };
-		Body: CreateBuildingRoleTransferBody;
-	}>(
-		"/:id/role-transfers",
-		{
-			schema: {
-				params: buildingRoleTransferParamsSchema,
-				body: createBuildingRoleTransferBodySchema,
-			},
-			preHandler: authenticateUser,
-		},
-		createBuildingRoleTransfer,
-	);
-
-	// Get building role transfer requests
-	app.get<{
-		Params: { id: string };
-	}>(
-		"/:id/role-transfers",
-		{
-			schema: {
-				params: buildingRoleTransferParamsSchema,
-			},
-			preHandler: authenticateUser,
-		},
-		getBuildingRoleTransfers,
-	);
-
-	// Accept a role transfer request
-	app.patch<{
-		Params: BuildingRoleTransferParams;
-	}>(
-		"/:id/role-transfers/:requestId/accept",
-		{
-			schema: {
-				params: buildingRoleTransferRequestParamsSchema,
-			},
-			preHandler: authenticateUser,
-		},
-		acceptBuildingRoleTransfer,
-	);
-
-	// Reject a role transfer request
-	app.patch<{
-		Params: BuildingRoleTransferParams;
-	}>(
-		"/:id/role-transfers/:requestId/reject",
-		{
-			schema: {
-				params: buildingRoleTransferRequestParamsSchema,
-			},
-			preHandler: authenticateUser,
-		},
-		rejectBuildingRoleTransfer,
 	);
 
 
