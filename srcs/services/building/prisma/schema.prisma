@@ -85,8 +85,6 @@ model BuildingMember {
     building   Building          @relation(fields: [building_id], references: [id], onDelete: Cascade)
     apartments ApartmentMember[]
 
-    notificationPreference NotificationPreference?
-
     @@unique([building_id, user_id])
     @@map("building_members")
 }
@@ -160,29 +158,6 @@ model ApartmentMember {
 
     @@id([apartment_id, building_member_id])
     @@map("apartment_members")
-}
-
-// ===============================
-// NOTIFICATION PREFERENCES
-// ===============================
-
-model NotificationPreference {
-    id                 String @id @default(uuid()) @db.Uuid
-    building_member_id String @unique @db.Uuid
-
-    announcements      Boolean @default(true)
-    group_chat         Boolean @default(true)
-    private_messages   Boolean @default(true)
-    events             Boolean @default(true)
-    payments           Boolean @default(true)
-    campaigns          Boolean @default(true)
-    maintenance        Boolean @default(true)
-    building_updates   Boolean @default(true)
-    membership_updates Boolean @default(true)
-
-    building_member BuildingMember @relation(fields: [building_member_id], references: [id], onDelete: Cascade)
-
-    @@map("notification_preferences")
 }
 
 model User {

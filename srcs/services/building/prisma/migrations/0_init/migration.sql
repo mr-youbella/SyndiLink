@@ -89,23 +89,6 @@ CREATE TABLE "apartment_members" (
 );
 
 -- CreateTable
-CREATE TABLE "notification_preferences" (
-    "id" UUID NOT NULL,
-    "building_member_id" UUID NOT NULL,
-    "announcements" BOOLEAN NOT NULL DEFAULT true,
-    "group_chat" BOOLEAN NOT NULL DEFAULT true,
-    "private_messages" BOOLEAN NOT NULL DEFAULT true,
-    "events" BOOLEAN NOT NULL DEFAULT true,
-    "payments" BOOLEAN NOT NULL DEFAULT true,
-    "campaigns" BOOLEAN NOT NULL DEFAULT true,
-    "maintenance" BOOLEAN NOT NULL DEFAULT true,
-    "building_updates" BOOLEAN NOT NULL DEFAULT true,
-    "membership_updates" BOOLEAN NOT NULL DEFAULT true,
-
-    CONSTRAINT "notification_preferences_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
 CREATE TABLE "users" (
     "id" UUID NOT NULL,
     "first_name" VARCHAR(100) NOT NULL,
@@ -150,9 +133,6 @@ CREATE INDEX "building_join_requests_user_id_status_idx" ON "building_join_reque
 CREATE UNIQUE INDEX "apartments_building_id_number_key" ON "apartments"("building_id", "number");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "notification_preferences_building_member_id_key" ON "notification_preferences"("building_member_id");
-
--- CreateIndex
 CREATE UNIQUE INDEX "users_username_key" ON "users"("username");
 
 -- CreateIndex
@@ -184,9 +164,6 @@ ALTER TABLE "apartment_members" ADD CONSTRAINT "apartment_members_apartment_id_f
 
 -- AddForeignKey
 ALTER TABLE "apartment_members" ADD CONSTRAINT "apartment_members_building_member_id_fkey" FOREIGN KEY ("building_member_id") REFERENCES "building_members"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "notification_preferences" ADD CONSTRAINT "notification_preferences_building_member_id_fkey" FOREIGN KEY ("building_member_id") REFERENCES "building_members"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "building_role_transfers" ADD CONSTRAINT "building_role_transfers_building_id_fkey" FOREIGN KEY ("building_id") REFERENCES "buildings"("id") ON DELETE CASCADE ON UPDATE CASCADE;

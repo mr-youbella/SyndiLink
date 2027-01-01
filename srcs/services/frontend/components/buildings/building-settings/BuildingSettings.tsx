@@ -40,7 +40,7 @@ export default function BuildingSettings({ initialDetails, buildingCode, buildin
 	const found = membership ?? mockMemberships.find((item) => item.building.id === buildingCode);
 	const role = found?.role;
 	const editable = role === "owner" || role === "syndic";
-	const canDelete = role === "owner" || (found?.building.createdByUserId ? viewer.id === found.building.createdByUserId : viewer.creatorBuilding === "syndic");
+	const canDelete = role === "owner" || role === "syndic";
 	const canLeave = Boolean(found) && role !== "resident";
 
 	const id = useId();
