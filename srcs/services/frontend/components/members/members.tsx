@@ -345,6 +345,15 @@ function TransferModal({
 	};
 
 	const targetRole = type === "syndic" ? "Syndic" : "Owner";
+	const becomingOwner = member.isYou && member.role === "Syndic" && type === "owner" && !currentHolder;
+	const menu = messages[lang].members.menu;
+	let transferTitle = menu.transferOwnRole;
+	if (becomingOwner)
+		transferTitle = menu.becomeOwner;
+	else if (type === "syndic" && !currentHolder?.isYou)
+		transferTitle = menu.replaceSyndic;
+	else if (type === "owner" && !currentHolder)
+		transferTitle = menu.assignOwner;
 
 	return (
 		<div
@@ -359,46 +368,50 @@ function TransferModal({
 				aria-labelledby="transfer-title"
 			>
 				<h2 id="transfer-title" className="text-2xl font-bold">
-					{messages[lang].members.transfer.title}
+					{transferTitle}
 				</h2>
 
 				<p className="mt-1 text-[#626662]">
-					{messages[lang].members.transfer.description}
+					{becomingOwner ? messages[lang].members.transfer.becomeOwnerDescription : messages[lang].members.transfer.description}
 				</p>
 
-				{/* Current Holder */}
-				{/* Current Holder */}
-				<p className="mt-6 text-sm font-medium">
-					{messages[lang].members.transfer.currentHolder}
-				</p>
+				{!becomingOwner && (
+					<>
+						{/* Current Holder */}
+						{/* Current Holder */}
+						<p className="mt-6 text-sm font-medium">
+							{messages[lang].members.transfer.currentHolder}
+						</p>
 
-				{currentHolder ? (
-					<div className="mt-2 flex items-center gap-3 rounded-xl border border-[#dfe1df] p-3">
-						<Avatar initials={currentHolder.initials} />
+						{currentHolder ? (
+							<div className="mt-2 flex items-center gap-3 rounded-xl border border-[#dfe1df] p-3">
+								<Avatar initials={currentHolder.initials} />
 
-						<div className="min-w-0 flex-1">
-							<b>{currentHolder.name}</b>
-							<p className="text-sm text-[#626662]">
-								{currentHolder.username}
-							</p>
+								<div className="min-w-0 flex-1">
+									<b>{currentHolder.name}</b>
+									<p className="text-sm text-[#626662]">
+										{currentHolder.username}
+									</p>
+								</div>
+
+								<span className="rounded-lg bg-[#f0f0f0] px-3 py-2 text-sm">
+									{roleLabel[currentHolder.role]} → {roleLabel.Resident}
+								</span>
+							</div>
+						) : (
+							<div className="mt-2 rounded-xl border border-dashed border-[#dfe1df] p-4 text-sm text-[#626662]">
+								No current role holder found.
+							</div>
+						)}
+
+						{/* Arrow */}
+						<div className="my-4 flex items-center gap-4 text-[#5f655f]">
+							<span className="h-px flex-1 bg-[#e2e3e2]" />
+							<ArrowDown className="h-5 w-5" />
+							<span className="h-px flex-1 bg-[#e2e3e2]" />
 						</div>
-
-						<span className="rounded-lg bg-[#f0f0f0] px-3 py-2 text-sm">
-							{roleLabel[currentHolder.role]} → {roleLabel.Resident}
-						</span>
-					</div>
-				) : (
-					<div className="mt-2 rounded-xl border border-dashed border-[#dfe1df] p-4 text-sm text-[#626662]">
-						No current role holder found.
-					</div>
+					</>
 				)}
-
-				{/* Arrow */}
-				<div className="my-4 flex items-center gap-4 text-[#5f655f]">
-					<span className="h-px flex-1 bg-[#e2e3e2]" />
-					<ArrowDown className="h-5 w-5" />
-					<span className="h-px flex-1 bg-[#e2e3e2]" />
-				</div>
 
 				{/* New Holder */}
 				<p className="text-sm font-medium">
@@ -564,6 +577,7 @@ export default function Members() {
 		type: TransferType,
 	) => {
 		if ((member.role !== "Resident" && member.role !== "Syndic") || !isManager) return;
+		if (member.isYou && !(type === "owner" && canBecomeOwner)) return;
 
 		setTransferType(type);
 		setTransferTarget(member);
@@ -575,6 +589,7 @@ export default function Members() {
 	const myRole = members.find((value) => value.isYou === true)?.role;
 	const isManager = myRole === "Owner" || myRole === "Syndic";
 	const hasOwner = members.some((member) => member.role === "Owner");
+	const canBecomeOwner = myRole === "Syndic" && !hasOwner;
 
 	const canTransferOwnership = myRole === "Owner" || (myRole === "Syndic" && !hasOwner);
 	// const currentHolder = transferType
@@ -670,6 +685,7 @@ export default function Members() {
 
 			// Actualiser la liste des membres.
 			await refreshMembers();
+			router.refresh();
 
 		} catch (error) {
 			console.error("Change member role error:", error);
@@ -1207,7 +1223,22 @@ export default function Members() {
 
 																				{myRole === "Owner"
 																					? t.menu.replaceSyndic
-																					: t.menu.transferOwner}
+																					: t.menu.transferOwnRole}
+																			</button>
+																		)}
+
+																		{canBecomeOwner && member.isYou && (
+																			<button
+																				type="button"
+																				disabled={changingRole}
+																				className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-[#f1f5f2] disabled:opacity-50"
+																				onClick={() => {
+																					handleOpenTransfer(member, "owner");
+																					setMenuFor(null);
+																				}}
+																			>
+																				<UserRoundCog className="h-5 w-5" />
+																				{t.menu.becomeOwner}
 																			</button>
 																		)}
 
@@ -1222,7 +1253,7 @@ export default function Members() {
 																				className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-[#f1f5f2] disabled:cursor-not-allowed disabled:opacity-50"
 																			>
 																				<UserRoundCog className="h-5 w-5" />
-																				{t.menu.transferOwner}
+																				{myRole === "Owner" ? t.menu.transferOwnRole : t.menu.assignOwner}
 																			</button>
 																		)}
 

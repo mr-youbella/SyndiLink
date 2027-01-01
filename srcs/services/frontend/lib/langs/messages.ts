@@ -998,6 +998,9 @@ export const messages = {
 				manageApartments: "Manage apartments",
 				replaceSyndic: "Replace syndic",
 				transferOwner: "Transfer owner role",
+				transferOwnRole: "Transfer own role",
+				assignOwner: "Assign owner",
+				becomeOwner: "Become owner",
 				removeResident: "Remove resident"
 			},
 			details: {
@@ -1021,6 +1024,7 @@ export const messages = {
 			},
 			transfer: {
 				title: "Transfer owner role",
+				becomeOwnerDescription: "You will become the owner of this building and will no longer have the syndic role.",
 				description: "Send a transfer request to the selected resident.",
 				currentHolder: "Current role holder",
 				newHolder: "New role holder",
@@ -2377,6 +2381,9 @@ export const messages = {
 				manageApartments: "Gérer les appartements",
 				replaceSyndic: "Remplacer le syndic",
 				transferOwner: "Transférer le rôle de propriétaire",
+				transferOwnRole: "Transférer mon rôle",
+				assignOwner: "Désigner un propriétaire",
+				becomeOwner: "Devenir propriétaire",
 				removeResident: "Supprimer le résident"
 			},
 			details: {
@@ -2400,6 +2407,7 @@ export const messages = {
 			},
 			transfer: {
 				title: "Transférer le rôle de propriétaire",
+				becomeOwnerDescription: "Vous deviendrez propriétaire de cet immeuble et ne serez plus syndic.",
 				description: "Envoyer une demande de transfert au résident sélectionné.",
 				currentHolder: "Titulaire actuel du rôle",
 				newHolder: "Nouveau titulaire du rôle",
@@ -3474,16 +3482,16 @@ export const messages = {
 			coverAlt: "صورة غلاف المبنى: {name}",
 			coverUnavailable: "صورة الغلاف غير متاحة",
 			noCover: "لا توجد صورة غلاف",
-			coverHint: "اختر صورة بصيغة JPEG أو PNG أو WebP بحجم لا يتجاوز ٥ ميغابايت. اختيار صورة أخرى يستبدل الغلاف الحالي. لا تُرفع أي ملفات إلى الخادم.",
+			coverHint: "اختر صورة بصيغة JPEG أو PNG أو WebP بحجم لا يتجاوز 5 ميغابايت. اختيار صورة أخرى يستبدل الغلاف الحالي. لا تُرفع أي ملفات إلى الخادم.",
 			chooseCover: "اختيار ملف",
 			readingCover: "جارٍ فتح الصورة...",
 			noFile: "لم يُحدَّد أي ملف",
 			removeCover: "إزالة الغلاف",
-			invalidCover: "اختر صورة بصيغة JPEG أو PNG أو WebP بحجم لا يتجاوز ٥ ميغابايت.",
+			invalidCover: "اختر صورة بصيغة JPEG أو PNG أو WebP بحجم لا يتجاوز 5 ميغابايت.",
 			unreadableCover: "تعذّر فتح هذه الصورة.",
 			name: "اسم المبنى",
 			description: "الوصف",
-			descriptionHint: "نبذة قصيرة عن المبنى، لا تتجاوز ٥٠٠ حرف.",
+			descriptionHint: "نبذة قصيرة عن المبنى، لا تتجاوز 500 حرف.",
 			addressTitle: "عنوان المبنى",
 			addressIntro: "احرص على أن يكون عنوان المبنى واضحًا ومحدّثًا.",
 			city: "المدينة",
@@ -3758,6 +3766,9 @@ export const messages = {
 				manageApartments: "إدارة الشقق",
 				replaceSyndic: "استبدال السانديك",
 				transferOwner: "نقل دور المالك",
+				transferOwnRole: "نقل دوري",
+				assignOwner: "تعيين المالك",
+				becomeOwner: "أصبح المالك",
 				removeResident: "إزالة الساكن"
 			},
 			details: {
@@ -3781,6 +3792,7 @@ export const messages = {
 			},
 			transfer: {
 				title: "نقل دور المالك",
+				becomeOwnerDescription: "ستصبح مالك هذا المبنى ولن تحمل دور السانديك بعد الآن.",
 				description: "إرسال طلب نقل الملكية إلى الساكن المحدد.",
 				currentHolder: "صاحب الدور الحالي",
 				newHolder: "صاحب الدور الجديد",
@@ -4112,7 +4124,7 @@ export const messages = {
 			description: "الوصف (اختياري)",
 			descriptionPlaceholder: "أضف بعض التفاصيل لتوضيح الموضوع لجيرانك.",
 			votingOptions: "خيارات التصويت",
-			optionsHint: "أضف من ٢ إلى ١٠ خيارات مختلفة، بحد أقصى ١٠٠ حرف لكل خيار.",
+			optionsHint: "أضف من 2 إلى 10 خيارات مختلفة، بحد أقصى 100 حرف لكل خيار.",
 			optionLabel: "الخيار {number}",
 			removeOption: "إزالة الخيار {number}",
 			addOption: "إضافة خيار",
@@ -4123,9 +4135,9 @@ export const messages = {
 			saveChanges: "حفظ التغييرات",
 			publish: "نشر الاستطلاع",
 			errors: {
-				question: "أدخل سؤالًا لا يتجاوز ٢٤٠ حرفًا.",
-				description: "يجب ألا يتجاوز الوصف ١٠٠٠ حرف.",
-				options: "أدخل من ٢ إلى ١٠ خيارات مختلفة، بحد أقصى ١٠٠ حرف لكل خيار.",
+				question: "أدخل سؤالًا لا يتجاوز 240 حرفًا.",
+				description: "يجب ألا يتجاوز الوصف 1000 حرف.",
+				options: "أدخل من 2 إلى 10 خيارات مختلفة، بحد أقصى 100 حرف لكل خيار.",
 				closing: "اختر تاريخًا ووقتًا صالحين للإغلاق في المستقبل.",
 				fallback: "تحقّق من تفاصيل الاستطلاع ثم حاول مرة أخرى."
 			}
