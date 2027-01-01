@@ -766,7 +766,7 @@ export const messages = {
 			save: "Save changes",
 			saved: "Changes have been saved in this preview.",
 			dangerTitle: "Danger zone",
-			dangerIntro: "Deleting a building would permanently remove its workspace and associated records. Only the person who created this building can delete it.",
+			dangerIntro: "Deleting a building would permanently remove its workspace and associated records.",
 			deleteBuilding: "Delete building",
 			deleteTitle: "Delete this building?",
 			deleteDescription: "In the final app, this would permanently delete {name} and its associated records. This prototype will not delete anything.",
