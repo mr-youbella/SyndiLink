@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type SubmitEvent } from "react";
 import type { PollLocale } from "./poll-card";
 import {
 	DAY,
@@ -77,7 +77,7 @@ export default function PollForm({
 		});
 	}
 
-	async function submit(event: FormEvent<HTMLFormElement>) {
+	async function submit(event: SubmitEvent<HTMLFormElement>) {
 		event.preventDefault();
 
 		const form = event.currentTarget;

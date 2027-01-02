@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import type { Floor } from "@/lib/apartments/building-apartments";
 import { useLanguage } from "@/lib/langs/language-provider";
 
@@ -32,7 +32,7 @@ export function FloorDialog({ floors, floor, onClose, onSave, }: { floors: Floor
 		};
 	}, []);
 
-	async function submit(event: FormEvent<HTMLFormElement>) {
+	async function submit(event: SubmitEvent<HTMLFormElement>) {
 		event.preventDefault();
 		if (isSaving)
 			return;

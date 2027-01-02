@@ -1,6 +1,6 @@
 import { ApartmentAssignmentFields } from "./apartment-assignment-fields";
 import { X } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import type { Apartment, Floor, ApartmentMember, ApartmentAssignment } from "@/lib/apartments/building-apartments";
 import { useLanguage } from "@/lib/langs/language-provider";
 
@@ -33,7 +33,7 @@ export function AddApartmentDialog({ floor, apartments, availableMembers, onClos
 		};
 	}, []);
 
-	async function submit(event: FormEvent<HTMLFormElement>) {
+	async function submit(event: SubmitEvent<HTMLFormElement>) {
 		event.preventDefault();
 		if (isSaving)
 			return;

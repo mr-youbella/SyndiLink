@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { messages } from "@/lib/langs/messages";
 import type { Locale } from "../buildings/building-settings/shared";
 import {
@@ -67,7 +67,7 @@ export default function Settings({ locale, ledger, save }: SettingsProps) {
 		);
 	}
 
-	function review(e: FormEvent<HTMLFormElement>) {
+	function review(e: SubmitEvent<HTMLFormElement>) {
 		e.preventDefault();
 
 		const data = new FormData(e.currentTarget);

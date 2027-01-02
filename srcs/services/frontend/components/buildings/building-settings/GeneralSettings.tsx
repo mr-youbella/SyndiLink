@@ -14,7 +14,7 @@ import {
 	useRef,
 	useState,
 	type ChangeEvent,
-	type FormEvent,
+	type SubmitEvent,
 } from "react";
 import {
 	Field,
@@ -194,7 +194,7 @@ export default function GeneralSettings({
 		);
 	}
 
-	async function save(event: FormEvent<HTMLFormElement>) {
+	async function save(event: SubmitEvent<HTMLFormElement>) {
 		event.preventDefault();
 		if (!editable || readingCover || locating || saving) return;
 

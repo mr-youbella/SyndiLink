@@ -2,7 +2,7 @@
 
 import { X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { developmentUserId } from "@/lib/buildings/buildings";
 import type { ExploreBuilding, ExploreBuildingDetails } from "@/lib/explore/buildings";
 import { useLanguage } from "@/lib/langs/language-provider";
@@ -73,7 +73,7 @@ export function JoinBuildingDialog({ building, onClose, onUpdate }: { building: 
 		onClose();
 	}
 
-	async function sendRequest(event: FormEvent<HTMLFormElement>) {
+	async function sendRequest(event: SubmitEvent<HTMLFormElement>) {
 		event.preventDefault();
 
 		if (!details || isSubmitting || isMember || isPending)

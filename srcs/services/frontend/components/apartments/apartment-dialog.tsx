@@ -1,7 +1,7 @@
 import { ApartmentAssignmentFields } from "./apartment-assignment-fields";
 import { BadgeCheck, DoorOpen, Layers3, Pencil, Trash2, UserRound, X } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { getApartmentStatus, type Apartment, type Floor, type ApartmentMember, type ApartmentAssignment } from "@/lib/apartments/building-apartments";
 import { useLanguage } from "@/lib/langs/language-provider";
 
@@ -52,7 +52,7 @@ export function ApartmentDialog({ apartment, floor, availableMembers, currentUse
 		modal.current?.querySelector("button")?.focus();
 	}
 
-	async function submitApartment(event: FormEvent<HTMLFormElement>) {
+	async function submitApartment(event: SubmitEvent<HTMLFormElement>) {
 		event.preventDefault();
 		if (!canManage || isSaving)
 			return;

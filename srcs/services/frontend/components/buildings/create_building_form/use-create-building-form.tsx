@@ -6,7 +6,7 @@ import {
 	useRef,
 	useState,
 	type ChangeEvent,
-	type FormEvent,
+	type SubmitEvent,
 } from "react";
 import { useRouter } from "next/navigation";
 import { developmentUserId } from "@/lib/buildings/buildings";
@@ -263,7 +263,7 @@ export default function useCreateBuildingForm() {
 		);
 	}
 
-	async function submit(event: FormEvent<HTMLFormElement>) {
+	async function submit(event: SubmitEvent<HTMLFormElement>) {
 		event.preventDefault();
 
 		if (submitting) return;
